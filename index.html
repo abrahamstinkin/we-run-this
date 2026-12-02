@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Amanda — 2027 Chicago Marathon Sub-4 &amp; Charity Hub</title>
+  <title>Train Station — Amanda’s 2027 Chicago Marathon Sub-4 Hub</title>
 
   <!-- Google Fonts: Inter (400, 500, 600, 700, 800) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -219,16 +219,18 @@
     <!-- 1. TOP NAVIGATION BAR -->
     <header class="relative z-20 max-w-[1120px] mx-auto px-4 sm:px-6 pt-5 pb-3">
       <nav class="flex flex-wrap items-center justify-between gap-3" aria-label="Primary Navigation">
-        <!-- Placeholder Brand Logo -->
+        <!-- Brand Logo: Train Station -->
         <a href="#" class="inline-flex items-center gap-2 text-white no-underline group">
-          <span class="font-extrabold text-base sm:text-lg tracking-wider uppercase px-2.5 py-0.5 rounded bg-white/15 border border-white/25 backdrop-blur-xs">WE RUN THIS</span>
+          <span class="font-extrabold text-sm sm:text-base tracking-tight px-3 py-1 rounded-md bg-white/15 border border-white/25 backdrop-blur-xs">
+            Train Station
+          </span>
         </a>
 
         <!-- Desktop Anchor Links -->
         <div class="hidden md:flex items-center gap-6 text-[13px] font-semibold text-white/90">
-          <a href="#trackingSectionCard" class="hover:text-white transition-colors">Race Tracking</a>
+          <a href="#training" class="hover:text-white transition-colors">Training Progress</a>
+          <a href="#races" class="hover:text-white transition-colors">Upcoming &amp; Past Races</a>
           <a href="#crew-goals" class="hover:text-white transition-colors">Crew Goals</a>
-          <a href="#races" class="hover:text-white transition-colors">Races &amp; PRs</a>
         </div>
       </nav>
     </header>
@@ -242,7 +244,7 @@
           <!-- Next Race Pill -->
           <a href="https://www.chicagomarathon.com/" target="_blank" rel="noopener noreferrer"
              class="stripe-arrow-btn inline-flex items-center gap-2 bg-[#0A2540]/45 hover:bg-[#0A2540]/60 backdrop-blur-md text-white text-xs font-semibold px-3.5 py-1.5 rounded-full border border-white/20 transition-colors no-underline">
-            <span>Next Race · 2027 Chicago Marathon</span>
+            <span>Next Goal Race · 2027 Chicago Marathon</span>
             <span class="text-white/50">·</span>
             <span class="tabular-nums text-white/95">Oct 10, 2027</span>
             <span class="arrow-icon text-white/80">›</span>
@@ -254,40 +256,32 @@
               Amanda’s Road to Sub-4 in Chicago
             </h1>
 
-            <!-- Clean Scannable Charity & Milestone Tags -->
+            <!-- Clean Scannable Training & Goal Tags -->
             <div class="flex flex-wrap items-center gap-1.5 pt-1">
               <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#635BFF] bg-white/95 px-2.5 py-1 rounded-md border border-[#0A2540]/10 shadow-2xs">
                 <span class="w-1.5 h-1.5 rounded-full bg-[#635BFF]"></span>
-                Dec 1 Charity Roster
+                Sub-4 Target · 3:59:59
               </span>
               <span class="text-[11px] font-semibold text-[#0A2540] bg-white/95 px-2.5 py-1 rounded-md border border-[#0A2540]/10 shadow-2xs">
-                Autism Speaks
+                Strava × Runna Synced
               </span>
               <span class="text-[11px] font-semibold text-[#0A2540] bg-white/95 px-2.5 py-1 rounded-md border border-[#0A2540]/10 shadow-2xs">
-                ASPCA
-              </span>
-              <span class="text-[11px] font-semibold text-[#0A2540] bg-white/95 px-2.5 py-1 rounded-md border border-[#0A2540]/10 shadow-2xs">
-                Meals on Wheels
+                Waiting for Lottery
               </span>
             </div>
           </div>
 
-          <!-- Concise Summary Resting Cleanly Below the Diagonal Cut -->
-          <p id="heroLeadCopy" class="text-[15px] sm:text-[16px] text-[#425466] leading-[1.65] max-w-[490px] pt-1">
-            Chasing a <strong class="font-semibold text-[#0A2540] tabular-nums">3:59:59 Sub-4</strong> finish—shaving 30+ minutes off her <strong class="font-semibold text-[#0A2540] tabular-nums">4:30:15</strong> NYC Marathon—while raising <strong class="font-semibold text-[#0A2540] tabular-nums">$10,000</strong> across three charities in one place.
-          </p>
-
           <!-- Clean Two-Button Action Row -->
           <div class="flex flex-wrap items-center gap-3 pt-1">
-            <button type="button" onclick="openDonateModal(50, 'All Three Causes', 'Halfway Mile 13.1 Boost')"
-                    class="stripe-arrow-btn bg-[#0A2540] hover:bg-[#163356] text-white text-xs sm:text-sm font-semibold px-5 py-3 rounded-full shadow-[0_8px_20px_rgba(10,37,64,0.18)] transition-all inline-flex items-center gap-1.5 cursor-pointer">
-              <span>Donate to Charity Goal</span>
+            <a href="#training"
+               class="stripe-arrow-btn bg-[#0A2540] hover:bg-[#163356] text-white text-xs sm:text-sm font-semibold px-5 py-3 rounded-full shadow-[0_8px_20px_rgba(10,37,64,0.18)] transition-all inline-flex items-center gap-1.5 no-underline">
+              <span>View Training Progress</span>
               <span class="arrow-icon">›</span>
-            </button>
+            </a>
 
-            <a href="#crew-goals"
+            <a href="#races"
                class="stripe-arrow-btn bg-white hover:bg-[#F6F9FC] text-[#0A2540] text-xs sm:text-sm font-semibold px-5 py-3 rounded-full border border-[#0A2540]/15 shadow-2xs transition-all inline-flex items-center gap-1.5 no-underline">
-              <span>Subscribe to Race Alerts</span>
+              <span>Race History &amp; Statuses</span>
               <span class="arrow-icon text-[#635BFF]">›</span>
             </a>
           </div>
@@ -303,7 +297,7 @@
                 <div class="flex items-center gap-2">
                   <span class="w-2 h-2 rounded-full bg-[#635BFF]"></span>
                   <span class="text-[11px] font-bold uppercase tracking-wider text-[#0A2540]">
-                    Countdown to Next Race
+                    Countdown to Chicago Marathon
                   </span>
                 </div>
                 <span class="text-[11px] font-semibold text-[#635BFF] bg-[#635BFF]/10 px-2.5 py-0.5 rounded-full tabular-nums">
@@ -347,7 +341,7 @@
 
               <!-- Stat 2: Previous Marathon Benchmark -->
               <div class="pl-3.5 border-l-2 border-[#0A2540]/20 space-y-0.5">
-                <div class="text-[11px] font-semibold uppercase tracking-wider text-[#697386]">Last Marathon</div>
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-[#697386]">Last Marathon PR</div>
                 <div class="text-xl sm:text-2xl font-extrabold text-[#0A2540] tracking-tight tabular-nums">
                   4:30:15
                 </div>
@@ -356,19 +350,19 @@
                 </div>
               </div>
 
-              <!-- Stat 3: Combined Fundraising -->
-              <div id="metricFundBlock" class="pl-3.5 border-l-2 border-[#09825D] space-y-1 rounded-r transition-all">
-                <div class="text-[11px] font-semibold uppercase tracking-wider text-[#697386]">Charity Raised</div>
+              <!-- Stat 3: Training Build Progress -->
+              <div id="metricTrainingBlock" class="pl-3.5 border-l-2 border-[#09825D] space-y-1 rounded-r transition-all">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-[#697386]">Build Mileage</div>
                 <div class="flex items-baseline gap-1.5 tabular-nums">
-                  <span id="metricRaised" class="text-xl sm:text-2xl font-extrabold text-[#0A2540] tracking-tight">$500</span>
-                  <span class="text-xs font-medium text-[#697386]">/ <span id="metricGoalAmt">$10,000</span></span>
+                  <span id="metricLoggedMiles" class="text-xl sm:text-2xl font-extrabold text-[#0A2540] tracking-tight">165</span>
+                  <span class="text-xs font-medium text-[#697386]">/ <span id="metricTargetMiles">680 mi</span></span>
                 </div>
                 <div class="w-full h-1.5 bg-[#0A2540]/10 rounded-full overflow-hidden">
-                  <div id="heroStatProgressBar" class="h-full bg-[#09825D] rounded-full" style="width: 5.0%;"></div>
+                  <div id="heroStatProgressBar" class="h-full bg-[#09825D] rounded-full" style="width: 24.3%;"></div>
                 </div>
               </div>
 
-              <!-- Stat 4: Chicago Bib & Next Date -->
+              <!-- Stat 4: Chicago Entry & Bib Status -->
               <div id="metricBibBlock" class="pl-3.5 border-l-2 border-[#635BFF] space-y-0.5 rounded-r transition-all">
                 <div class="text-[11px] font-semibold uppercase tracking-wider text-[#697386]">Chicago Bib</div>
                 <div class="flex items-center gap-2">
@@ -380,8 +374,8 @@
                     Share
                   </button>
                 </div>
-                <div class="text-[11px] font-medium text-[#425466]">
-                  Dec 1 Charity Roster
+                <div id="metricEntryStatus" class="text-[11px] font-semibold text-[#B45309]">
+                  Waiting for Lottery
                 </div>
               </div>
             </div>
@@ -423,159 +417,114 @@
   </div>
 
   <!-- ========================================================================
-       3. ASYMMETRIC EDITORIAL LETTER, CHARITY LEDGER & RACE TRACKING TIMELINE
+       3. TRAINING PROGRESS TELEMETRY & RACE-DAY PACE TIMELINE (#F6F9FC BAND)
        ======================================================================== -->
-  <section id="fundraising" class="relative z-10 bg-[#F6F9FC] border-t border-b border-[#0A2540]/8">
+  <section id="training" class="relative z-10 bg-[#F6F9FC] border-t border-b border-[#0A2540]/8">
     <div class="max-w-[1120px] mx-auto px-4 sm:px-6 py-16 sm:py-24">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
 
-        <!-- LEFT COLUMN (7 COLS): UNBOXED EDITORIAL LETTER + HAIRLINE CHARITY LEDGER -->
-        <div id="fundraisingSectionCard" class="lg:col-span-7 space-y-8 rounded-xl transition-all">
-          <!-- Editorial Header & Personal Letter -->
-          <div class="space-y-4">
+        <!-- LEFT COLUMN (7 COLS): TRAINING PROGRESS, RUNNA PROJECTION & RECENT RUNS -->
+        <div id="trainingSectionCard" class="lg:col-span-7 space-y-8 rounded-xl transition-all">
+          <!-- Section Header -->
+          <div class="space-y-2">
             <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#635BFF]">
-              <span>Dec 1 Charity Pivot</span>
+              <span>Aerobic Base &amp; Speed Block</span>
               <span class="text-[#0A2540]/25">/</span>
-              <span>Why I’m Running Chicago</span>
+              <span>Strava × Runna Telemetry</span>
             </div>
 
             <h2 class="stripe-h2 text-3xl sm:text-[38px] font-bold">
-              Making marathon fundraising personal—and breaking 4 hours.
+              Training progress toward 3:59:59.
             </h2>
-
-            <blockquote class="pl-4 sm:pl-5 border-l-2 border-[#635BFF] space-y-3 text-[15px] sm:text-[16px] text-[#425466] leading-[1.7]">
-              <p>
-                After finishing the NYC Marathon in <strong class="font-semibold text-[#0A2540] tabular-nums">4:30:15</strong>, I set my sights on running <strong class="font-semibold text-[#0A2540] tabular-nums">3:59:59</strong>—my first <strong class="font-semibold text-[#0A2540]">Sub-4 marathon</strong>—on Chicago’s fast, flat course on October 10, 2027.
-              </p>
-              <p>
-                Dec 1 is lottery day, and assuming the lottery doesn’t go my way, I’m taking the charity route instead. Today I’m reaching out to lock in my roster spot across three organizations close to my heart—<strong class="font-semibold text-[#0A2540]">Autism Speaks</strong>, the <strong class="font-semibold text-[#0A2540]">ASPCA</strong>, and <strong class="font-semibold text-[#0A2540]">Meals on Wheels</strong>—with a combined <strong class="font-semibold text-[#0A2540] tabular-nums">$10,000</strong> goal through one simple, generalized donation link.
-              </p>
-            </blockquote>
           </div>
 
-          <!-- Clean Hairline Fundraising Progress Meter -->
-          <div class="pt-2 space-y-2.5">
+          <!-- Clean Hairline Build Volume Progress Meter -->
+          <div class="pt-1 space-y-2.5">
             <div class="flex items-baseline justify-between text-xs font-semibold tabular-nums">
               <span class="text-[#0A2540] text-sm">
-                <span id="barRaisedText" class="font-bold">$500</span> raised toward <span id="barGoalText" class="font-bold">$10,000</span> combined goal
+                <span id="barLoggedText" class="font-bold">165 mi</span> logged toward <span id="barTargetText" class="font-bold">680 mi</span> build volume
               </span>
-              <span id="barPctText" class="text-[#635BFF] font-bold">5.0% funded</span>
+              <span id="barPctText" class="text-[#635BFF] font-bold">24.3% complete</span>
             </div>
             <div class="w-full h-2 bg-[#0A2540]/10 rounded-full overflow-hidden">
-              <div id="fundProgressBar"
+              <div id="trainingProgressBar"
                    class="h-full rounded-full bg-gradient-to-r from-[#635BFF] to-[#00D4FF] transition-all duration-700"
-                   style="width: 5.0%;"></div>
+                   style="width: 24.3%;"></div>
             </div>
             <div class="flex flex-wrap justify-between gap-2 text-[11px] text-[#697386] tabular-nums">
-              <span>$9,500 remaining across 3 charities</span>
-              <span>One generalized link · Direct tax-deductible checkout</span>
+              <span>Current Phase: Aerobic Base &amp; Tempo Builder</span>
+              <span>Target Peak Week: 44 mi · Peak Long Run: 20 mi</span>
             </div>
           </div>
 
-          <!-- Hairline Ledger of the 3 Supported Charities (Click to tag in checkout modal) -->
+          <!-- Hairline Training Benchmarks Ledger -->
           <div class="border-t border-[#0A2540]/12 pt-5 space-y-3">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold uppercase tracking-wider text-[#697386]">
-                The 3 Charities Backing This Run
+                Key Training Metrics
               </span>
-              <span class="text-[11px] text-[#697386]">Click a cause to tag your gift</span>
+              <span class="text-[11px] text-[#697386]">Updated via Strava &amp; Runna</span>
             </div>
 
-            <div class="divide-y divide-[#0A2540]/10 border-t border-b border-[#0A2540]/10">
-              <button type="button" onclick="openDonateModal(50, 'Autism Speaks', 'Mile 10 Support Boost')"
-                      class="w-full py-3.5 px-2 flex items-start sm:items-center justify-between gap-4 text-left hover:bg-white/80 transition-colors group cursor-pointer">
-                <div class="space-y-0.5">
-                  <div class="text-sm font-bold text-[#0A2540] group-hover:text-[#635BFF] transition-colors">
-                    01. Autism Speaks
-                  </div>
-                  <div class="text-xs text-[#425466]">
-                    Advancing research, family resources, and lifelong support for people on the autism spectrum.
-                  </div>
+            <div class="divide-y divide-[#0A2540]/10 border-t border-b border-[#0A2540]/10 tabular-nums">
+              <div class="py-3.5 px-2 flex items-center justify-between gap-4">
+                <div>
+                  <div class="text-sm font-bold text-[#0A2540]">Longest Run Logged This Cycle</div>
+                  <div class="text-xs text-[#425466]">Building steadily toward peak 20-mile dress rehearsal</div>
                 </div>
-                <span class="text-xs font-semibold text-[#635BFF] shrink-0">Sponsor ↗</span>
-              </button>
+                <div class="text-right shrink-0">
+                  <div id="longestRunValue" class="text-sm font-extrabold text-[#0A2540]">12.0 mi</div>
+                  <div class="text-[11px] font-semibold text-[#635BFF]">60% of 20 mi peak</div>
+                </div>
+              </div>
 
-              <button type="button" onclick="openDonateModal(50, 'ASPCA', 'Mile 15 Rescue Boost')"
-                      class="w-full py-3.5 px-2 flex items-start sm:items-center justify-between gap-4 text-left hover:bg-white/80 transition-colors group cursor-pointer">
-                <div class="space-y-0.5">
-                  <div class="text-sm font-bold text-[#0A2540] group-hover:text-[#635BFF] transition-colors">
-                    02. ASPCA
-                  </div>
-                  <div class="text-xs text-[#425466]">
-                    Rescuing, sheltering, and protecting animals from cruelty across the country.
-                  </div>
+              <div class="py-3.5 px-2 flex items-center justify-between gap-4">
+                <div>
+                  <div class="text-sm font-bold text-[#0A2540]">Current Weekly Rolling Volume</div>
+                  <div class="text-xs text-[#425466]">4 runs/week · Easy aerobic + 1 threshold session</div>
                 </div>
-                <span class="text-xs font-semibold text-[#635BFF] shrink-0">Sponsor ↗</span>
-              </button>
+                <div class="text-right shrink-0">
+                  <div class="text-sm font-extrabold text-[#0A2540]">28.5 mi / wk</div>
+                  <div class="text-[11px] font-semibold text-[#09825D]">On track</div>
+                </div>
+              </div>
 
-              <button type="button" onclick="openDonateModal(50, 'Meals on Wheels', 'Mile 20 Fuel Boost')"
-                      class="w-full py-3.5 px-2 flex items-start sm:items-center justify-between gap-4 text-left hover:bg-white/80 transition-colors group cursor-pointer">
-                <div class="space-y-0.5">
-                  <div class="text-sm font-bold text-[#0A2540] group-hover:text-[#635BFF] transition-colors">
-                    03. Meals on Wheels
-                  </div>
-                  <div class="text-xs text-[#425466]">
-                    Delivering nutritious meals and friendly safety checks to homebound seniors.
-                  </div>
+              <div class="py-3.5 px-2 flex items-center justify-between gap-4">
+                <div>
+                  <div class="text-sm font-bold text-[#0A2540]">Runna Projected Marathon Finish</div>
+                  <div class="text-xs text-[#425466]">Based on recent 10K &amp; tempo split telemetry</div>
                 </div>
-                <span class="text-xs font-semibold text-[#635BFF] shrink-0">Sponsor ↗</span>
-              </button>
+                <div class="text-right shrink-0">
+                  <div id="projectedFinishValue" class="text-sm font-extrabold text-[#635BFF]">3:58:40</div>
+                  <div class="text-[11px] font-semibold text-[#09825D]">1:19 under Sub-4</div>
+                </div>
+              </div>
             </div>
           </div>
 
-          <!-- Quick-Select Sponsorship Tiers + Unified Generalized Donation Link CTA -->
-          <div class="space-y-3">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="text-xs font-semibold text-[#425466] mr-1">Quick Tier:</span>
-              <button type="button" onclick="selectMainTier(26.2, '$1 per mile', this)" data-tier-val="26.2"
-                      class="main-tier-card px-3 py-1.5 rounded-full text-xs font-semibold border border-[#0A2540]/15 bg-white text-[#0A2540] hover:border-[#635BFF] transition-all tabular-nums cursor-pointer">
-                $26.20 ($1/mi)
-              </button>
-              <button type="button" onclick="selectMainTier(50, 'Halfway Mile 13.1 Boost', this)" data-tier-val="50"
-                      class="main-tier-card px-3 py-1.5 rounded-full text-xs font-semibold border-2 border-[#635BFF] bg-[#635BFF]/10 text-[#635BFF] transition-all tabular-nums cursor-pointer">
-                $50 (Mile 13.1)
-              </button>
-              <button type="button" onclick="selectMainTier(100, 'Sub-4 Pace Builder', this)" data-tier-val="100"
-                      class="main-tier-card px-3 py-1.5 rounded-full text-xs font-semibold border border-[#0A2540]/15 bg-white text-[#0A2540] hover:border-[#635BFF] transition-all tabular-nums cursor-pointer">
-                $100 (Sub-4)
-              </button>
-              <button type="button" onclick="selectMainTier(250, '2.5% Goal Anchor', this)" data-tier-val="250"
-                      class="main-tier-card px-3 py-1.5 rounded-full text-xs font-semibold border border-[#0A2540]/15 bg-white text-[#0A2540] hover:border-[#635BFF] transition-all tabular-nums cursor-pointer">
-                $250 (Anchor)
-              </button>
+          <!-- Recent Training Runs Log (Synced via Form / CSV) -->
+          <div class="pt-1 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-[#697386]">
+                Recent Training Log
+              </span>
+              <a href="https://www.strava.com" target="_blank" rel="noopener noreferrer"
+                 class="text-[11px] font-semibold text-[#635BFF] hover:text-[#0A2540] no-underline">
+                Full Strava Feed ↗
+              </a>
             </div>
-
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
-              <button type="button" id="mainDonateTrigger" onclick="triggerMainTierCheckout()"
-                      class="stripe-arrow-btn bg-[#635BFF] hover:bg-[#5851EA] text-white text-sm font-semibold py-3.5 px-6 rounded-lg shadow-[0_6px_18px_rgba(99,91,255,0.28)] transition-all inline-flex items-center justify-center gap-2 cursor-pointer">
-                <span id="mainDonateTriggerLabel">Donate $50 via Generalized Link</span>
-                <span class="arrow-icon text-base">›</span>
-              </button>
-
-              <button type="button" onclick="copyTextSafe(SITE_CONFIG.donateUrl, 'Generalized donation link copied!')"
-                      class="text-xs font-semibold text-[#0A2540] hover:text-[#635BFF] bg-white px-4 py-3.5 rounded-lg border border-[#0A2540]/12 transition-colors cursor-pointer">
-                Copy Generalized Link ⧉
-              </button>
-            </div>
-          </div>
-
-          <!-- Inline Supporter Shoutout Stream (Unboxed Hairline Strip) -->
-          <div class="pt-2 space-y-2.5">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-[#697386]">
-              Early Supporter Shoutouts
-            </div>
-            <div id="supporterFeed" class="divide-y divide-[#0A2540]/8 border-t border-[#0A2540]/8">
+            <div id="trainingLogFeed" class="divide-y divide-[#0A2540]/8 border-t border-[#0A2540]/8 tabular-nums">
               <!-- Hydrated via JS -->
             </div>
           </div>
         </div>
 
-        <!-- RIGHT COLUMN (5 COLS): VERTICAL RACE TRACKING & CHARITY CONTRIBUTION CARD -->
+        <!-- RIGHT COLUMN (5 COLS): VERTICAL RACE TRACKING & PACE SPLITS CARD -->
         <div id="trackingSectionCard" class="lg:col-span-5 stripe-float-card p-6 sm:p-7 space-y-6">
           <div class="space-y-1.5 border-b border-[#0A2540]/8 pb-4">
             <div class="flex items-center justify-between gap-2">
               <span class="text-[11px] font-bold uppercase tracking-wider text-[#635BFF]">
-                Race-Day Spectator Timeline
+                Race-Day Spectator &amp; Pace Plan
               </span>
               <span class="text-[11px] font-semibold text-[#0A2540] bg-[#F6F9FC] px-2.5 py-0.5 rounded border border-[#0A2540]/8 tabular-nums">
                 9:09 /mi · 3:59:59
@@ -585,7 +534,7 @@
               Chicago Course Checkpoints &amp; TCS App Tracking
             </h3>
             <p class="text-xs text-[#425466] leading-relaxed">
-              Once Amanda’s charity bib is assigned, search her name or bib in the official <strong class="text-[#0A2540]">Bank of America Chicago Marathon App powered by TCS</strong> for live mat-to-mat splits.
+              Target split times across Chicago’s major timing mats. Once Amanda’s bib is assigned, search her name or bib in the official <strong class="text-[#0A2540]">Bank of America Chicago Marathon App powered by TCS</strong>.
             </p>
           </div>
 
@@ -594,21 +543,15 @@
             <!-- Hydrated via JS -->
           </div>
 
-          <!-- Official Race Links & Charity Contribution CTA -->
-          <div class="pt-3 border-t border-[#0A2540]/8 space-y-2.5">
+          <!-- Official Race Links -->
+          <div class="pt-3 border-t border-[#0A2540]/8 space-y-3">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-semibold text-[#0A2540]">Bib Status: <strong class="tabular-nums">TBD (Charity Entry)</strong></span>
+              <span class="text-xs font-semibold text-[#0A2540]">Entry Status: <strong class="text-[#B45309]">Waiting for Lottery</strong></span>
               <button type="button" onclick="copyBibNumber()"
                       class="text-xs font-semibold text-[#635BFF] hover:text-[#0A2540] cursor-pointer">
                 Copy Tracker Note ⧉
               </button>
             </div>
-
-            <button type="button" onclick="openDonateModal(50, 'All Three Causes', 'Race-Day Mile Boost')"
-                    class="stripe-arrow-btn w-full bg-[#635BFF] hover:bg-[#5851EA] text-white text-xs font-semibold py-2.5 px-3.5 rounded-lg shadow-[0_4px_12px_rgba(99,91,255,0.22)] transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
-              <span>Contribute to Charity Goal ($500 / $10K)</span>
-              <span class="arrow-icon">›</span>
-            </button>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <a href="https://www.chicagomarathon.com/" target="_blank" rel="noopener noreferrer"
@@ -629,22 +572,142 @@
   </section>
 
   <!-- ========================================================================
-       4. CREW BIG GOALS & GOAL SUBSCRIPTIONS (#FFFFFF BAND)
+       4. UPCOMING RACES & STATUSES + PAST MARATHON HISTORY (#FFFFFF BAND)
        ======================================================================== -->
-  <section id="crew-goals" class="relative z-10 bg-white border-b border-[#0A2540]/8">
+  <section id="races" class="relative z-10 bg-white border-b border-[#0A2540]/8">
+    <div class="max-w-[1120px] mx-auto px-4 sm:px-6 py-14 sm:py-20">
+      <div id="racesSectionCard" class="space-y-6 rounded-xl transition-all">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="text-xs font-bold uppercase tracking-wider text-[#635BFF]">
+              Race Calendar &amp; Registration Tracker
+            </div>
+            <h2 class="stripe-h2 text-2xl sm:text-[34px] font-bold">
+              Upcoming Races &amp; Past Marathon PRs
+            </h2>
+          </div>
+
+          <!-- Clean Segmented Tab Control -->
+          <div class="bg-[#F6F9FC] p-1 rounded-lg border border-[#0A2540]/10 inline-flex items-center" role="tablist">
+            <button type="button" id="tabUpcomingBtn" onclick="switchRaceTab('upcoming')"
+                    role="tab" aria-selected="true"
+                    class="bg-[#0A2540] text-white font-semibold text-xs px-3.5 py-2 rounded-md shadow-2xs transition-all cursor-pointer">
+              Upcoming Races &amp; Status
+            </button>
+            <button type="button" id="tabPrsBtn" onclick="switchRaceTab('prs')"
+                    role="tab" aria-selected="false"
+                    class="text-[#425466] hover:text-[#0A2540] font-medium text-xs px-3.5 py-2 rounded-md transition-all cursor-pointer">
+              Past Races (NYC 4:30:15)
+            </button>
+          </div>
+        </div>
+
+        <!-- Status Legend -->
+        <div id="raceStatusLegend" class="flex flex-wrap items-center gap-2 text-[11px]">
+          <span class="font-semibold text-[#697386] mr-1">Statuses:</span>
+          <span class="inline-flex items-center gap-1.5 font-semibold px-2.5 py-0.5 rounded-full bg-[#E6F4EF] text-[#09825D]">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#09825D]"></span>Registered
+          </span>
+          <span class="inline-flex items-center gap-1.5 font-semibold px-2.5 py-0.5 rounded-full bg-[#635BFF]/10 text-[#635BFF]">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#635BFF]"></span>Training
+          </span>
+          <span class="inline-flex items-center gap-1.5 font-semibold px-2.5 py-0.5 rounded-full bg-[#FEF3C7] text-[#B45309]">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#D97706]"></span>Waiting for Lottery
+          </span>
+          <span class="inline-flex items-center gap-1.5 font-semibold px-2.5 py-0.5 rounded-full bg-[#F1F5F9] text-[#475569]">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#64748B]"></span>Not Yet Signed Up
+          </span>
+        </div>
+
+        <!-- TAB 1: UPCOMING RACES TABLE -->
+        <div id="upcomingRacesPanel" class="stripe-card overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-[13px]">
+              <thead>
+                <tr class="bg-[#F6F9FC] border-b border-[#0A2540]/8 text-[11px] font-semibold uppercase tracking-wider text-[#697386]">
+                  <th class="py-3.5 px-5">Race Event</th>
+                  <th class="py-3.5 px-4">Date</th>
+                  <th class="py-3.5 px-4">Distance</th>
+                  <th class="py-3.5 px-4">Goal Time</th>
+                  <th class="py-3.5 px-4">Target Pace</th>
+                  <th class="py-3.5 px-5 text-right">Status</th>
+                </tr>
+              </thead>
+              <tbody id="upcomingRacesTableBody" class="divide-y divide-[#0A2540]/6 tabular-nums">
+                <!-- Hydrated via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB 2: PAST RACES & PERSONAL RECORDS (PRS) -->
+        <div id="pastPrsPanel" class="hidden space-y-6">
+          <!-- 4 PR Summary Cards -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="stripe-card p-4 space-y-1">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-[#697386]">Marathon PR</div>
+              <div class="text-2xl font-bold text-[#0A2540] tabular-nums">4:30:15</div>
+              <div class="text-xs text-[#425466] tabular-nums">10:18 /mi · 2025 NYC Marathon</div>
+            </div>
+            <div class="stripe-card p-4 space-y-1">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-[#697386]">Chicago Target</div>
+              <div class="text-2xl font-bold text-[#635BFF] tabular-nums">3:59:59</div>
+              <div class="text-xs text-[#09825D] font-semibold tabular-nums">-30:16 faster (9:09 /mi)</div>
+            </div>
+            <div class="stripe-card p-4 space-y-1">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-[#697386]">Half Marathon PR</div>
+              <div class="text-2xl font-bold text-[#0A2540] tabular-nums">1:52:40</div>
+              <div class="text-xs text-[#425466] tabular-nums">8:36 /mi · NYC Half 2025</div>
+            </div>
+            <div class="stripe-card p-4 space-y-1">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-[#697386]">Marathons Finished</div>
+              <div class="text-2xl font-bold text-[#0A2540] tabular-nums">3</div>
+              <div class="text-xs text-[#425466] tabular-nums">NYC · Philly · Brooklyn</div>
+            </div>
+          </div>
+
+          <!-- Verified Past Races Table -->
+          <div class="stripe-card overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs sm:text-[13px]">
+                <thead>
+                  <tr class="bg-[#F6F9FC] border-b border-[#0A2540]/8 text-[11px] font-semibold uppercase tracking-wider text-[#697386]">
+                    <th class="py-3.5 px-5">Completed Race</th>
+                    <th class="py-3.5 px-4">Date</th>
+                    <th class="py-3.5 px-4">Distance</th>
+                    <th class="py-3.5 px-4">Official Time</th>
+                    <th class="py-3.5 px-4">Avg Pace</th>
+                    <th class="py-3.5 px-5 text-right">Telemetry</th>
+                  </tr>
+                </thead>
+                <tbody id="pastRacesTableBody" class="divide-y divide-[#0A2540]/6 tabular-nums">
+                  <!-- Hydrated via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       5. CREW BIG GOALS & GOAL SUBSCRIPTIONS (#F6F9FC BAND)
+       ======================================================================== -->
+  <section id="crew-goals" class="relative z-10 bg-[#F6F9FC] border-b border-[#0A2540]/8">
     <div class="max-w-[1120px] mx-auto px-4 sm:px-6 py-14 sm:py-20 space-y-10">
 
       <!-- Part A: Subscribe to Amanda's Milestone Alerts -->
       <div class="stripe-card p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
         <div class="lg:col-span-5 space-y-1.5">
           <div class="text-xs font-bold uppercase tracking-wider text-[#635BFF]">
-            Automated Race &amp; Charity Pings
+            Automated Race &amp; Training Pings
           </div>
           <h2 class="stripe-h2 text-xl sm:text-2xl font-bold">
             Subscribe to Amanda’s Milestone Alerts
           </h2>
           <p class="text-xs sm:text-sm text-[#425466] leading-relaxed">
-            Pick the exact updates you want—from Dec 1 charity roster confirmation to race-morning tracking.
+            Pick the exact training and race-week updates you want—from lottery results to race-morning tracking.
           </p>
         </div>
 
@@ -654,7 +717,7 @@
             <button type="button" onclick="toggleMilestonePill(this)" data-selected="true"
                     class="milestone-pill inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full border border-[#635BFF] bg-[#635BFF]/10 text-[#635BFF] transition-all cursor-pointer">
               <span>✓</span>
-              <span>Dec 1 charity roster confirmation</span>
+              <span>Chicago lottery &amp; entry update</span>
             </button>
             <button type="button" onclick="toggleMilestonePill(this)" data-selected="true"
                     class="milestone-pill inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full border border-[#635BFF] bg-[#635BFF]/10 text-[#635BFF] transition-all cursor-pointer">
@@ -713,109 +776,6 @@
   </section>
 
   <!-- ========================================================================
-       5. UPCOMING TUNE-UPS & PAST MARATHON BENCHMARKS (#F6F9FC BAND)
-       ======================================================================== -->
-  <section id="races" class="relative z-10 bg-[#F6F9FC] border-b border-[#0A2540]/8">
-    <div class="max-w-[1120px] mx-auto px-4 sm:px-6 py-14 sm:py-20">
-      <div id="racesSectionCard" class="space-y-6 rounded-xl transition-all">
-        <div class="flex flex-wrap items-end justify-between gap-4">
-          <div class="space-y-1.5">
-            <div class="text-xs font-bold uppercase tracking-wider text-[#635BFF]">
-              Strava &amp; Runna Performance Log
-            </div>
-            <h2 class="stripe-h2 text-2xl sm:text-[34px] font-bold">
-              Road to Sub-4 &amp; Past Marathon Benchmarks
-            </h2>
-          </div>
-
-          <!-- Clean Segmented Tab Control -->
-          <div class="bg-white p-1 rounded-lg border border-[#0A2540]/10 inline-flex items-center" role="tablist">
-            <button type="button" id="tabUpcomingBtn" onclick="switchRaceTab('upcoming')"
-                    role="tab" aria-selected="true"
-                    class="bg-[#0A2540] text-white font-semibold text-xs px-3.5 py-2 rounded-md shadow-2xs transition-all cursor-pointer">
-              Upcoming Build &amp; Chicago
-            </button>
-            <button type="button" id="tabPrsBtn" onclick="switchRaceTab('prs')"
-                    role="tab" aria-selected="false"
-                    class="text-[#425466] hover:text-[#0A2540] font-medium text-xs px-3.5 py-2 rounded-md transition-all cursor-pointer">
-              Past Races (NYC 4:30:15)
-            </button>
-          </div>
-        </div>
-
-        <!-- TAB 1: UPCOMING TUNE-UP RACES TABLE -->
-        <div id="upcomingRacesPanel" class="stripe-card overflow-hidden">
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs sm:text-[13px]">
-              <thead>
-                <tr class="bg-[#F6F9FC] border-b border-[#0A2540]/8 text-[11px] font-semibold uppercase tracking-wider text-[#697386]">
-                  <th class="py-3.5 px-5">Race Event</th>
-                  <th class="py-3.5 px-4">Date</th>
-                  <th class="py-3.5 px-4">Distance</th>
-                  <th class="py-3.5 px-4">Runna Target</th>
-                  <th class="py-3.5 px-4">Goal Pace</th>
-                  <th class="py-3.5 px-5 text-right">Entry / Status</th>
-                </tr>
-              </thead>
-              <tbody id="upcomingRacesTableBody" class="divide-y divide-[#0A2540]/6 tabular-nums">
-                <!-- Hydrated via JS -->
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- TAB 2: PAST RACES & PERSONAL RECORDS (PRS) -->
-        <div id="pastPrsPanel" class="hidden space-y-6">
-          <!-- 4 PR Summary Cards -->
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="stripe-card p-4 space-y-1">
-              <div class="text-[11px] font-semibold uppercase tracking-wider text-[#697386]">Previous Marathon</div>
-              <div class="text-2xl font-bold text-[#0A2540] tabular-nums">4:30:15</div>
-              <div class="text-xs text-[#425466] tabular-nums">10:18 /mi · NYC Marathon</div>
-            </div>
-            <div class="stripe-card p-4 space-y-1">
-              <div class="text-[11px] font-semibold uppercase tracking-wider text-[#697386]">Chicago Target</div>
-              <div class="text-2xl font-bold text-[#635BFF] tabular-nums">3:59:59</div>
-              <div class="text-xs text-[#09825D] font-semibold tabular-nums">-30:16 faster (9:09 /mi)</div>
-            </div>
-            <div class="stripe-card p-4 space-y-1">
-              <div class="text-[11px] font-semibold uppercase tracking-wider text-[#697386]">Half Marathon PR</div>
-              <div class="text-2xl font-bold text-[#0A2540] tabular-nums">1:52:40</div>
-              <div class="text-xs text-[#425466] tabular-nums">8:36 /mi · Strava Verified</div>
-            </div>
-            <div class="stripe-card p-4 space-y-1">
-              <div class="text-[11px] font-semibold uppercase tracking-wider text-[#697386]">10K PR</div>
-              <div class="text-2xl font-bold text-[#0A2540] tabular-nums">50:12</div>
-              <div class="text-xs text-[#425466] tabular-nums">8:05 /mi · Strava Verified</div>
-            </div>
-          </div>
-
-          <!-- Verified Past Races Table -->
-          <div class="stripe-card overflow-hidden">
-            <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse text-xs sm:text-[13px]">
-                <thead>
-                  <tr class="bg-[#F6F9FC] border-b border-[#0A2540]/8 text-[11px] font-semibold uppercase tracking-wider text-[#697386]">
-                    <th class="py-3.5 px-5">Completed Race</th>
-                    <th class="py-3.5 px-4">Date</th>
-                    <th class="py-3.5 px-4">Distance</th>
-                    <th class="py-3.5 px-4">Official Time</th>
-                    <th class="py-3.5 px-4">Avg Pace</th>
-                    <th class="py-3.5 px-5 text-right">Telemetry</th>
-                  </tr>
-                </thead>
-                <tbody id="pastRacesTableBody" class="divide-y divide-[#0A2540]/6 tabular-nums">
-                  <!-- Hydrated via JS -->
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ========================================================================
        6. FOOTER & COLLAPSIBLE GOOGLE FORM + SHEETS CSV SCHEMA DRAWER
        ======================================================================== -->
   <footer class="relative z-10 bg-white">
@@ -824,10 +784,10 @@
         <div class="space-y-1">
           <div id="csvStatusIndicator" class="flex items-center gap-2 text-xs font-semibold text-[#0A2540]">
             <span class="w-2 h-2 rounded-full bg-[#09825D]"></span>
-            <span>Static V1 Ready · Amanda Chicago 2027 Profile Loaded</span>
+            <span>Train Station V1 Ready · Amanda Chicago 2027 Training Profile Loaded</span>
           </div>
           <p class="text-xs text-[#697386]">
-            Update Amanda’s fundraising total, Chicago bib number, or Runna projections via Google Forms + published CSVs.
+            Update Amanda’s build mileage, upcoming race statuses, Chicago bib number, or Runna projections via Google Forms + published CSVs.
           </p>
         </div>
 
@@ -842,7 +802,7 @@
         <div class="space-y-1">
           <div class="font-bold text-[#0A2540]">Zero-Backend Google Form + Sheets CSV Setup</div>
           <p class="text-[#425466] leading-relaxed">
-            Connect Amanda’s Google Form to a Google Sheet with the three tabs below, select <strong class="text-[#0A2540]">File → Share → Publish to web → CSV</strong>, and paste the published CSV URLs into <code class="text-[#635BFF] font-semibold">SITE_CONFIG</code>. Once she confirms her charity roster spot and receives her Chicago bib number, updating the Sheet automatically refreshes the live site.
+            Connect Amanda’s Google Form to a Google Sheet with the three tabs below, select <strong class="text-[#0A2540]">File → Share → Publish to web → CSV</strong>, and paste the published CSV URLs into <code class="text-[#635BFF] font-semibold">SITE_CONFIG</code>. Whenever she logs a run or updates a race status, the live site refreshes automatically.
           </p>
         </div>
 
@@ -850,21 +810,21 @@
           <div class="p-3.5 rounded-lg bg-[#F6F9FC] border border-[#0A2540]/8 space-y-1">
             <div class="font-bold text-[#635BFF]">Tab 1: Profile_Config</div>
             <div class="text-[11px] text-[#425466] break-words leading-relaxed">
-              Runner_Name, Race_Title, Race_Date_ISO, Wave_Corral, Goal_Time, Goal_Pace, Bib_Number, Raised_Amount, Goal_Amount, Charity_Name, Donate_URL, Build_Week
+              Runner_Name, Race_Title, Race_Date_ISO, Goal_Time, Goal_Pace, Bib_Number, Entry_Status, Logged_Miles, Target_Miles, Longest_Run, Projected_Time
             </div>
           </div>
 
           <div class="p-3.5 rounded-lg bg-[#F6F9FC] border border-[#0A2540]/8 space-y-1">
             <div class="font-bold text-[#635BFF]">Tab 2: Races_Log</div>
             <div class="text-[11px] text-[#425466] break-words leading-relaxed">
-              Status (UPCOMING / PAST), Event_Name, Date, Distance, Time_Value, Pace_Value, Badge_Note, Strava_URL
+              Status (UPCOMING / PAST), Event_Name, Date, Distance, Time_Value, Pace_Value, Race_Status (Registered / Waiting for Lottery / Training / Not Yet Signed Up), Strava_URL
             </div>
           </div>
 
           <div class="p-3.5 rounded-lg bg-[#F6F9FC] border border-[#0A2540]/8 space-y-1">
-            <div class="font-bold text-[#635BFF]">Tab 3: Supporter_Notes</div>
+            <div class="font-bold text-[#635BFF]">Tab 3: Training_Log</div>
             <div class="text-[11px] text-[#425466] break-words leading-relaxed">
-              Supporter_Name, Charity_Tag, Amount, Message, Approved (TRUE/FALSE)
+              Date, Workout_Title, Distance_Miles, Avg_Pace, Workout_Type, Notes
             </div>
           </div>
         </div>
@@ -873,116 +833,7 @@
   </footer>
 
   <!-- ========================================================================
-       MODAL 1: GENERALIZED CHARITY CHECKOUT HANDOFF MODAL
-       ======================================================================== -->
-  <div id="donateModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center stripe-backdrop p-4"
-       role="dialog" aria-modal="true" aria-labelledby="donateModalTitle">
-    <div class="stripe-float-card w-full max-w-[470px] p-6 space-y-5">
-      <div class="flex items-start justify-between gap-3">
-        <div>
-          <div class="text-[11px] font-bold uppercase tracking-wider text-[#635BFF]">
-            Generalized Multi-Charity Link
-          </div>
-          <h3 id="donateModalTitle" class="stripe-h3 text-lg font-bold mt-0.5">
-            Back Amanda’s $10,000 Chicago Goal
-          </h3>
-        </div>
-        <button type="button" onclick="closeModal('donateModal')"
-                aria-label="Close modal"
-                class="w-8 h-8 rounded-lg bg-[#F6F9FC] hover:bg-[#0A2540]/10 text-[#425466] text-xs font-bold flex items-center justify-center transition-colors cursor-pointer">
-          ✕
-        </button>
-      </div>
-
-      <p class="text-xs sm:text-[13px] text-[#425466] leading-relaxed">
-        Your donation supports Amanda’s 2027 Chicago Marathon charity campaign benefiting <strong class="text-[#0A2540]">Autism Speaks, the ASPCA, and Meals on Wheels</strong> through one generalized link. Tag a cause below and copy your donor shoutout before checking out!
-      </p>
-
-      <!-- Optional Cause Tag Selector -->
-      <div class="space-y-1.5">
-        <div class="text-[11px] font-semibold uppercase tracking-wider text-[#697386]">
-          Cause Inspiration Tag (Optional)
-        </div>
-        <div class="flex flex-wrap gap-1.5">
-          <button type="button" onclick="setModalCharityTag('All Three Causes')" data-cause-tag="All Three Causes"
-                  class="modal-cause-btn px-2.5 py-1 rounded-md text-xs font-semibold border border-[#635BFF] bg-[#635BFF]/10 text-[#635BFF] cursor-pointer">
-            All Three Causes
-          </button>
-          <button type="button" onclick="setModalCharityTag('Autism Speaks')" data-cause-tag="Autism Speaks"
-                  class="modal-cause-btn px-2.5 py-1 rounded-md text-xs font-semibold border border-[#0A2540]/12 text-[#0A2540] cursor-pointer">
-            Autism Speaks
-          </button>
-          <button type="button" onclick="setModalCharityTag('ASPCA')" data-cause-tag="ASPCA"
-                  class="modal-cause-btn px-2.5 py-1 rounded-md text-xs font-semibold border border-[#0A2540]/12 text-[#0A2540] cursor-pointer">
-            ASPCA
-          </button>
-          <button type="button" onclick="setModalCharityTag('Meals on Wheels')" data-cause-tag="Meals on Wheels"
-                  class="modal-cause-btn px-2.5 py-1 rounded-md text-xs font-semibold border border-[#0A2540]/12 text-[#0A2540] cursor-pointer">
-            Meals on Wheels
-          </button>
-        </div>
-      </div>
-
-      <!-- Modal Tier Pills -->
-      <div class="space-y-2">
-        <div class="text-[11px] font-semibold uppercase tracking-wider text-[#697386]">
-          Selected Sponsorship Tier
-        </div>
-        <div class="grid grid-cols-4 gap-2">
-          <button type="button" onclick="setModalTier(26.2, '$1 per mile')" data-modal-tier="26.2"
-                  class="modal-tier-btn py-2 px-1.5 rounded-lg text-xs font-bold border border-[#0A2540]/12 text-[#0A2540] tabular-nums cursor-pointer">
-            $26.20
-          </button>
-          <button type="button" onclick="setModalTier(50, 'Halfway Mile 13.1 Boost')" data-modal-tier="50"
-                  class="modal-tier-btn py-2 px-2 rounded-lg text-xs font-bold border-2 border-[#635BFF] bg-[#635BFF]/8 text-[#635BFF] tabular-nums cursor-pointer">
-            $50
-          </button>
-          <button type="button" onclick="setModalTier(100, 'Sub-4 Pace Builder')" data-modal-tier="100"
-                  class="modal-tier-btn py-2 px-2 rounded-lg text-xs font-bold border border-[#0A2540]/12 text-[#0A2540] tabular-nums cursor-pointer">
-            $100
-          </button>
-          <button type="button" onclick="setModalTier('custom', 'Custom Mile Boost')" data-modal-tier="custom"
-                  class="modal-tier-btn py-2 px-2 rounded-lg text-xs font-bold border border-[#0A2540]/12 text-[#0A2540] cursor-pointer">
-            Custom
-          </button>
-        </div>
-
-        <div id="modalCustomWrap" class="hidden pt-1">
-          <input type="number" id="modalCustomInput" min="5" placeholder="Enter amount in USD ($)"
-                 oninput="updateModalCustomAmount(this.value)"
-                 class="w-full border border-[#0A2540]/15 rounded-lg px-3 py-2 text-xs font-semibold text-[#0A2540] focus:outline-none focus:border-[#635BFF] tabular-nums" />
-        </div>
-      </div>
-
-      <!-- One-Tap Copyable Donor Shoutout -->
-      <div class="p-3.5 rounded-xl bg-[#F6F9FC] border border-[#0A2540]/10 space-y-1.5">
-        <div class="flex items-center justify-between">
-          <span class="text-[10px] font-bold uppercase tracking-wider text-[#697386]">
-            One-Tap Donor Shoutout
-          </span>
-          <button type="button" onclick="copyTextSafe(document.getElementById('modalShoutoutText').textContent.trim(), 'Donor shoutout copied!')"
-                  class="text-[11px] font-semibold text-[#635BFF] hover:text-[#0A2540] cursor-pointer">
-            Copy Shoutout ⧉
-          </button>
-        </div>
-        <p id="modalShoutoutText" class="text-xs font-medium text-[#0A2540] leading-snug">
-          Go Amanda! Sponsoring $50 (Halfway Mile 13.1 Boost) in honor of All Three Causes — smash that Sub-4 in Chicago!
-        </p>
-      </div>
-
-      <div class="space-y-2 pt-1">
-        <a id="officialCharityLink" href="https://www.chicagomarathon.com/runners/charity-teams/" target="_blank" rel="noopener noreferrer"
-           onclick="closeModal('donateModal')"
-           class="stripe-arrow-btn w-full bg-[#0A2540] hover:bg-[#163356] text-white text-xs sm:text-sm font-semibold py-3 px-4 rounded-lg transition-colors flex items-center justify-center gap-1.5 no-underline">
-          <span>Continue to Generalized Donation Link</span>
-          <span class="arrow-icon">↗</span>
-        </a>
-      </div>
-    </div>
-  </div>
-
-  <!-- ========================================================================
-       MODAL 2: + ADD YOUR GOAL MODAL (CREW BIG GOALS)
+       MODAL: + ADD YOUR GOAL MODAL (CREW BIG GOALS)
        ======================================================================== -->
   <div id="addGoalModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center stripe-backdrop p-4"
        role="dialog" aria-modal="true" aria-labelledby="addGoalModalTitle">
@@ -1043,15 +894,13 @@
   <script>
     /**
      * ==========================================================================
-     * SITE_CONFIG: Paste published Google Sheet CSV URLs & Amanda's generalized
-     * donation link here for live V1 updates.
+     * SITE_CONFIG: Paste published Google Sheet CSV URLs here for live V1 updates.
      * ==========================================================================
      */
     const SITE_CONFIG = {
       profileCsvUrl: "",
       racesCsvUrl: "",
-      supportersCsvUrl: "",
-      donateUrl: "https://www.chicagomarathon.com/runners/charity-teams/"
+      trainingCsvUrl: ""
     };
 
     const SAMPLE_DATA = {
@@ -1059,89 +908,47 @@
         Runner_Name: "Amanda",
         Race_Title: "2027 Bank of America Chicago Marathon",
         Race_Date_ISO: "2027-10-10T07:30:00-05:00",
-        Wave_Corral: "Grant Park · Oct 10, 2027 · 7:30 AM CT",
         Goal_Time: "3:59:59",
         Goal_Pace: "9:09 /mi · Sub-4 (-30:16 vs NYC)",
         Bib_Number: "TBD",
-        Raised_Amount: 500,
-        Goal_Amount: 10000,
-        Charity_Name: "Autism Speaks · ASPCA · Meals on Wheels",
-        Donate_URL: "https://www.chicagomarathon.com/runners/charity-teams/",
-        Build_Week: "Dec 1 Kickoff"
+        Entry_Status: "Waiting for Lottery",
+        Logged_Miles: 165,
+        Target_Miles: 680,
+        Longest_Run: "12.0 mi",
+        Projected_Time: "3:58:40"
       },
-      supporters: [
-        {
-          Supporter_Name: "Mom & Dad",
-          Charity_Tag: "All Three Causes",
-          Amount: "$250",
-          Message: "Day 1 kickoff gift! So proud of you taking on Chicago for three amazing charities!"
-        },
-        {
-          Supporter_Name: "Elena R. (Run Club)",
-          Charity_Tag: "ASPCA",
-          Amount: "$150",
-          Message: "From 4:30:15 in NYC to Sub-4 in Chicago—let’s crush those lakefront tempo runs!"
-        },
-        {
-          Supporter_Name: "David & Sam",
-          Charity_Tag: "Meals on Wheels",
-          Amount: "$100",
-          Message: "Cheering you on every mile toward $10K and 3:59:59!"
-        }
-      ],
-      crewGoals: [
-        {
-          id: "crew-1",
-          runner: "Chloe Morales",
-          race: "Chicago Marathon 2027",
-          goal: "Sub-3:45:00",
-          date: "Oct 10, 2027",
-          club: "Lakefront Track Club",
-          subscribed: true
-        },
-        {
-          id: "crew-2",
-          runner: "Tyler Nguyen",
-          race: "Shamrock Shuffle 8K",
-          goal: "34:30",
-          date: "Mar 21, 2027",
-          club: "Heylo Run Crew",
-          subscribed: false
-        },
-        {
-          id: "crew-3",
-          runner: "Hannah Brooks",
-          race: "NYC Marathon",
-          goal: "4:15:00",
-          date: "Nov 7, 2027",
-          club: "Sunday Long Run Club",
-          subscribed: true
-        }
-      ],
       upcomingRaces: [
         {
-          Event_Name: "Dec 1 Lottery & Charity Roster Lock",
-          Date: "Dec 1, 2026",
-          Distance: "Milestone",
-          Time_Value: "$10,000 Goal",
-          Pace_Value: "3 Charities",
-          Badge_Note: "In Progress · Outreach"
-        },
-        {
-          Event_Name: "Spring Tune-Up Half Marathon (Runna Benchmark)",
-          Date: "May 16, 2027",
-          Distance: "13.1 mi",
-          Time_Value: "1:51:30",
-          Pace_Value: "8:30 /mi",
-          Badge_Note: "Sub-4 Fitness Check"
-        },
-        {
-          Event_Name: "2027 Bank of America Chicago Marathon",
+          Event_Name: "Bank of America Chicago Marathon (Goal Race)",
           Date: "Oct 10, 2027",
           Distance: "26.2 mi",
           Time_Value: "3:59:59",
           Pace_Value: "9:09 /mi",
-          Badge_Note: "Bib TBD · Sub-4 Goal"
+          Race_Status: "Waiting for Lottery"
+        },
+        {
+          Event_Name: "RBC Brooklyn Half",
+          Date: "May 15, 2027",
+          Distance: "13.1 mi",
+          Time_Value: "1:48:30",
+          Pace_Value: "8:17 /mi",
+          Race_Status: "Registered"
+        },
+        {
+          Event_Name: "United Airlines NYC Half",
+          Date: "Mar 21, 2027",
+          Distance: "13.1 mi",
+          Time_Value: "1:50:00",
+          Pace_Value: "8:24 /mi",
+          Race_Status: "Training"
+        },
+        {
+          Event_Name: "NYRR Fred Lebow Half Marathon",
+          Date: "Jan 24, 2027",
+          Distance: "13.1 mi",
+          Time_Value: "1:51:45",
+          Pace_Value: "8:32 /mi",
+          Race_Status: "Not Yet Signed Up"
         }
       ],
       pastRaces: [
@@ -1151,322 +958,320 @@
           Distance: "26.2 mi",
           Time_Value: "4:30:15",
           Pace_Value: "10:18 /mi",
-          Badge_Note: "Marathon Baseline",
+          Badge: "Marathon PR",
           Strava_URL: "https://www.strava.com"
         },
         {
-          Event_Name: "Spring Half Marathon",
-          Date: "May 18, 2025",
+          Event_Name: "Philadelphia Marathon",
+          Date: "Nov 24, 2024",
+          Distance: "26.2 mi",
+          Time_Value: "4:44:50",
+          Pace_Value: "10:52 /mi",
+          Badge: "Completed",
+          Strava_URL: "https://www.strava.com"
+        },
+        {
+          Event_Name: "United Airlines NYC Half",
+          Date: "Mar 16, 2025",
           Distance: "13.1 mi",
           Time_Value: "1:52:40",
           Pace_Value: "8:36 /mi",
-          Badge_Note: "Verified Half PR",
+          Badge: "Half PR",
           Strava_URL: "https://www.strava.com"
         },
         {
-          Event_Name: "Autumn 10K Classic",
-          Date: "Sep 28, 2025",
-          Distance: "10K",
+          Event_Name: "Chicago Spring Half Marathon",
+          Date: "May 19, 2024",
+          Distance: "13.1 mi",
+          Time_Value: "1:56:12",
+          Pace_Value: "8:52 /mi",
+          Badge: "Completed",
+          Strava_URL: "https://www.strava.com"
+        },
+        {
+          Event_Name: "NYRR Queens 10K",
+          Date: "Jun 15, 2024",
+          Distance: "6.2 mi",
           Time_Value: "50:12",
           Pace_Value: "8:05 /mi",
-          Badge_Note: "Verified 10K PR",
+          Badge: "10K PR",
           Strava_URL: "https://www.strava.com"
+        }
+      ],
+      trainingLog: [
+        {
+          Date: "Nov 29",
+          Workout_Title: "Sunday Lakefront Long Run",
+          Distance_Miles: "12.0 mi",
+          Avg_Pace: "9:38 /mi",
+          Workout_Type: "Long Run"
+        },
+        {
+          Date: "Nov 26",
+          Workout_Title: "Runna Tempo Intervals (4 × 1 mi)",
+          Distance_Miles: "6.5 mi",
+          Avg_Pace: "8:42 /mi",
+          Workout_Type: "Speedwork"
+        },
+        {
+          Date: "Nov 24",
+          Workout_Title: "Easy Aerobic Shakeout",
+          Distance_Miles: "5.0 mi",
+          Avg_Pace: "10:05 /mi",
+          Workout_Type: "Easy Run"
+        }
+      ],
+      crewGoals: [
+        {
+          id: "cg-1",
+          runner: "Marcus Vance",
+          race: "Berlin Marathon 2027",
+          goal: "Sub-2:55:00",
+          date: "Sep 26, 2027",
+          subscribers: 24,
+          subscribed: false
+        },
+        {
+          id: "cg-2",
+          runner: "Elena Rostova",
+          race: "Chicago Marathon 2027",
+          goal: "3:45:00 BQ",
+          date: "Oct 10, 2027",
+          subscribers: 31,
+          subscribed: true
+        },
+        {
+          id: "cg-3",
+          runner: "Devon Brooks",
+          race: "NYC Half 2027",
+          goal: "1:28:00 PR",
+          date: "Mar 21, 2027",
+          subscribers: 18,
+          subscribed: false
         }
       ]
     };
 
-    let state = {
-      mainTierAmount: 50,
-      mainTierLabel: "Halfway Mile 13.1 Boost",
-      modalTierAmount: 50,
-      modalTierLabel: "Halfway Mile 13.1 Boost",
-      modalCharityTag: "All Three Causes",
+    const state = {
       profile: { ...SAMPLE_DATA.profile },
-      supporters: [...SAMPLE_DATA.supporters],
-      crewGoals: [...SAMPLE_DATA.crewGoals],
       upcomingRaces: [...SAMPLE_DATA.upcomingRaces],
-      pastRaces: [...SAMPLE_DATA.pastRaces]
+      pastRaces: [...SAMPLE_DATA.pastRaces],
+      trainingLog: [...SAMPLE_DATA.trainingLog],
+      crewGoals: [...SAMPLE_DATA.crewGoals]
     };
 
-    /**
-     * ==========================================================================
-     * GOOGLE SHEETS CSV PARSER & LIVE SYNC
-     * ==========================================================================
-     */
-    function parseCSV(csvText) {
-      const rows = [];
-      let currentRow = [];
-      let currentField = "";
-      let inQuotes = false;
-
-      for (let i = 0; i < csvText.length; i++) {
-        const char = csvText[i];
-        const nextChar = csvText[i + 1];
-
-        if (char === '"') {
-          if (inQuotes && nextChar === '"') {
-            currentField += '"';
-            i++;
-          } else {
-            inQuotes = !inQuotes;
-          }
-        } else if (char === "," && !inQuotes) {
-          currentRow.push(currentField.trim());
-          currentField = "";
-        } else if ((char === "\n" || char === "\r") && !inQuotes) {
-          if (char === "\r" && nextChar === "\n") i++;
-          currentRow.push(currentField.trim());
-          if (currentRow.some((cell) => cell !== "")) {
-            rows.push(currentRow);
-          }
-          currentRow = [];
-          currentField = "";
-        } else {
-          currentField += char;
-        }
-      }
-
-      if (currentField !== "" || currentRow.length > 0) {
-        currentRow.push(currentField.trim());
-        if (currentRow.some((cell) => cell !== "")) {
-          rows.push(currentRow);
-        }
-      }
-
-      if (rows.length < 2) return [];
-      const headers = rows[0];
-      return rows.slice(1).map((values) => {
-        const obj = {};
-        headers.forEach((header, idx) => {
-          obj[header] = values[idx] !== undefined ? values[idx] : "";
-        });
-        return obj;
-      });
+    function escapeHTML(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
     }
 
-    async function loadLiveSheetData() {
-      const statusEl = document.getElementById("csvStatusIndicator");
-      const hasAnyUrl =
-        SITE_CONFIG.profileCsvUrl ||
-        SITE_CONFIG.racesCsvUrl ||
-        SITE_CONFIG.supportersCsvUrl;
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      const toastMsg = document.getElementById("toastMessage");
+      toastMsg.textContent = message;
+      toast.classList.remove("opacity-0", "translate-y-2");
+      toast.classList.add("opacity-100", "translate-y-0");
 
-      if (!hasAnyUrl) return;
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add("opacity-0", "translate-y-2");
+        toast.classList.remove("opacity-100", "translate-y-0");
+      }, 3000);
+    }
 
+    function copyToClipboardFallback(text, successMsg) {
+      const tempInput = document.createElement("textarea");
+      tempInput.value = text;
+      tempInput.style.position = "fixed";
+      tempInput.style.opacity = "0";
+      document.body.appendChild(tempInput);
+      tempInput.select();
       try {
-        if (SITE_CONFIG.profileCsvUrl) {
-          const res = await fetch(SITE_CONFIG.profileCsvUrl);
-          if (res.ok) {
-            const parsed = parseCSV(await res.text());
-            if (parsed[0]) state.profile = { ...state.profile, ...parsed[0] };
-          }
-        }
-
-        if (SITE_CONFIG.racesCsvUrl) {
-          const res = await fetch(SITE_CONFIG.racesCsvUrl);
-          if (res.ok) {
-            const parsed = parseCSV(await res.text());
-            const upcoming = parsed.filter((r) => String(r.Status).toUpperCase() === "UPCOMING");
-            const past = parsed.filter((r) => String(r.Status).toUpperCase() === "PAST");
-            if (upcoming.length) state.upcomingRaces = upcoming;
-            if (past.length) state.pastRaces = past;
-          }
-        }
-
-        if (SITE_CONFIG.supportersCsvUrl) {
-          const res = await fetch(SITE_CONFIG.supportersCsvUrl);
-          if (res.ok) {
-            const parsed = parseCSV(await res.text()).filter(
-              (s) => String(s.Approved || "TRUE").toUpperCase() === "TRUE"
-            );
-            if (parsed.length) state.supporters = parsed;
-          }
-        }
-
-        if (statusEl) {
-          statusEl.innerHTML =
-            '<span class="w-2 h-2 rounded-full bg-[#09825D]"></span><span>Live Google Sheet Synced</span>';
-        }
-      } catch (_err) {
-        if (statusEl) {
-          statusEl.innerHTML =
-            '<span class="w-2 h-2 rounded-full bg-[#F59E0B]"></span><span>Offline Fallback · Showing Sample Data</span>';
-        }
+        document.execCommand("copy");
+        showToast(successMsg);
+      } catch (err) {
+        showToast("Unable to copy automatically");
       }
+      document.body.removeChild(tempInput);
     }
 
-    /**
-     * ==========================================================================
-     * SPECTATOR CHECKPOINT SCHEDULE CALCULATOR (AT 3:59:59 / 9:09 PER MILE PACE)
-     * ==========================================================================
-     */
-    function buildCheckpointSchedule() {
-      const gunMinutes = 7 * 60 + 30; // 7:30 AM CT Chicago start
-      const targetTotalMinutes = 239 + 59 / 60; // 3:59:59
-      const milesTotal = 26.21875;
+    function copyBibNumber() {
+      const bib = state.profile.Bib_Number || "TBD";
+      const note =
+        bib === "TBD"
+          ? "Amanda — 2027 Chicago Marathon (Oct 10, 2027) · Goal: 3:59:59 Sub-4 · Status: Waiting for Lottery (Bib TBD)"
+          : `Amanda — Chicago Marathon Bib #${bib} · Goal: 3:59:59 Sub-4`;
+      copyToClipboardFallback(note, "Copied Amanda’s Chicago tracker note");
+    }
 
-      const points = [
-        { label: "Start · Grant Park", location: "Columbus Dr & Monroe", miles: 0, highlight: true },
-        { label: "10K Mat · Lincoln Park", location: "Stockton Dr (Mile 6.2)", miles: 6.2137, highlight: false },
-        { label: "Halfway · West Loop", location: "Jackson & Halsted (Mile 13.1)", miles: 13.1094, highlight: true },
-        { label: "30K Mat · Pilsen / 18th St", location: "18th St & Loomis (Mile 18.6)", miles: 18.6411, highlight: false },
-        { label: "Mile 21.5 · Chinatown Gate", location: "Wentworth & Cermak", miles: 21.5, highlight: false },
-        { label: "Finish · Roosevelt Rd", location: "Grant Park Sub-4 Tape", miles: milesTotal, highlight: true }
+    /* ========================================================================
+       LIVE COUNTDOWN TO NEXT RACE
+       ======================================================================== */
+    function updateCountdown() {
+      const targetTime = new Date(state.profile.Race_Date_ISO).getTime();
+      const now = Date.now();
+      const diff = Math.max(0, targetTime - now);
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const mins = Math.floor((diff / 1000 / 60) % 60);
+      const secs = Math.floor((diff / 1000) % 60);
+
+      document.getElementById("cdDays").textContent = String(days).padStart(2, "0");
+      document.getElementById("cdHours").textContent = String(hours).padStart(2, "0");
+      document.getElementById("cdMins").textContent = String(mins).padStart(2, "0");
+      document.getElementById("cdSecs").textContent = String(secs).padStart(2, "0");
+    }
+
+    /* ========================================================================
+       CHICAGO CHECKPOINT PACE CALCULATOR (9:09 /MI SUB-4 TARGET)
+       ======================================================================== */
+    function formatClockTime(startHour, startMinute, elapsedMinutes) {
+      const totalMins = startHour * 60 + startMinute + Math.round(elapsedMinutes);
+      const h24 = Math.floor(totalMins / 60) % 24;
+      const mins = totalMins % 60;
+      const period = h24 >= 12 ? "PM" : "AM";
+      const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+      return `${String(h12).padStart(2, "0")}:${String(mins).padStart(2, "0")} ${period}`;
+    }
+
+    function renderChicagoTimeline() {
+      const paceMinutesPerMile = 9 + 9.5 / 60; // ~9:09.5/mi for 3:59:59 marathon
+      const checkpoints = [
+        {
+          label: "Start · Grant Park (Columbus Dr)",
+          mile: 0,
+          spot: "Wave 1 / 2 Corral · 7:30 AM CT",
+          highlight: false
+        },
+        {
+          label: "10K · Lincoln Park",
+          mile: 6.21,
+          spot: "N Clark St & W Fullerton Pkwy",
+          highlight: false
+        },
+        {
+          label: "Half Marathon · West Loop",
+          mile: 13.11,
+          spot: "W Adams St & S Halsted St (1:59:59 split)",
+          highlight: true
+        },
+        {
+          label: "30K · Pilsen / Chinatown",
+          mile: 18.64,
+          spot: "S Wentworth Ave & W Cermak Rd",
+          highlight: false
+        },
+        {
+          label: "Finish · Roosevelt Rd",
+          mile: 26.22,
+          spot: "Grant Park Finish Chute (Sub-4 Goal)",
+          highlight: true
+        }
       ];
 
-      return points.map((pt) => {
-        const elapsedMin = (pt.miles / milesTotal) * targetTotalMinutes;
-        const totalClockMin = Math.round(gunMinutes + elapsedMin);
-        const hr24 = Math.floor(totalClockMin / 60) % 24;
-        const min = totalClockMin % 60;
-        const ampm = hr24 >= 12 ? "PM" : "AM";
-        const hr12 = hr24 % 12 === 0 ? 12 : hr24 % 12;
-        const clockStr = `${hr12}:${String(min).padStart(2, "0")} ${ampm}`;
-
-        const elH = Math.floor(elapsedMin / 60);
-        const elM = Math.floor(elapsedMin % 60);
-        const elapsedStr = elH > 0 ? `${elH}h ${String(elM).padStart(2, "0")}m` : `${elM}m`;
-
-        return { ...pt, clockStr, elapsedStr };
-      });
+      const container = document.getElementById("chicagoTimelineList");
+      container.innerHTML = checkpoints
+        .map((cp) => {
+          const clock = formatClockTime(7, 30, cp.mile * paceMinutesPerMile);
+          const dotClass = cp.highlight
+            ? "bg-[#635BFF] ring-4 ring-[#635BFF]/15"
+            : "bg-white border-2 border-[#635BFF]";
+          return `
+            <div class="relative flex items-start justify-between gap-3">
+              <span class="absolute -left-[22px] top-1 w-3 h-3 rounded-full ${dotClass}"></span>
+              <div>
+                <div class="text-xs sm:text-[13px] font-bold text-[#0A2540]">${escapeHTML(cp.label)}</div>
+                <div class="text-[11px] text-[#425466]">${escapeHTML(cp.spot)}</div>
+              </div>
+              <span class="text-xs font-bold text-[#0A2540] bg-[#F6F9FC] px-2.5 py-1 rounded border border-[#0A2540]/8 shrink-0 tabular-nums">
+                ${clock}
+              </span>
+            </div>
+          `;
+        })
+        .join("");
     }
 
-    /**
-     * ==========================================================================
-     * UI RENDERERS
-     * ==========================================================================
-     */
+    /* ========================================================================
+       HYDRATE PROFILE, TRAINING LOG & RACE TABLES
+       ======================================================================== */
     function renderProfile() {
       const p = state.profile;
-      const rawBib = String(p.Bib_Number || "TBD").trim();
-      const formattedBib = rawBib.toUpperCase() === "TBD" ? "TBD" : `#${rawBib.replace(/^#/, "")}`;
-      const raised = Number(String(p.Raised_Amount).replace(/[^0-9.]/g, "")) || 500;
-      const goal = Number(String(p.Goal_Amount).replace(/[^0-9.]/g, "")) || 10000;
-      const pct = Math.min(100, Number(((raised / goal) * 100).toFixed(1)));
+      const logged = Number(p.Logged_Miles) || 0;
+      const target = Number(p.Target_Miles) || 680;
+      const pct = Math.min(100, Math.max(0, (logged / target) * 100));
 
-      document.getElementById("metricBibNumber").textContent = formattedBib;
       document.getElementById("metricGoalTime").textContent = p.Goal_Time;
       document.getElementById("metricGoalPace").textContent = p.Goal_Pace;
+      document.getElementById("metricLoggedMiles").textContent = logged;
+      document.getElementById("metricTargetMiles").textContent = `${target} mi`;
+      document.getElementById("heroStatProgressBar").style.width = `${pct.toFixed(1)}%`;
 
-      document.getElementById("metricRaised").textContent = `$${raised.toLocaleString()}`;
-      document.getElementById("metricGoalAmt").textContent = `$${goal.toLocaleString()}`;
-      document.getElementById("heroStatProgressBar").style.width = `${pct}%`;
+      document.getElementById("metricBibNumber").textContent = p.Bib_Number || "TBD";
+      document.getElementById("metricEntryStatus").textContent = p.Entry_Status || "Waiting for Lottery";
 
-      document.getElementById("barRaisedText").textContent = `$${raised.toLocaleString()}`;
-      document.getElementById("barGoalText").textContent = `$${goal.toLocaleString()}`;
-      document.getElementById("barPctText").textContent = `${pct}% funded`;
-      document.getElementById("fundProgressBar").style.width = `${pct}%`;
+      document.getElementById("barLoggedText").textContent = `${logged} mi`;
+      document.getElementById("barTargetText").textContent = `${target} mi`;
+      document.getElementById("barPctText").textContent = `${pct.toFixed(1)}% complete`;
+      document.getElementById("trainingProgressBar").style.width = `${pct.toFixed(1)}%`;
 
-      if (p.Donate_URL) {
-        SITE_CONFIG.donateUrl = p.Donate_URL;
-        document.getElementById("officialCharityLink").href = p.Donate_URL;
+      if (p.Longest_Run) {
+        document.getElementById("longestRunValue").textContent = p.Longest_Run;
+      }
+      if (p.Projected_Time) {
+        document.getElementById("projectedFinishValue").textContent = p.Projected_Time;
       }
     }
 
-    function renderCheckpoints() {
-      const rows = buildCheckpointSchedule();
-      const list = document.getElementById("chicagoTimelineList");
-      list.innerHTML = rows
-        .map((cp) => {
+    function renderTrainingLog() {
+      const feed = document.getElementById("trainingLogFeed");
+      feed.innerHTML = state.trainingLog
+        .map((run) => {
           return `
-            <div class="relative">
-              <span class="absolute -left-6 top-1 w-4 h-4 rounded-full border-2 border-white shadow-xs ${
-                cp.highlight ? "bg-[#635BFF]" : "bg-[#0A2540]"
-              }"></span>
-              <div class="flex items-baseline justify-between gap-2">
-                <div class="text-xs sm:text-[13px] font-bold ${cp.highlight ? "text-[#635BFF]" : "text-[#0A2540]"}">
-                  ${escapeHTML(cp.label)}
-                </div>
-                <div class="text-xs font-bold text-[#0A2540] tabular-nums">
-                  ${escapeHTML(cp.clockStr)}
-                </div>
+            <div class="py-3 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs font-bold text-[#0A2540]">${escapeHTML(run.Workout_Title)}</span>
+                <span class="text-[10px] font-semibold text-[#635BFF] bg-[#635BFF]/8 px-1.5 py-0.5 rounded">${escapeHTML(run.Workout_Type)}</span>
+                <span class="text-[11px] text-[#697386]">· ${escapeHTML(run.Date)}</span>
               </div>
-              <div class="flex items-center justify-between gap-2 text-[11px] text-[#425466] mt-0.5 tabular-nums">
-                <span>${escapeHTML(cp.location)}</span>
-                <span class="text-[#697386]">+${escapeHTML(cp.elapsedStr)}</span>
-              </div>
+              <span class="text-xs font-bold text-[#0A2540] shrink-0">${escapeHTML(run.Distance_Miles)} · <span class="text-[#09825D]">${escapeHTML(run.Avg_Pace)}</span></span>
             </div>
           `;
         })
         .join("");
     }
 
-    function renderSupporters() {
-      const feed = document.getElementById("supporterFeed");
-      feed.innerHTML = state.supporters
-        .map((s) => {
-          const tagHtml = s.Charity_Tag
-            ? `<span class="text-[10px] font-semibold text-[#635BFF] bg-[#635BFF]/8 px-1.5 py-0.5 rounded">${escapeHTML(s.Charity_Tag)}</span>`
-            : "";
-          return `
-            <div class="py-3 space-y-1">
-              <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="text-xs font-bold text-[#0A2540]">${escapeHTML(s.Supporter_Name)}</span>
-                  ${tagHtml}
-                </div>
-                <span class="text-xs font-bold text-[#09825D] tabular-nums">${escapeHTML(s.Amount)}</span>
-              </div>
-              <p class="text-xs text-[#425466] leading-snug">“${escapeHTML(s.Message)}”</p>
-            </div>
-          `;
-        })
-        .join("");
+    function getStatusBadgeMarkup(statusText) {
+      const normalized = String(statusText || "").toLowerCase();
+      if (normalized.includes("registered")) {
+        return `<span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#E6F4EF] text-[#09825D]"><span class="w-1.5 h-1.5 rounded-full bg-[#09825D]"></span>Registered</span>`;
+      }
+      if (normalized.includes("training")) {
+        return `<span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#635BFF]/10 text-[#635BFF]"><span class="w-1.5 h-1.5 rounded-full bg-[#635BFF]"></span>Training</span>`;
+      }
+      if (normalized.includes("lottery")) {
+        return `<span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#FEF3C7] text-[#B45309]"><span class="w-1.5 h-1.5 rounded-full bg-[#D97706]"></span>Waiting for Lottery</span>`;
+      }
+      return `<span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#F1F5F9] text-[#475569]"><span class="w-1.5 h-1.5 rounded-full bg-[#64748B]"></span>${escapeHTML(statusText || "Not Yet Signed Up")}</span>`;
     }
 
-    function renderCrewGoals() {
-      const grid = document.getElementById("crewGoalsGrid");
-      grid.innerHTML = state.crewGoals
-        .map((item) => {
-          const isSub = item.subscribed;
+    function renderRaceTables() {
+      const upcomingBody = document.getElementById("upcomingRacesTableBody");
+      upcomingBody.innerHTML = state.upcomingRaces
+        .map((race) => {
           return `
-            <div class="stripe-card p-5 flex flex-col justify-between gap-4">
-              <div class="space-y-1.5">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-sm font-bold text-[#0A2540] truncate">${escapeHTML(item.runner)}</span>
-                  <span class="text-xs font-bold text-[#635BFF] bg-[#635BFF]/10 px-2 py-0.5 rounded tabular-nums shrink-0">
-                    ${escapeHTML(item.goal)}
-                  </span>
-                </div>
-                <div class="text-xs font-semibold text-[#425466]">${escapeHTML(item.race)}</div>
-                <div class="text-[11px] text-[#697386] tabular-nums">${escapeHTML(item.date)} · ${escapeHTML(item.club || "NYC Run Crew")}</div>
-              </div>
-
-              <button type="button" onclick="toggleCrewSub('${item.id}')"
-                      class="w-full py-2 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                        isSub
-                          ? "bg-[#E6F4EF] text-[#09825D] border border-[#09825D]/20"
-                          : "bg-[#0A2540] hover:bg-[#163356] text-white"
-                      }">
-                ${isSub ? "Subscribed ✓" : "Subscribe"}
-              </button>
-            </div>
-          `;
-        })
-        .join("");
-    }
-
-    function renderRaces() {
-      const upBody = document.getElementById("upcomingRacesTableBody");
-      upBody.innerHTML = state.upcomingRaces
-        .map((r) => {
-          const isMain = String(r.Distance).includes("26.2");
-          return `
-            <tr class="${isMain ? "bg-[#635BFF]/[0.03]" : "hover:bg-[#F6F9FC]/70"}">
-              <td class="py-3.5 px-5 font-semibold text-[#0A2540]">${escapeHTML(r.Event_Name)}</td>
-              <td class="py-3.5 px-4 text-[#425466]">${escapeHTML(r.Date)}</td>
-              <td class="py-3.5 px-4 text-[#425466]">${escapeHTML(r.Distance)}</td>
-              <td class="py-3.5 px-4 font-bold text-[#0A2540]">${escapeHTML(r.Time_Value)}</td>
-              <td class="py-3.5 px-4 text-[#425466]">${escapeHTML(r.Pace_Value)}</td>
-              <td class="py-3.5 px-5 text-right">
-                <span class="inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded ${
-                  isMain
-                    ? "bg-[#635BFF]/10 text-[#635BFF]"
-                    : "bg-[#F6F9FC] text-[#425466] border border-[#0A2540]/10"
-                }">
-                  ${escapeHTML(r.Badge_Note)}
-                </span>
-              </td>
+            <tr class="hover:bg-[#F6F9FC]/70 transition-colors">
+              <td class="py-3.5 px-5 font-semibold text-[#0A2540]">${escapeHTML(race.Event_Name)}</td>
+              <td class="py-3.5 px-4 text-[#425466]">${escapeHTML(race.Date)}</td>
+              <td class="py-3.5 px-4 text-[#425466]">${escapeHTML(race.Distance)}</td>
+              <td class="py-3.5 px-4 font-bold text-[#0A2540]">${escapeHTML(race.Time_Value)}</td>
+              <td class="py-3.5 px-4 text-[#425466]">${escapeHTML(race.Pace_Value)}</td>
+              <td class="py-3.5 px-5 text-right">${getStatusBadgeMarkup(race.Race_Status)}</td>
             </tr>
           `;
         })
@@ -1474,23 +1279,24 @@
 
       const pastBody = document.getElementById("pastRacesTableBody");
       pastBody.innerHTML = state.pastRaces
-        .map((r) => {
+        .map((race) => {
+          const isPr = String(race.Badge || "").includes("PR");
+          const badgeMarkup = isPr
+            ? `<span class="ml-2 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#E6F4EF] text-[#09825D]">${escapeHTML(race.Badge)}</span>`
+            : "";
           return `
-            <tr class="hover:bg-[#F6F9FC]/70">
+            <tr class="hover:bg-[#F6F9FC]/70 transition-colors">
               <td class="py-3.5 px-5 font-semibold text-[#0A2540]">
-                <span>${escapeHTML(r.Event_Name)}</span>
-                <span class="ml-2 text-[10px] font-bold uppercase tracking-wider text-[#09825D] bg-[#E6F4EF] px-2 py-0.5 rounded">
-                  ${escapeHTML(r.Badge_Note)}
-                </span>
+                ${escapeHTML(race.Event_Name)}${badgeMarkup}
               </td>
-              <td class="py-3.5 px-4 text-[#425466]">${escapeHTML(r.Date)}</td>
-              <td class="py-3.5 px-4 text-[#425466]">${escapeHTML(r.Distance)}</td>
-              <td class="py-3.5 px-4 font-bold text-[#0A2540]">${escapeHTML(r.Time_Value)}</td>
-              <td class="py-3.5 px-4 text-[#425466]">${escapeHTML(r.Pace_Value)}</td>
+              <td class="py-3.5 px-4 text-[#425466]">${escapeHTML(race.Date)}</td>
+              <td class="py-3.5 px-4 text-[#425466]">${escapeHTML(race.Distance)}</td>
+              <td class="py-3.5 px-4 font-bold text-[#0A2540]">${escapeHTML(race.Time_Value)}</td>
+              <td class="py-3.5 px-4 text-[#425466]">${escapeHTML(race.Pace_Value)}</td>
               <td class="py-3.5 px-5 text-right">
-                <a href="${escapeHTML(r.Strava_URL || "https://www.strava.com")}" target="_blank" rel="noopener noreferrer"
+                <a href="${escapeHTML(race.Strava_URL || "https://www.strava.com")}" target="_blank" rel="noopener noreferrer"
                    class="text-xs font-semibold text-[#635BFF] hover:text-[#0A2540] no-underline">
-                  Strava ↗
+                  Strava Splits ↗
                 </a>
               </td>
             </tr>
@@ -1499,136 +1305,100 @@
         .join("");
     }
 
-    /**
-     * ==========================================================================
-     * SPONSOR TIER & CHECKOUT HANDOFF INTERACTIONS
-     * ==========================================================================
-     */
-    function formatDollarLabel(val) {
-      const num = Number(val);
-      return Number.isInteger(num) ? `$${num}` : `$${num.toFixed(2)}`;
-    }
+    function switchRaceTab(tab) {
+      const upcomingPanel = document.getElementById("upcomingRacesPanel");
+      const pastPanel = document.getElementById("pastPrsPanel");
+      const legend = document.getElementById("raceStatusLegend");
+      const btnUp = document.getElementById("tabUpcomingBtn");
+      const btnPr = document.getElementById("tabPrsBtn");
 
-    function selectMainTier(amount, label, btnEl) {
-      state.mainTierAmount = amount;
-      state.mainTierLabel = label;
-
-      document.querySelectorAll(".main-tier-card").forEach((card) => {
-        card.className =
-          "main-tier-card px-3 py-1.5 rounded-full text-xs font-semibold border border-[#0A2540]/15 bg-white text-[#0A2540] hover:border-[#635BFF] transition-all tabular-nums cursor-pointer";
-      });
-
-      if (btnEl) {
-        btnEl.className =
-          "main-tier-card px-3 py-1.5 rounded-full text-xs font-semibold border-2 border-[#635BFF] bg-[#635BFF]/10 text-[#635BFF] transition-all tabular-nums cursor-pointer";
-      }
-
-      document.getElementById("mainDonateTriggerLabel").textContent =
-        `Donate ${formatDollarLabel(amount)} via Generalized Link`;
-    }
-
-    function triggerMainTierCheckout() {
-      openDonateModal(state.mainTierAmount, "All Three Causes", state.mainTierLabel);
-    }
-
-    function openDonateModal(amount, causeTag, label) {
-      openModal("donateModal");
-      setModalCharityTag(causeTag || "All Three Causes");
-      if ([26.2, 50, 100].includes(Number(amount))) {
-        setModalTier(Number(amount), label || "Mile Boost");
+      if (tab === "upcoming") {
+        upcomingPanel.classList.remove("hidden");
+        legend.classList.remove("hidden");
+        pastPanel.classList.add("hidden");
+        btnUp.className = "bg-[#0A2540] text-white font-semibold text-xs px-3.5 py-2 rounded-md shadow-2xs transition-all cursor-pointer";
+        btnPr.className = "text-[#425466] hover:text-[#0A2540] font-medium text-xs px-3.5 py-2 rounded-md transition-all cursor-pointer";
       } else {
-        setModalTier("custom", label || "Custom Mile Boost");
-        document.getElementById("modalCustomInput").value = amount;
-        updateModalCustomAmount(amount);
+        upcomingPanel.classList.add("hidden");
+        legend.classList.add("hidden");
+        pastPanel.classList.remove("hidden");
+        btnPr.className = "bg-[#0A2540] text-white font-semibold text-xs px-3.5 py-2 rounded-md shadow-2xs transition-all cursor-pointer";
+        btnUp.className = "text-[#425466] hover:text-[#0A2540] font-medium text-xs px-3.5 py-2 rounded-md transition-all cursor-pointer";
       }
     }
 
-    function setModalCharityTag(tag) {
-      state.modalCharityTag = tag;
-      document.querySelectorAll(".modal-cause-btn").forEach((btn) => {
-        const match = btn.getAttribute("data-cause-tag") === tag;
-        btn.className = match
-          ? "modal-cause-btn px-2.5 py-1 rounded-md text-xs font-semibold border border-[#635BFF] bg-[#635BFF]/10 text-[#635BFF] cursor-pointer"
-          : "modal-cause-btn px-2.5 py-1 rounded-md text-xs font-semibold border border-[#0A2540]/12 text-[#0A2540] cursor-pointer";
-      });
-      refreshModalShoutout();
+    /* ========================================================================
+       CREW BIG GOALS & MILESTONE SUBSCRIPTIONS
+       ======================================================================== */
+    function renderCrewGoals() {
+      const grid = document.getElementById("crewGoalsGrid");
+      grid.innerHTML = state.crewGoals
+        .map((item) => {
+          const btnClass = item.subscribed
+            ? "bg-[#E6F4EF] text-[#09825D] border-[#09825D]/20"
+            : "bg-[#F6F9FC] hover:bg-[#0A2540] text-[#0A2540] hover:text-white border-[#0A2540]/12";
+          const btnLabel = item.subscribed ? "Subscribed ✓" : "Subscribe";
+          return `
+            <div class="stripe-card p-5 flex flex-col justify-between gap-4">
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-[#0A2540]">${escapeHTML(item.runner)}</span>
+                  <span class="text-[11px] font-semibold text-[#697386]">${escapeHTML(item.date)}</span>
+                </div>
+                <div class="text-sm font-bold text-[#635BFF]">${escapeHTML(item.race)}</div>
+                <div class="text-xs font-semibold text-[#425466] tabular-nums">Target: <span class="text-[#0A2540]">${escapeHTML(item.goal)}</span></div>
+              </div>
+
+              <div class="pt-3 border-t border-[#0A2540]/8 flex items-center justify-between gap-2">
+                <span class="text-[11px] text-[#697386] tabular-nums">${item.subscribers} following</span>
+                <button type="button" onclick="toggleCrewSubscription('${escapeHTML(item.id)}')"
+                        class="text-xs font-semibold px-3 py-1.5 rounded-lg border transition-colors cursor-pointer ${btnClass}">
+                  ${btnLabel}
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
     }
 
-    function setModalTier(tier, label) {
-      state.modalTierAmount = tier;
-      state.modalTierLabel = label;
-
-      document.querySelectorAll(".modal-tier-btn").forEach((btn) => {
-        const match = String(btn.getAttribute("data-modal-tier")) === String(tier);
-        btn.className = match
-          ? "modal-tier-btn py-2 px-1.5 rounded-lg text-xs font-bold border-2 border-[#635BFF] bg-[#635BFF]/8 text-[#635BFF] tabular-nums cursor-pointer"
-          : "modal-tier-btn py-2 px-1.5 rounded-lg text-xs font-bold border border-[#0A2540]/12 text-[#0A2540] tabular-nums cursor-pointer";
-      });
-
-      const customWrap = document.getElementById("modalCustomWrap");
-      if (tier === "custom") {
-        customWrap.classList.remove("hidden");
-      } else {
-        customWrap.classList.add("hidden");
-      }
-      refreshModalShoutout();
+    function toggleCrewSubscription(id) {
+      const target = state.crewGoals.find((g) => g.id === id);
+      if (!target) return;
+      target.subscribed = !target.subscribed;
+      target.subscribers += target.subscribed ? 1 : -1;
+      renderCrewGoals();
+      showToast(
+        target.subscribed
+          ? `Subscribed to ${target.runner}’s ${target.race} alerts`
+          : `Unsubscribed from ${target.runner}’s updates`
+      );
     }
 
-    function updateModalCustomAmount(val) {
-      state.modalTierAmount = Number(val) > 0 ? Number(val) : 35;
-      refreshModalShoutout();
-    }
-
-    function refreshModalShoutout() {
-      const shoutout = document.getElementById("modalShoutoutText");
-      const rawVal = state.modalTierAmount === "custom"
-        ? (document.getElementById("modalCustomInput").value || 35)
-        : state.modalTierAmount;
-      const amtStr = formatDollarLabel(rawVal);
-      shoutout.textContent =
-        `Go Amanda! Sponsoring ${amtStr} (${state.modalTierLabel}) in honor of ${state.modalCharityTag} — smash that Sub-4 in Chicago!`;
-    }
-
-    /**
-     * ==========================================================================
-     * SUBSCRIPTIONS, CREW GOALS & TABS
-     * ==========================================================================
-     */
     function toggleMilestonePill(btn) {
       const isSelected = btn.getAttribute("data-selected") === "true";
       const next = !isSelected;
       btn.setAttribute("data-selected", String(next));
-      const icon = btn.querySelector("span:first-child");
+      const checkSpan = btn.querySelector("span:first-child");
 
       if (next) {
         btn.className =
           "milestone-pill inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full border border-[#635BFF] bg-[#635BFF]/10 text-[#635BFF] transition-all cursor-pointer";
-        icon.textContent = "✓";
+        checkSpan.textContent = "✓";
       } else {
         btn.className =
           "milestone-pill inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full border border-[#0A2540]/15 bg-white text-[#425466] transition-all cursor-pointer";
-        icon.textContent = "+";
+        checkSpan.textContent = "+";
       }
     }
 
     function handleMilestoneFormSubmit(e) {
       e.preventDefault();
       const input = document.getElementById("milestoneContactInput");
-      if (!input.value.trim()) return;
-      showToast("Milestone alerts confirmed for Amanda’s Chicago Sub-4 build ✓");
+      const contact = input.value.trim();
+      if (!contact) return;
       input.value = "";
-    }
-
-    function toggleCrewSub(id) {
-      const target = state.crewGoals.find((g) => g.id === id);
-      if (!target) return;
-      target.subscribed = !target.subscribed;
-      renderCrewGoals();
-      showToast(
-        target.subscribed
-          ? `Subscribed to ${target.runner} (${target.race})`
-          : `Unsubscribed from ${target.runner}`
-      );
+      showToast(`Subscribed ${contact} to Amanda’s race & training alerts`);
     }
 
     function handleAddCrewGoal(e) {
@@ -1637,163 +1407,151 @@
       const race = document.getElementById("newCrewRace").value.trim();
       const goal = document.getElementById("newCrewTime").value.trim();
       const date = document.getElementById("newCrewDate").value.trim();
-      if (!runner || !race) return;
+
+      if (!runner || !race || !goal || !date) return;
 
       state.crewGoals.unshift({
-        id: "crew-" + Date.now(),
+        id: `cg-${Date.now()}`,
         runner,
         race,
-        goal: goal || "Finish Strong",
-        date: date || "Fall 2027",
-        club: "NYC Run Club",
+        goal,
+        date,
+        subscribers: 1,
         subscribed: true
       });
 
       renderCrewGoals();
-      e.target.reset();
       closeModal("addGoalModal");
-      showToast(`Added & subscribed to ${runner}'s ${race} goal!`);
+      e.target.reset();
+      showToast(`Added ${runner}’s ${race} goal to Crew Board`);
     }
 
-    function switchRaceTab(tab) {
-      const showUpcoming = tab === "upcoming";
-      document.getElementById("upcomingRacesPanel").classList.toggle("hidden", !showUpcoming);
-      document.getElementById("pastPrsPanel").classList.toggle("hidden", showUpcoming);
+    /* ========================================================================
+       MODAL & CSV DRAWER CONTROLS
+       ======================================================================== */
+    function openModal(id) {
+      const modal = document.getElementById(id);
+      if (!modal) return;
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
 
-      const upBtn = document.getElementById("tabUpcomingBtn");
-      const prBtn = document.getElementById("tabPrsBtn");
-
-      upBtn.className = showUpcoming
-        ? "bg-[#0A2540] text-white font-semibold text-xs px-3.5 py-2 rounded-md shadow-2xs transition-all cursor-pointer"
-        : "text-[#425466] hover:text-[#0A2540] font-medium text-xs px-3.5 py-2 rounded-md transition-all cursor-pointer";
-
-      prBtn.className = !showUpcoming
-        ? "bg-[#0A2540] text-white font-semibold text-xs px-3.5 py-2 rounded-md shadow-2xs transition-all cursor-pointer"
-        : "text-[#425466] hover:text-[#0A2540] font-medium text-xs px-3.5 py-2 rounded-md transition-all cursor-pointer";
+    function closeModal(id) {
+      const modal = document.getElementById(id);
+      if (!modal) return;
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
     }
 
     function toggleCsvDrawer() {
       const drawer = document.getElementById("csvSchemaDrawer");
       const btn = document.getElementById("toggleCsvDrawerBtn");
-      const hidden = drawer.classList.contains("hidden");
-      drawer.classList.toggle("hidden", !hidden);
-      btn.textContent = hidden
+      const isHidden = drawer.classList.contains("hidden");
+      drawer.classList.toggle("hidden");
+      btn.textContent = isHidden
         ? "Google Form & Sheets CSV Schema ▴"
         : "Google Form & Sheets CSV Schema ▾";
     }
 
-    function startCountdown() {
-      const targetTs = new Date(state.profile.Race_Date_ISO || "2027-10-10T07:30:00-05:00").getTime();
-      function update() {
-        const diff = Math.max(0, targetTs - Date.now());
-        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-        const mins = Math.floor((diff / (1000 * 60)) % 60);
-        const secs = Math.floor((diff / 1000) % 60);
+    /* ========================================================================
+       PRODUCTION GOOGLE SHEETS CSV PARSER
+       ======================================================================== */
+    function parseCSV(text) {
+      const rows = [];
+      let currentRow = [];
+      let currentVal = "";
+      let inQuotes = false;
 
-        document.getElementById("cdDays").textContent = String(days);
-        document.getElementById("cdHours").textContent = String(hours).padStart(2, "0");
-        document.getElementById("cdMins").textContent = String(mins).padStart(2, "0");
-        document.getElementById("cdSecs").textContent = String(secs).padStart(2, "0");
+      for (let i = 0; i < text.length; i++) {
+        const char = text[i];
+        const nextChar = text[i + 1];
+
+        if (char === '"') {
+          if (inQuotes && nextChar === '"') {
+            currentVal += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (char === "," && !inQuotes) {
+          currentRow.push(currentVal.trim());
+          currentVal = "";
+        } else if ((char === "\r" || char === "\n") && !inQuotes) {
+          if (char === "\r" && nextChar === "\n") i++;
+          currentRow.push(currentVal.trim());
+          if (currentRow.some((cell) => cell !== "")) rows.push(currentRow);
+          currentRow = [];
+          currentVal = "";
+        } else {
+          currentVal += char;
+        }
       }
-      update();
-      setInterval(update, 1000);
-    }
 
-    /**
-     * ==========================================================================
-     * CLIPBOARD, MODAL & TOAST UTILITIES
-     * ==========================================================================
-     */
-    function copyTextSafe(text, toastMessage) {
-      const textarea = document.createElement("textarea");
-      textarea.value = text;
-      textarea.style.position = "fixed";
-      textarea.style.opacity = "0";
-      document.body.appendChild(textarea);
-      textarea.select();
-      try {
-        document.execCommand("copy");
-      } catch (_err) {
-        // Ignore fallback error
+      if (currentVal.length > 0 || currentRow.length > 0) {
+        currentRow.push(currentVal.trim());
+        if (currentRow.some((cell) => cell !== "")) rows.push(currentRow);
       }
-      document.body.removeChild(textarea);
-      showToast(toastMessage);
-    }
 
-    function copyBibNumber() {
-      const rawBib = String(state.profile.Bib_Number || "TBD").trim();
-      if (rawBib.toUpperCase() === "TBD") {
-        copyTextSafe(
-          "Amanda — 2027 Bank of America Chicago Marathon (Oct 10, 2027 · Sub-4 Goal 3:59:59 · Charity Bib TBD)",
-          "Chicago tracker info copied — share with friends & family!"
-        );
-      } else {
-        const cleanBib = rawBib.replace(/^#/, "");
-        copyTextSafe(cleanBib, `Chicago Bib #${cleanBib} copied — paste in TCS Chicago Marathon App`);
-      }
-    }
-
-    function openModal(id) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.classList.remove("hidden");
-      el.classList.add("flex");
-    }
-
-    function closeModal(id) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.classList.add("hidden");
-      el.classList.remove("flex");
-    }
-
-    ["donateModal", "addGoalModal"].forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) {
-        el.addEventListener("click", (e) => {
-          if (e.target === el) closeModal(id);
+      if (rows.length < 2) return [];
+      const headers = rows[0];
+      return rows.slice(1).map((row) => {
+        const obj = {};
+        headers.forEach((h, idx) => {
+          obj[h] = row[idx] ?? "";
         });
+        return obj;
+      });
+    }
+
+    async function hydrateFromGoogleSheets() {
+      const { profileCsvUrl, racesCsvUrl, trainingCsvUrl } = SITE_CONFIG;
+      if (!profileCsvUrl && !racesCsvUrl && !trainingCsvUrl) return;
+
+      try {
+        if (profileCsvUrl) {
+          const res = await fetch(profileCsvUrl);
+          const rows = parseCSV(await res.text());
+          if (rows[0]) state.profile = { ...state.profile, ...rows[0] };
+        }
+        if (racesCsvUrl) {
+          const res = await fetch(racesCsvUrl);
+          const rows = parseCSV(await res.text());
+          if (rows.length) {
+            state.upcomingRaces = rows.filter((r) => String(r.Status).toUpperCase() === "UPCOMING");
+            state.pastRaces = rows.filter((r) => String(r.Status).toUpperCase() === "PAST");
+          }
+        }
+        if (trainingCsvUrl) {
+          const res = await fetch(trainingCsvUrl);
+          const rows = parseCSV(await res.text());
+          if (rows.length) state.trainingLog = rows;
+        }
+
+        renderProfile();
+        renderRaceTables();
+        renderTrainingLog();
+        document.getElementById("csvStatusIndicator").innerHTML = `
+          <span class="w-2 h-2 rounded-full bg-[#09825D]"></span>
+          <span>Live Google Sheets CSV Synced · Train Station</span>
+        `;
+      } catch (err) {
+        console.error("Google Sheets CSV sync failed:", err);
       }
-    });
-
-    let toastTimeout = null;
-    function showToast(msg) {
-      const toast = document.getElementById("toast");
-      document.getElementById("toastMessage").textContent = msg;
-      toast.classList.remove("opacity-0", "translate-y-2");
-      toast.classList.add("opacity-100", "translate-y-0");
-      clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => {
-        toast.classList.remove("opacity-100", "translate-y-0");
-        toast.classList.add("opacity-0", "translate-y-2");
-      }, 2500);
     }
 
-    function escapeHTML(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    /**
-     * ==========================================================================
-     * APPLICATION BOOTSTRAP
-     * ==========================================================================
-     */
-    async function initApp() {
-      await loadLiveSheetData();
+    /* ========================================================================
+       INITIALIZE APP
+       ======================================================================== */
+    window.addEventListener("DOMContentLoaded", () => {
       renderProfile();
-      renderCheckpoints();
-      renderSupporters();
+      renderChicagoTimeline();
+      renderTrainingLog();
+      renderRaceTables();
       renderCrewGoals();
-      renderRaces();
-      startCountdown();
-    }
-
-    window.addEventListener("DOMContentLoaded", initApp);
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+      hydrateFromGoogleSheets();
+    });
   </script>
 </body>
 </html>
