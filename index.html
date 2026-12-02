@@ -266,7 +266,7 @@
                 Sub-4 Target · 3:59:59
               </span>
               <span class="text-[11px] font-semibold text-[#0A2540] bg-white/95 px-2.5 py-1 rounded-md border border-[#0A2540]/10 shadow-2xs">
-                Strava × Runna Synced
+                2027 Training Build
               </span>
               <span class="text-[11px] font-semibold text-[#0A2540] bg-white/95 px-2.5 py-1 rounded-md border border-[#0A2540]/10 shadow-2xs">
                 Waiting for Lottery
@@ -395,19 +395,19 @@
                 </a>
                 <a href="https://www.strava.com" target="_blank" rel="noopener noreferrer"
                    class="text-[11px] font-semibold text-[#0A2540] bg-[#F6F9FC] hover:bg-[#635BFF]/10 hover:text-[#635BFF] px-2.5 py-1 rounded border border-[#0A2540]/8 transition-colors no-underline">
-                  Strava ↗
-                </a>
-                <a href="https://www.runna.com" target="_blank" rel="noopener noreferrer"
+            <!-- Bottom Strip: Direct Race Links -->
+            <div class="pt-3.5 border-t border-[#0A2540]/8 flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-[#697386]">
+                Official Race Info
+              </span>
+              <div class="flex flex-wrap gap-1.5">
+                <a href="https://www.chicagomarathon.com/" target="_blank" rel="noopener noreferrer"
                    class="text-[11px] font-semibold text-[#0A2540] bg-[#F6F9FC] hover:bg-[#635BFF]/10 hover:text-[#635BFF] px-2.5 py-1 rounded border border-[#0A2540]/8 transition-colors no-underline">
-                  Runna ↗
+                  Chicago Marathon ↗
                 </a>
-                <a href="https://www.heylo.co" target="_blank" rel="noopener noreferrer"
+                <a href="https://www.chicagomarathon.com/spectators/mobile-app/" target="_blank" rel="noopener noreferrer"
                    class="text-[11px] font-semibold text-[#0A2540] bg-[#F6F9FC] hover:bg-[#635BFF]/10 hover:text-[#635BFF] px-2.5 py-1 rounded border border-[#0A2540]/8 transition-colors no-underline">
-                  Heylo ↗
-                </a>
-                <a href="https://connect.garmin.com" target="_blank" rel="noopener noreferrer"
-                   class="text-[11px] font-semibold text-[#0A2540] bg-[#F6F9FC] hover:bg-[#635BFF]/10 hover:text-[#635BFF] px-2.5 py-1 rounded border border-[#0A2540]/8 transition-colors no-underline">
-                  Garmin ↗
+                  TCS Tracker App ↗
                 </a>
               </div>
             </div>
@@ -427,13 +427,14 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
 
         <!-- LEFT COLUMN (7 COLS): TRAINING PROGRESS, RUNNA PROJECTION & RECENT RUNS -->
+        <!-- LEFT COLUMN (7 COLS): TRAINING PROGRESS, PROJECTION & RECENT RUNS -->
         <div id="trainingSectionCard" class="lg:col-span-7 space-y-8 rounded-xl transition-all">
           <!-- Section Header -->
           <div class="space-y-2">
             <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#635BFF]">
               <span>Aerobic Base &amp; Speed Block</span>
               <span class="text-[#0A2540]/25">/</span>
-              <span>Strava × Runna Telemetry</span>
+              <span>Logged Training Progress</span>
             </div>
 
             <h2 class="stripe-h2 text-3xl sm:text-[38px] font-bold">
@@ -466,7 +467,7 @@
               <span class="text-xs font-bold uppercase tracking-wider text-[#697386]">
                 Key Training Metrics
               </span>
-              <span class="text-[11px] text-[#697386]">Updated via Strava &amp; Runna</span>
+              <span class="text-[11px] text-[#697386]">Self-Logged Cycle Stats</span>
             </div>
 
             <div class="divide-y divide-[#0A2540]/10 border-t border-b border-[#0A2540]/10 tabular-nums">
@@ -494,8 +495,8 @@
 
               <div class="py-3.5 px-2 flex items-center justify-between gap-4">
                 <div>
-                  <div class="text-sm font-bold text-[#0A2540]">Runna Projected Marathon Finish</div>
-                  <div class="text-xs text-[#425466]">Based on recent 10K &amp; tempo split telemetry</div>
+                  <div class="text-sm font-bold text-[#0A2540]">Projected Marathon Finish</div>
+                  <div class="text-xs text-[#425466]">Based on recent 10K &amp; tempo split benchmarks</div>
                 </div>
                 <div class="text-right shrink-0">
                   <div id="projectedFinishValue" class="text-sm font-extrabold text-[#635BFF]">3:58:40</div>
@@ -511,10 +512,9 @@
               <span class="text-[11px] font-bold uppercase tracking-wider text-[#697386]">
                 Recent Training Log
               </span>
-              <a href="https://www.strava.com" target="_blank" rel="noopener noreferrer"
-                 class="text-[11px] font-semibold text-[#635BFF] hover:text-[#0A2540] no-underline">
-                Full Strava Feed ↗
-              </a>
+              <span class="text-[11px] font-medium text-[#697386]">
+                Synced from Google Sheet
+              </span>
             </div>
             <div id="trainingLogFeed" class="divide-y divide-[#0A2540]/8 border-t border-[#0A2540]/8 tabular-nums">
               <!-- Hydrated via JS -->
@@ -680,7 +680,7 @@
                     <th class="py-3.5 px-4">Distance</th>
                     <th class="py-3.5 px-4">Official Time</th>
                     <th class="py-3.5 px-4">Avg Pace</th>
-                    <th class="py-3.5 px-5 text-right">Telemetry</th>
+                    <th class="py-3.5 px-5 text-right">Result</th>
                   </tr>
                 </thead>
                 <tbody id="pastRacesTableBody" class="divide-y divide-[#0A2540]/6 tabular-nums">
@@ -704,13 +704,13 @@
       <div class="stripe-card p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
         <div class="lg:col-span-5 space-y-1.5">
           <div class="text-xs font-bold uppercase tracking-wider text-[#635BFF]">
-            Automated Race &amp; Training Pings
+          <div class="space-y-1">
+          <div id="csvStatusIndicator" class="flex items-center gap-2 text-xs font-semibold text-[#0A2540]">
+            <span class="w-2 h-2 rounded-full bg-[#09825D]"></span>
+            <span>Train Station V1 Ready · Amanda Chicago 2027 Training Profile Loaded</span>
           </div>
-          <h2 class="stripe-h2 text-xl sm:text-2xl font-bold">
-            Subscribe to Amanda’s Milestone Alerts
-          </h2>
-          <p class="text-xs sm:text-sm text-[#425466] leading-relaxed">
-            Pick the exact training and race-week updates you want—from lottery results to race-morning tracking.
+          <p class="text-xs text-[#697386]">
+            Update Amanda’s build mileage, upcoming race statuses, Chicago bib number, or projected finish time via Google Forms + published CSVs.
           </p>
         </div>
 
@@ -820,7 +820,7 @@
           <div class="p-3.5 rounded-lg bg-[#F6F9FC] border border-[#0A2540]/8 space-y-1">
             <div class="font-bold text-[#635BFF]">Tab 2: Races_Log</div>
             <div class="text-[11px] text-[#425466] break-words leading-relaxed">
-              Status (UPCOMING / PAST), Event_Name, Date, Distance, Time_Value, Pace_Value, Race_Status (Registered / Waiting for Lottery / Training / Not Yet Signed Up), Strava_URL
+              Status (UPCOMING / PAST), Event_Name, Date, Distance, Time_Value, Pace_Value, Race_Status (Registered / Waiting for Lottery / Training / Not Yet Signed Up), Badge
             </div>
           </div>
 
@@ -961,8 +961,7 @@
           Distance: "26.2 mi",
           Time_Value: "4:30:15",
           Pace_Value: "10:18 /mi",
-          Badge: "Marathon PR",
-          Strava_URL: "https://www.strava.com"
+          Badge: "Marathon PR"
         },
         {
           Event_Name: "Philadelphia Marathon",
@@ -970,8 +969,7 @@
           Distance: "26.2 mi",
           Time_Value: "4:44:50",
           Pace_Value: "10:52 /mi",
-          Badge: "Completed",
-          Strava_URL: "https://www.strava.com"
+          Badge: "Completed"
         },
         {
           Event_Name: "United Airlines NYC Half",
@@ -979,8 +977,7 @@
           Distance: "13.1 mi",
           Time_Value: "1:52:40",
           Pace_Value: "8:36 /mi",
-          Badge: "Half PR",
-          Strava_URL: "https://www.strava.com"
+          Badge: "Half PR"
         },
         {
           Event_Name: "Chicago Spring Half Marathon",
@@ -988,8 +985,7 @@
           Distance: "13.1 mi",
           Time_Value: "1:56:12",
           Pace_Value: "8:52 /mi",
-          Badge: "Completed",
-          Strava_URL: "https://www.strava.com"
+          Badge: "Completed"
         },
         {
           Event_Name: "NYRR Queens 10K",
@@ -997,8 +993,7 @@
           Distance: "6.2 mi",
           Time_Value: "50:12",
           Pace_Value: "8:05 /mi",
-          Badge: "10K PR",
-          Strava_URL: "https://www.strava.com"
+          Badge: "10K PR"
         }
       ],
       trainingLog: [
@@ -1011,7 +1006,7 @@
         },
         {
           Date: "Nov 26",
-          Workout_Title: "Runna Tempo Intervals (4 × 1 mi)",
+          Workout_Title: "Tempo Intervals (4 × 1 mi)",
           Distance_Miles: "6.5 mi",
           Avg_Pace: "8:42 /mi",
           Workout_Type: "Speedwork"
@@ -1284,23 +1279,20 @@
       pastBody.innerHTML = state.pastRaces
         .map((race) => {
           const isPr = String(race.Badge || "").includes("PR");
-          const badgeMarkup = isPr
-            ? `<span class="ml-2 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#E6F4EF] text-[#09825D]">${escapeHTML(race.Badge)}</span>`
-            : "";
+          const resultPill = isPr
+            ? `<span class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#E6F4EF] text-[#09825D]">${escapeHTML(race.Badge)}</span>`
+            : `<span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#F1F5F9] text-[#475569]">${escapeHTML(race.Badge || "Completed")}</span>`;
           return `
             <tr class="hover:bg-[#F6F9FC]/70 transition-colors">
               <td class="py-3.5 px-5 font-semibold text-[#0A2540]">
-                ${escapeHTML(race.Event_Name)}${badgeMarkup}
+                ${escapeHTML(race.Event_Name)}
               </td>
               <td class="py-3.5 px-4 text-[#425466]">${escapeHTML(race.Date)}</td>
               <td class="py-3.5 px-4 text-[#425466]">${escapeHTML(race.Distance)}</td>
               <td class="py-3.5 px-4 font-bold text-[#0A2540]">${escapeHTML(race.Time_Value)}</td>
               <td class="py-3.5 px-4 text-[#425466]">${escapeHTML(race.Pace_Value)}</td>
               <td class="py-3.5 px-5 text-right">
-                <a href="${escapeHTML(race.Strava_URL || "https://www.strava.com")}" target="_blank" rel="noopener noreferrer"
-                   class="text-xs font-semibold text-[#635BFF] hover:text-[#0A2540] no-underline">
-                  Strava Splits ↗
-                </a>
+                ${resultPill}
               </td>
             </tr>
           `;
