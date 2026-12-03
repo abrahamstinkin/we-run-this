@@ -383,18 +383,6 @@
               </div>
             </div>
 
-            <!-- Bottom Strip: Direct Platform Links -->
-            <div class="pt-3.5 border-t border-[#0A2540]/8 flex flex-wrap items-center justify-between gap-2">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-[#697386]">
-                Platforms
-              </span>
-              <div class="flex flex-wrap gap-1.5">
-                <a href="https://www.chicagomarathon.com/" target="_blank" rel="noopener noreferrer"
-                   class="text-[11px] font-semibold text-[#0A2540] bg-[#F6F9FC] hover:bg-[#635BFF]/10 hover:text-[#635BFF] px-2.5 py-1 rounded border border-[#0A2540]/8 transition-colors no-underline">
-                  Chicago ↗
-                </a>
-                <a href="https://www.strava.com" target="_blank" rel="noopener noreferrer"
-                   class="text-[11px] font-semibold text-[#0A2540] bg-[#F6F9FC] hover:bg-[#635BFF]/10 hover:text-[#635BFF] px-2.5 py-1 rounded border border-[#0A2540]/8 transition-colors no-underline">
             <!-- Bottom Strip: Direct Race Links -->
             <div class="pt-3.5 border-t border-[#0A2540]/8 flex flex-wrap items-center justify-between gap-2">
               <span class="text-[10px] font-bold uppercase tracking-wider text-[#697386]">
@@ -426,7 +414,6 @@
     <div class="max-w-[1120px] mx-auto px-4 sm:px-6 py-16 sm:py-24">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
 
-        <!-- LEFT COLUMN (7 COLS): TRAINING PROGRESS, RUNNA PROJECTION & RECENT RUNS -->
         <!-- LEFT COLUMN (7 COLS): TRAINING PROGRESS, PROJECTION & RECENT RUNS -->
         <div id="trainingSectionCard" class="lg:col-span-7 space-y-8 rounded-xl transition-all">
           <!-- Section Header -->
@@ -704,13 +691,13 @@
       <div class="stripe-card p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
         <div class="lg:col-span-5 space-y-1.5">
           <div class="text-xs font-bold uppercase tracking-wider text-[#635BFF]">
-          <div class="space-y-1">
-          <div id="csvStatusIndicator" class="flex items-center gap-2 text-xs font-semibold text-[#0A2540]">
-            <span class="w-2 h-2 rounded-full bg-[#09825D]"></span>
-            <span>Train Station V1 Ready · Amanda Chicago 2027 Training Profile Loaded</span>
+            Milestone Alerts
           </div>
-          <p class="text-xs text-[#697386]">
-            Update Amanda’s build mileage, upcoming race statuses, Chicago bib number, or projected finish time via Google Forms + published CSVs.
+          <h3 class="stripe-h3 text-xl font-bold">
+            Get Amanda’s Race &amp; Build Updates
+          </h3>
+          <p class="text-xs sm:text-sm text-[#425466] leading-relaxed">
+            Subscribe via email or SMS for Chicago lottery results, bib assignment, 20-mile long run check-ins, and finish alerts.
           </p>
         </div>
 
@@ -901,9 +888,9 @@
      * ==========================================================================
      */
     const SITE_CONFIG = {
-      profileCsvUrl: "",
-      racesCsvUrl: "",
-      trainingCsvUrl: ""
+      profileCsvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTTFHcEVSkQQipIlFwFrgr9XyvDW_Lh7TDNgX4yBWuWvQSsH84_UsOlVrFNyE5yxd1C16E1bUPe1x-s/pub?gid=0&single=true&output=csv",
+      racesCsvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTTFHcEVSkQQipIlFwFrgr9XyvDW_Lh7TDNgX4yBWuWvQSsH84_UsOlVrFNyE5yxd1C16E1bUPe1x-s/pub?gid=1136859624&single=true&output=csv",
+      trainingCsvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTTFHcEVSkQQipIlFwFrgr9XyvDW_Lh7TDNgX4yBWuWvQSsH84_UsOlVrFNyE5yxd1C16E1bUPe1x-s/pub?gid=1194194372&single=true&output=csv"
     };
 
     const SAMPLE_DATA = {
