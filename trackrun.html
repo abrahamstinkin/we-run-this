@@ -545,6 +545,7 @@
       document.getElementById("editRunBannerText").textContent = `Editing: ${run.Workout_Title || "Past Run"} (${run.Date})`;
       document.getElementById("btnSubmitRun").textContent = "Update Run in Training Log";
 
+      renderPastRunsManageList();
       document.getElementById("panelRun").scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
@@ -563,6 +564,7 @@
       document.getElementById("runPace").value = "";
       document.getElementById("runTitle").value = "";
       document.getElementById("runNotes").value = "";
+      renderPastRunsManageList();
     }
 
     function renderPastRunsManageList() {
@@ -574,8 +576,18 @@
 
       container.innerHTML = loadedTrainingRuns
         .map((run, idx) => {
+          const rowIndex = Number(run._rowIndex) || (idx + 2);
+          const isEditing = editingRunRowIndex === rowIndex;
+          const rowBgClass = isEditing
+            ? "bg-[#635BFF]/15 ring-1 ring-inset ring-[#635BFF]/30 px-3 my-1 rounded-lg"
+            : "px-1";
+          const btnClass = isEditing
+            ? "shrink-0 text-[11px] font-semibold text-white bg-[#635BFF] px-2.5 py-1 rounded-md cursor-default"
+            : "shrink-0 text-[11px] font-semibold text-[#635BFF] hover:text-white bg-[#635BFF]/10 hover:bg-[#635BFF] px-2.5 py-1 rounded-md transition-colors cursor-pointer";
+          const btnLabel = isEditing ? "Editing" : "Edit";
+
           return `
-            <div class="py-2.5 flex items-center justify-between gap-3">
+            <div class="py-2.5 flex items-center justify-between gap-3 transition-colors ${rowBgClass}">
               <div class="min-w-0">
                 <div class="text-xs font-bold text-[#0A2540] truncate">${escapeHTML(run.Workout_Title || "Run")}</div>
                 <div class="text-[11px] text-[#425466]">
@@ -583,8 +595,8 @@
                 </div>
               </div>
               <button type="button" onclick="startEditRun(${idx})"
-                      class="shrink-0 text-[11px] font-semibold text-[#635BFF] hover:text-white bg-[#635BFF]/10 hover:bg-[#635BFF] px-2.5 py-1 rounded-md transition-colors cursor-pointer">
-                Edit
+                      class="${btnClass}">
+                ${btnLabel}
               </button>
             </div>
           `;
