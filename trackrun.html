@@ -520,11 +520,11 @@
       return getTodayIsoDate();
     }
 
-    function startEditRun(rowIndex) {
-      const run = loadedTrainingRuns.find((r) => Number(r._rowIndex) === Number(rowIndex));
+    function startEditRun(idx) {
+      const run = loadedTrainingRuns[idx];
       if (!run) return;
 
-      editingRunRowIndex = Number(rowIndex);
+      editingRunRowIndex = Number(run._rowIndex) || (idx + 2);
 
       document.getElementById("runDate").value = parseDisplayDateToIso(run.Date);
       const typeSelect = document.getElementById("runType");
@@ -573,7 +573,7 @@
       }
 
       container.innerHTML = loadedTrainingRuns
-        .map((run) => {
+        .map((run, idx) => {
           return `
             <div class="py-2.5 flex items-center justify-between gap-3">
               <div class="min-w-0">
@@ -582,7 +582,7 @@
                   ${escapeHTML(run.Date)} · <span class="font-semibold text-[#0A2540]">${escapeHTML(run.Distance_Miles)}</span> · <span class="text-[#09825D] font-semibold">${escapeHTML(run.Avg_Pace)}</span>
                 </div>
               </div>
-              <button type="button" onclick="startEditRun(${Number(run._rowIndex)})"
+              <button type="button" onclick="startEditRun(${idx})"
                       class="shrink-0 text-[11px] font-semibold text-[#635BFF] hover:text-white bg-[#635BFF]/10 hover:bg-[#635BFF] px-2.5 py-1 rounded-md transition-colors cursor-pointer">
                 Edit
               </button>
