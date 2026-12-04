@@ -232,6 +232,13 @@
           <a href="#races" class="hover:text-white transition-colors">Upcoming &amp; Past Races</a>
           <a href="#crew-goals" class="hover:text-white transition-colors">Crew Goals</a>
         </div>
+
+        <!-- + Log Action Link (Routes to trackrun.html; ready for future auth) -->
+        <a href="trackrun.html"
+           class="stripe-arrow-btn inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-white/15 hover:bg-white/25 px-3.5 py-1.5 rounded-full border border-white/25 backdrop-blur-xs transition-colors no-underline">
+          <span>+ Log</span>
+          <span class="arrow-icon text-white/80">›</span>
+        </a>
       </nav>
     </header>
 
@@ -786,7 +793,7 @@
         <div class="space-y-1">
           <div id="csvStatusIndicator" class="flex items-center gap-2 text-xs font-semibold text-[#0A2540]">
             <span class="w-2 h-2 rounded-full bg-[#09825D]"></span>
-            <span>Train Station V1 · Amanda Chicago 2027 Training Profile Loaded</span>
+            <span>Train Station V1 Ready · Amanda Chicago 2027 Training Profile Loaded</span>
           </div>
           <p class="text-xs text-[#697386]">
             Update Amanda’s build mileage, upcoming race statuses, Chicago bib number, or Runna projections via Google Forms + published CSVs.
@@ -896,13 +903,15 @@
   <script>
     /**
      * ==========================================================================
-     * SITE_CONFIG: Paste published Google Sheet CSV URLs here for live V1 updates.
+     * SITE_CONFIG: Paste your Google Apps Script Web App URL (instant sync)
+     * OR published Google Sheet CSV URLs below for live V1 updates.
      * ==========================================================================
      */
     const SITE_CONFIG = {
-      profileCsvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTTFHcEVSkQQipIlFwFrgr9XyvDW_Lh7TDNgX4yBWuWvQSsH84_UsOlVrFNyE5yxd1C16E1bUPe1x-s/pub?gid=0&single=true&output=csv",
-      racesCsvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTTFHcEVSkQQipIlFwFrgr9XyvDW_Lh7TDNgX4yBWuWvQSsH84_UsOlVrFNyE5yxd1C16E1bUPe1x-s/pub?gid=1136859624&single=true&output=csv",
-      trainingCsvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTTFHcEVSkQQipIlFwFrgr9XyvDW_Lh7TDNgX4yBWuWvQSsH84_UsOlVrFNyE5yxd1C16E1bUPe1x-s/pub?gid=1194194372&single=true&output=csv"
+      appsScriptUrl: "https://script.google.com/macros/s/AKfycbxGh2KgigaTSZ_ch4SAhzVu4ENnZ4m-zwE1D9J1CnTuf2_y7WXoi0BXcS7ynTZPw6aVHA/exec",
+      profileCsvUrl: "",
+      racesCsvUrl: "",
+      trainingCsvUrl: ""
     };
 
     const SAMPLE_DATA = {
@@ -1540,7 +1549,37 @@
     }
 
     async function hydrateFromGoogleSheets() {
-      const { profileCsvUrl, racesCsvUrl, trainingCsvUrl } = SITE_CONFIG;
+      const { appsScriptUrl, profileCsvUrl, racesCsvUrl, trainingCsvUrl } = SITE_CONFIG;
+
+      // Option A: Instant JSON sync via Google Apps Script Web App (zero CSV cache delay)
+      if (appsScriptUrl) {
+        try {
+          const res = await fetch(appsScriptUrl);
+          const payload = await res.json();
+          if (payload.ok) {
+            if (payload.profile) state.profile = { ...state.profile, ...payload.profile };
+            if (Array.isArray(payload.races) && payload.races.length) {
+              state.upcomingRaces = payload.races.filter((r) => String(r.Status).toUpperCase() === "UPCOMING");
+              state.pastRaces = payload.races.filter((r) => String(r.Status).toUpperCase() === "PAST");
+            }
+            if (Array.isArray(payload.training) && payload.training.length) {
+              state.trainingLog = payload.training;
+            }
+            renderProfile();
+            renderRaceTables();
+            renderTrainingLog();
+            document.getElementById("csvStatusIndicator").innerHTML = `
+              <span class="w-2 h-2 rounded-full bg-[#09825D]"></span>
+              <span>Live Google Sheet Synced · Train Station</span>
+            `;
+            return;
+          }
+        } catch (err) {
+          console.error("Apps Script sync failed, falling back to CSV:", err);
+        }
+      }
+
+      // Option B: Published Google Sheet CSV fallback
       if (!profileCsvUrl && !racesCsvUrl && !trainingCsvUrl) return;
 
       try {
