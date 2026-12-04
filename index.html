@@ -233,7 +233,7 @@
           <a href="#crew-goals" class="hover:text-white transition-colors">Crew Goals</a>
         </div>
 
-        <!-- + Log Action Link (Routes to trackrun.html; ready for future auth) -->
+        <!-- + Log Action Link -->
         <a href="trackrun.html"
            class="stripe-arrow-btn inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-white/15 hover:bg-white/25 px-3.5 py-1.5 rounded-full border border-white/25 backdrop-blur-xs transition-colors no-underline">
           <span>+ Log</span>
@@ -282,6 +282,7 @@
           </div>
 
           <!-- Clean Two-Button Action Row -->
+          <!-- Clean Action Row -->
           <div class="flex flex-wrap items-center gap-3 pt-1">
             <a href="#training"
                class="stripe-arrow-btn bg-[#0A2540] hover:bg-[#163356] text-white text-xs sm:text-sm font-semibold px-5 py-3 rounded-full shadow-[0_8px_20px_rgba(10,37,64,0.18)] transition-all inline-flex items-center gap-1.5 no-underline">
@@ -291,122 +292,81 @@
 
             <a href="#races"
                class="stripe-arrow-btn bg-white hover:bg-[#F6F9FC] text-[#0A2540] text-xs sm:text-sm font-semibold px-5 py-3 rounded-full border border-[#0A2540]/15 shadow-2xs transition-all inline-flex items-center gap-1.5 no-underline">
-              <span>Race History &amp; Statuses</span>
-              <span class="arrow-icon text-[#635BFF]">›</span>
+              <span>Upcoming Races</span>
+              <span class="arrow-icon text-[#697386]">›</span>
             </a>
           </div>
         </div>
 
-        <!-- RIGHT COLUMN: SINGLE ELEVATED COUNTDOWN & HERO STATS CARD -->
+        <!-- RIGHT COLUMN: FLOATING NEXT RACE & HERO STATS CARD -->
         <div class="lg:col-span-6">
-          <div class="stripe-float-card p-6 sm:p-7 space-y-6">
-
-            <!-- Top Row: Live Countdown to Next Race -->
-            <div class="space-y-3 border-b border-[#0A2540]/8 pb-5">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                  <span class="w-2 h-2 rounded-full bg-[#635BFF]"></span>
-                  <span class="text-[11px] font-bold uppercase tracking-wider text-[#0A2540]">
-                    Countdown to Chicago Marathon
-                  </span>
+          <div class="stripe-float-card p-6 sm:p-7 space-y-5">
+            <!-- Top Row: Race Identity & Status Badge -->
+            <div class="flex flex-wrap items-start justify-between gap-3 border-b border-[#0A2540]/8 pb-4">
+              <div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-[#635BFF]">
+                  Target Marathon · Grant Park, Chicago
                 </div>
-                <span class="text-[11px] font-semibold text-[#635BFF] bg-[#635BFF]/10 px-2.5 py-0.5 rounded-full tabular-nums">
-                  Oct 10, 2027 · 7:30 AM CT
-                </span>
+                <h2 class="stripe-h3 text-lg sm:text-xl font-bold mt-0.5">
+                  2027 Bank of America Chicago Marathon
+                </h2>
               </div>
 
-              <!-- 4-Unit Live Tabular Countdown -->
-              <div class="grid grid-cols-4 gap-2.5 sm:gap-3 pt-1">
-                <div class="bg-[#F6F9FC] rounded-lg p-3 border border-[#0A2540]/8 text-center">
-                  <div id="cdDays" class="text-2xl sm:text-3xl font-extrabold text-[#0A2540] tracking-tight tabular-nums">--</div>
-                  <div class="text-[10px] font-bold uppercase tracking-wider text-[#697386] mt-0.5">Days</div>
-                </div>
-                <div class="bg-[#F6F9FC] rounded-lg p-3 border border-[#0A2540]/8 text-center">
-                  <div id="cdHours" class="text-2xl sm:text-3xl font-extrabold text-[#0A2540] tracking-tight tabular-nums">--</div>
-                  <div class="text-[10px] font-bold uppercase tracking-wider text-[#697386] mt-0.5">Hours</div>
-                </div>
-                <div class="bg-[#F6F9FC] rounded-lg p-3 border border-[#0A2540]/8 text-center">
-                  <div id="cdMins" class="text-2xl sm:text-3xl font-extrabold text-[#0A2540] tracking-tight tabular-nums">--</div>
-                  <div class="text-[10px] font-bold uppercase tracking-wider text-[#697386] mt-0.5">Mins</div>
-                </div>
-                <div class="bg-[#F6F9FC] rounded-lg p-3 border border-[#0A2540]/8 text-center">
-                  <div id="cdSecs" class="text-2xl sm:text-3xl font-extrabold text-[#635BFF] tracking-tight tabular-nums">--</div>
-                  <div class="text-[10px] font-bold uppercase tracking-wider text-[#697386] mt-0.5">Secs</div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Middle Grid: 4 Core Hero Stats -->
-            <div class="grid grid-cols-2 gap-4 sm:gap-5">
-              <!-- Stat 1: Goal Time -->
-              <div id="metricGoalBlock" class="pl-3.5 border-l-2 border-[#635BFF] space-y-0.5 rounded-r transition-all">
-                <div class="text-[11px] font-semibold uppercase tracking-wider text-[#697386]">Chicago Goal</div>
-                <div id="metricGoalTime" class="text-xl sm:text-2xl font-extrabold text-[#0A2540] tracking-tight tabular-nums">
-                  3:59:59
-                </div>
-                <div id="metricGoalPace" class="text-[11px] font-medium text-[#425466] tabular-nums">
-                  9:09 /mi · Sub-4 Target
-                </div>
-              </div>
-
-              <!-- Stat 2: Previous Marathon Benchmark -->
-              <div class="pl-3.5 border-l-2 border-[#0A2540]/20 space-y-0.5">
-                <div class="text-[11px] font-semibold uppercase tracking-wider text-[#697386]">Last Marathon PR</div>
-                <div class="text-xl sm:text-2xl font-extrabold text-[#0A2540] tracking-tight tabular-nums">
-                  4:30:15
-                </div>
-                <div class="text-[11px] font-semibold text-[#09825D] tabular-nums">
-                  NYC · -30:16 to shave
-                </div>
-              </div>
-
-              <!-- Stat 3: Training Build Progress -->
-              <div id="metricTrainingBlock" class="pl-3.5 border-l-2 border-[#09825D] space-y-1 rounded-r transition-all">
-                <div class="text-[11px] font-semibold uppercase tracking-wider text-[#697386]">Build Mileage</div>
-                <div class="flex items-baseline gap-1.5 tabular-nums">
-                  <span id="metricLoggedMiles" class="text-xl sm:text-2xl font-extrabold text-[#0A2540] tracking-tight">165</span>
-                  <span class="text-xs font-medium text-[#697386]">/ <span id="metricTargetMiles">680 mi</span></span>
-                </div>
-                <div class="w-full h-1.5 bg-[#0A2540]/10 rounded-full overflow-hidden">
-                  <div id="heroStatProgressBar" class="h-full bg-[#09825D] rounded-full" style="width: 24.3%;"></div>
-                </div>
-              </div>
-
-              <!-- Stat 4: Chicago Entry & Bib Status -->
-              <div id="metricBibBlock" class="pl-3.5 border-l-2 border-[#635BFF] space-y-0.5 rounded-r transition-all">
-                <div class="text-[11px] font-semibold uppercase tracking-wider text-[#697386]">Chicago Bib</div>
-                <div class="flex items-center gap-2">
-                  <span id="metricBibNumber" class="text-xl sm:text-2xl font-extrabold text-[#0A2540] tracking-tight tabular-nums">
-                    TBD
-                  </span>
-                  <button type="button" onclick="copyBibNumber()"
-                          class="text-[10px] font-semibold text-[#635BFF] hover:text-[#0A2540] bg-[#F6F9FC] px-2 py-0.5 rounded border border-[#0A2540]/12 transition-colors cursor-pointer">
-                    Share
-                  </button>
-                </div>
-                <div id="metricEntryStatus" class="text-[11px] font-semibold text-[#B45309]">
-                  Waiting for Lottery
-                </div>
-              </div>
-            </div>
-
-            <!-- Bottom Strip: Direct Race Links -->
-            <div class="pt-3.5 border-t border-[#0A2540]/8 flex flex-wrap items-center justify-between gap-2">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-[#697386]">
-                Official Race Info
+              <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#FEF3C7] text-[#B45309] shrink-0">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#D97706]"></span>
+                Waiting for Lottery
               </span>
-              <div class="flex flex-wrap gap-1.5">
-                <a href="https://www.chicagomarathon.com/" target="_blank" rel="noopener noreferrer"
-                   class="text-[11px] font-semibold text-[#0A2540] bg-[#F6F9FC] hover:bg-[#635BFF]/10 hover:text-[#635BFF] px-2.5 py-1 rounded border border-[#0A2540]/8 transition-colors no-underline">
-                  Chicago Marathon ↗
-                </a>
-                <a href="https://www.chicagomarathon.com/spectators/mobile-app/" target="_blank" rel="noopener noreferrer"
-                   class="text-[11px] font-semibold text-[#0A2540] bg-[#F6F9FC] hover:bg-[#635BFF]/10 hover:text-[#635BFF] px-2.5 py-1 rounded border border-[#0A2540]/8 transition-colors no-underline">
-                  TCS Tracker App ↗
-                </a>
+            </div>
+
+            <!-- Live Countdown Grid -->
+            <div>
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-[#697386] mb-2">
+                Countdown to Start Gun · Oct 10, 2027 (7:30 AM CT)
+              </div>
+              <div class="grid grid-cols-4 gap-2.5 text-center tabular-nums">
+                <div class="bg-[#F6F9FC] rounded-lg py-2.5 px-2 border border-[#0A2540]/6">
+                  <div id="cdDays" class="text-xl sm:text-2xl font-extrabold text-[#0A2540]">--</div>
+                  <div class="text-[10px] font-semibold uppercase tracking-wider text-[#697386]">Days</div>
+                </div>
+                <div class="bg-[#F6F9FC] rounded-lg py-2.5 px-2 border border-[#0A2540]/6">
+                  <div id="cdHours" class="text-xl sm:text-2xl font-extrabold text-[#0A2540]">--</div>
+                  <div class="text-[10px] font-semibold uppercase tracking-wider text-[#697386]">Hours</div>
+                </div>
+                <div class="bg-[#F6F9FC] rounded-lg py-2.5 px-2 border border-[#0A2540]/6">
+                  <div id="cdMins" class="text-xl sm:text-2xl font-extrabold text-[#0A2540]">--</div>
+                  <div class="text-[10px] font-semibold uppercase tracking-wider text-[#697386]">Mins</div>
+                </div>
+                <div class="bg-[#F6F9FC] rounded-lg py-2.5 px-2 border border-[#0A2540]/6">
+                  <div id="cdSecs" class="text-xl sm:text-2xl font-extrabold text-[#635BFF]">--</div>
+                  <div class="text-[10px] font-semibold uppercase tracking-wider text-[#697386]">Secs</div>
+                </div>
               </div>
             </div>
 
+            <!-- 3 Core Hero Metrics -->
+            <div class="grid grid-cols-3 gap-3 pt-1 tabular-nums">
+              <div class="p-3 rounded-lg bg-[#F6F9FC] border border-[#0A2540]/6">
+                <div class="text-[10px] font-semibold uppercase tracking-wider text-[#697386]">Goal Time</div>
+                <div id="metricGoalTime" class="text-base sm:text-lg font-extrabold text-[#0A2540] mt-0.5">3:59:59</div>
+                <div id="metricGoalPace" class="text-[11px] text-[#425466] truncate">9:09 /mi</div>
+              </div>
+
+              <div class="p-3 rounded-lg bg-[#F6F9FC] border border-[#0A2540]/6">
+                <div class="text-[10px] font-semibold uppercase tracking-wider text-[#697386]">Build Volume</div>
+                <div class="text-base sm:text-lg font-extrabold text-[#0A2540] mt-0.5">
+                  <span id="metricLoggedMiles">165</span> <span class="text-xs font-semibold text-[#697386]">/ <span id="metricTargetMiles">680 mi</span></span>
+                </div>
+                <div class="w-full h-1.5 bg-[#0A2540]/10 rounded-full overflow-hidden mt-1.5">
+                  <div id="heroStatProgressBar" class="h-full bg-[#635BFF] rounded-full" style="width: 24.3%;"></div>
+                </div>
+              </div>
+
+              <div class="p-3 rounded-lg bg-[#F6F9FC] border border-[#0A2540]/6">
+                <div class="text-[10px] font-semibold uppercase tracking-wider text-[#697386]">Entry / Bib</div>
+                <div id="metricBibNumber" class="text-base sm:text-lg font-extrabold text-[#0A2540] mt-0.5">TBD</div>
+                <div id="metricEntryStatus" class="text-[11px] text-[#B45309] font-medium truncate">Waiting for Lottery</div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -415,190 +375,116 @@
   </div>
 
   <!-- ========================================================================
-       3. TRAINING PROGRESS TELEMETRY & RACE-DAY PACE TIMELINE (#F6F9FC BAND)
+       3. TRAINING PROGRESS & RECENT WORKOUTS (#F6F9FC BAND)
        ======================================================================== -->
   <section id="training" class="relative z-10 bg-[#F6F9FC] border-t border-b border-[#0A2540]/8">
-    <div class="max-w-[1120px] mx-auto px-4 sm:px-6 py-16 sm:py-24">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
-
-        <!-- LEFT COLUMN (7 COLS): TRAINING PROGRESS, PROJECTION & RECENT RUNS -->
-        <div id="trainingSectionCard" class="lg:col-span-7 space-y-8 rounded-xl transition-all">
-          <!-- Section Header -->
-          <div class="space-y-2">
-            <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#635BFF]">
-              <span>Aerobic Base &amp; Speed Block</span>
-              <span class="text-[#0A2540]/25">/</span>
-              <span>Logged Training Progress</span>
-            </div>
-
-            <h2 class="stripe-h2 text-3xl sm:text-[38px] font-bold">
-              Training progress toward 3:59:59.
-            </h2>
+    <div class="max-w-[1120px] mx-auto px-4 sm:px-6 py-14 sm:py-20 space-y-8">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div class="space-y-1">
+          <div class="text-xs font-bold uppercase tracking-wider text-[#635BFF]">
+            2027 Training Build
           </div>
+          <h2 class="stripe-h2 text-2xl sm:text-3xl font-extrabold">
+            Training Progress &amp; Race-Day Plan
+          </h2>
+        </div>
 
-          <!-- Clean Hairline Build Volume Progress Meter -->
-          <div class="pt-1 space-y-2.5">
-            <div class="flex items-baseline justify-between text-xs font-semibold tabular-nums">
-              <span class="text-[#0A2540] text-sm">
-                <span id="barLoggedText" class="font-bold">165 mi</span> logged toward <span id="barTargetText" class="font-bold">680 mi</span> build volume
-              </span>
-              <span id="barPctText" class="text-[#635BFF] font-bold">24.3% complete</span>
+        <button type="button" onclick="copyBibNumber()"
+                class="bg-white hover:bg-[#0A2540] text-[#0A2540] hover:text-white text-xs font-semibold px-3.5 py-2 rounded-lg border border-[#0A2540]/15 shadow-2xs transition-colors cursor-pointer">
+          Copy Race-Day Tracker Note
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left 7 Cols: Cumulative Mileage & Recent Workouts -->
+        <div class="lg:col-span-7 stripe-card p-6 space-y-6">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between text-xs font-semibold">
+              <span class="text-[#425466]">Cumulative Build Volume</span>
+              <span id="barPctText" class="text-[#635BFF] font-bold tabular-nums">24.3% complete</span>
             </div>
-            <div class="w-full h-2 bg-[#0A2540]/10 rounded-full overflow-hidden">
-              <div id="trainingProgressBar"
-                   class="h-full rounded-full bg-gradient-to-r from-[#635BFF] to-[#00D4FF] transition-all duration-700"
-                   style="width: 24.3%;"></div>
+            <div class="w-full h-2.5 bg-[#0A2540]/8 rounded-full overflow-hidden">
+              <div id="trainingProgressBar" class="h-full bg-[#635BFF] rounded-full transition-all duration-500" style="width: 24.3%;"></div>
             </div>
-            <div class="flex flex-wrap justify-between gap-2 text-[11px] text-[#697386] tabular-nums">
-              <span>Current Phase: Aerobic Base &amp; Tempo Builder</span>
-              <span>Target Peak Week: 44 mi · Peak Long Run: 20 mi</span>
+            <div class="flex items-center justify-between text-xs text-[#697386] tabular-nums">
+              <span>Logged: <strong id="barLoggedText" class="text-[#0A2540]">165 mi</strong></span>
+              <span>Target: <strong id="barTargetText" class="text-[#0A2540]">680 mi</strong></span>
             </div>
           </div>
 
-          <!-- Hairline Training Benchmarks Ledger -->
-          <div class="border-t border-[#0A2540]/12 pt-5 space-y-3">
+          <div class="grid grid-cols-2 gap-3 pt-1 tabular-nums">
+            <div class="bg-[#F6F9FC] p-3.5 rounded-lg border border-[#0A2540]/6">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-[#697386]">Longest Build Run</div>
+              <div id="longestRunValue" class="text-lg font-extrabold text-[#0A2540] mt-0.5">12.0 mi</div>
+            </div>
+            <div class="bg-[#F6F9FC] p-3.5 rounded-lg border border-[#0A2540]/6">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-[#697386]">Projected Finish</div>
+              <div id="projectedFinishValue" class="text-lg font-extrabold text-[#09825D] mt-0.5">3:58:40</div>
+            </div>
+          </div>
+
+          <div class="space-y-3 pt-2 border-t border-[#0A2540]/8">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold uppercase tracking-wider text-[#697386]">
-                Key Training Metrics
-              </span>
-              <span class="text-[11px] text-[#697386]">Self-Logged Cycle Stats</span>
+              <span class="text-xs font-bold uppercase tracking-wider text-[#697386]">Recent Workouts</span>
+              <a href="trackrun.html" class="text-xs font-semibold text-[#635BFF] hover:underline no-underline">+ Log a Run ›</a>
             </div>
-
-            <div class="divide-y divide-[#0A2540]/10 border-t border-b border-[#0A2540]/10 tabular-nums">
-              <div class="py-3.5 px-2 flex items-center justify-between gap-4">
-                <div>
-                  <div class="text-sm font-bold text-[#0A2540]">Longest Run Logged This Cycle</div>
-                  <div class="text-xs text-[#425466]">Building steadily toward peak 20-mile dress rehearsal</div>
-                </div>
-                <div class="text-right shrink-0">
-                  <div id="longestRunValue" class="text-sm font-extrabold text-[#0A2540]">12.0 mi</div>
-                  <div class="text-[11px] font-semibold text-[#635BFF]">60% of 20 mi peak</div>
-                </div>
-              </div>
-
-              <div class="py-3.5 px-2 flex items-center justify-between gap-4">
-                <div>
-                  <div class="text-sm font-bold text-[#0A2540]">Current Weekly Rolling Volume</div>
-                  <div class="text-xs text-[#425466]">4 runs/week · Easy aerobic + 1 threshold session</div>
-                </div>
-                <div class="text-right shrink-0">
-                  <div class="text-sm font-extrabold text-[#0A2540]">28.5 mi / wk</div>
-                  <div class="text-[11px] font-semibold text-[#09825D]">On track</div>
-                </div>
-              </div>
-
-              <div class="py-3.5 px-2 flex items-center justify-between gap-4">
-                <div>
-                  <div class="text-sm font-bold text-[#0A2540]">Projected Marathon Finish</div>
-                  <div class="text-xs text-[#425466]">Based on recent 10K &amp; tempo split benchmarks</div>
-                </div>
-                <div class="text-right shrink-0">
-                  <div id="projectedFinishValue" class="text-sm font-extrabold text-[#635BFF]">3:58:40</div>
-                  <div class="text-[11px] font-semibold text-[#09825D]">1:19 under Sub-4</div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Recent Training Runs Log (Synced via Form / CSV) -->
-          <div class="pt-1 space-y-2.5">
-            <div class="flex items-center justify-between">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-[#697386]">
-                Recent Training Log
-              </span>
-              <span class="text-[11px] font-medium text-[#697386]">
-                Synced from Google Sheet
-              </span>
-            </div>
-            <div id="trainingLogFeed" class="divide-y divide-[#0A2540]/8 border-t border-[#0A2540]/8 tabular-nums">
+            <div id="trainingLogList" class="divide-y divide-[#0A2540]/8 tabular-nums">
               <!-- Hydrated via JS -->
             </div>
           </div>
         </div>
 
-        <!-- RIGHT COLUMN (5 COLS): VERTICAL RACE TRACKING & PACE SPLITS CARD -->
-        <div id="trackingSectionCard" class="lg:col-span-5 stripe-float-card p-6 sm:p-7 space-y-6">
-          <div class="space-y-1.5 border-b border-[#0A2540]/8 pb-4">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-[#635BFF]">
-                Race-Day Spectator &amp; Pace Plan
-              </span>
-              <span class="text-[11px] font-semibold text-[#0A2540] bg-[#F6F9FC] px-2.5 py-0.5 rounded border border-[#0A2540]/8 tabular-nums">
-                9:09 /mi · 3:59:59
-              </span>
+        <!-- Right 5 Cols: Sub-4 Chicago Course Checkpoints -->
+        <div class="lg:col-span-5 stripe-card p-6 space-y-4">
+          <div class="space-y-1">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[#635BFF]">
+              Spectator &amp; Pace Guide
             </div>
-            <h3 class="stripe-h3 text-xl font-bold">
-              Chicago Course Checkpoints &amp; TCS App Tracking
+            <h3 class="stripe-h3 text-lg font-bold">
+              Chicago Sub-4 Checkpoints (9:09 /mi)
             </h3>
-            <p class="text-xs text-[#425466] leading-relaxed">
-              Target split times across Chicago’s major timing mats. Once Amanda’s bib is assigned, search her name or bib in the official <strong class="text-[#0A2540]">Bank of America Chicago Marathon App powered by TCS</strong>.
+            <p class="text-xs text-[#425466]">
+              Estimated race-morning passing times on October 10, 2027.
             </p>
           </div>
 
-          <!-- Vertical Route Timeline (Grant Park -> Lincoln Park -> West Loop -> Chinatown -> Roosevelt Finish) -->
-          <div id="chicagoTimelineList" class="relative pl-6 space-y-5 before:content-[''] before:absolute before:left-[7px] before:top-2 before:bottom-2 before:w-[2px] before:bg-gradient-to-b before:from-[#635BFF] before:via-[#00D4FF] before:to-[#09825D]">
+          <div id="chicagoTimelineList" class="relative pl-6 border-l-2 border-[#635BFF]/25 space-y-4 py-1">
             <!-- Hydrated via JS -->
           </div>
-
-          <!-- Official Race Links -->
-          <div class="pt-3 border-t border-[#0A2540]/8 space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-semibold text-[#0A2540]">Entry Status: <strong class="text-[#B45309]">Waiting for Lottery</strong></span>
-              <button type="button" onclick="copyBibNumber()"
-                      class="text-xs font-semibold text-[#635BFF] hover:text-[#0A2540] cursor-pointer">
-                Copy Tracker Note ⧉
-              </button>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <a href="https://www.chicagomarathon.com/" target="_blank" rel="noopener noreferrer"
-                 class="stripe-arrow-btn bg-[#0A2540] hover:bg-[#163356] text-white text-xs font-semibold py-2.5 px-3.5 rounded-lg transition-colors flex items-center justify-center gap-1.5 no-underline">
-                <span>Chicago Marathon Site</span>
-                <span class="arrow-icon">↗</span>
-              </a>
-              <a href="https://www.chicagomarathon.com/spectators/mobile-app/" target="_blank" rel="noopener noreferrer"
-                 class="text-xs font-semibold text-[#0A2540] bg-[#F6F9FC] hover:bg-[#0A2540]/8 py-2.5 px-3.5 rounded-lg border border-[#0A2540]/12 transition-colors flex items-center justify-center gap-1 no-underline">
-                <span>TCS Tracker App ↗</span>
-              </a>
-            </div>
-          </div>
         </div>
-
       </div>
     </div>
   </section>
 
   <!-- ========================================================================
-       4. UPCOMING RACES & STATUSES + PAST MARATHON HISTORY (#FFFFFF BAND)
+       4. UPCOMING & PAST RACES SECTION
        ======================================================================== -->
   <section id="races" class="relative z-10 bg-white border-b border-[#0A2540]/8">
-    <div class="max-w-[1120px] mx-auto px-4 sm:px-6 py-14 sm:py-20">
-      <div id="racesSectionCard" class="space-y-6 rounded-xl transition-all">
-        <div class="flex flex-wrap items-end justify-between gap-4">
-          <div class="space-y-1.5">
-            <div class="text-xs font-bold uppercase tracking-wider text-[#635BFF]">
-              Race Calendar &amp; Registration Tracker
-            </div>
-            <h2 class="stripe-h2 text-2xl sm:text-[34px] font-bold">
-              Upcoming Races &amp; Past Marathon PRs
-            </h2>
+    <div class="max-w-[1120px] mx-auto px-4 sm:px-6 py-14 sm:py-20 space-y-6">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div class="space-y-1">
+          <div class="text-xs font-bold uppercase tracking-wider text-[#635BFF]">
+            Race Calendar &amp; History
           </div>
-
-          <!-- Clean Segmented Tab Control -->
-          <div class="bg-[#F6F9FC] p-1 rounded-lg border border-[#0A2540]/10 inline-flex items-center" role="tablist">
-            <button type="button" id="tabUpcomingBtn" onclick="switchRaceTab('upcoming')"
-                    role="tab" aria-selected="true"
-                    class="bg-[#0A2540] text-white font-semibold text-xs px-3.5 py-2 rounded-md shadow-2xs transition-all cursor-pointer">
-              Upcoming Races &amp; Status
-            </button>
-            <button type="button" id="tabPrsBtn" onclick="switchRaceTab('prs')"
-                    role="tab" aria-selected="false"
-                    class="text-[#425466] hover:text-[#0A2540] font-medium text-xs px-3.5 py-2 rounded-md transition-all cursor-pointer">
-              Past Races (NYC 4:30:15)
-            </button>
-          </div>
+          <h2 class="stripe-h2 text-2xl sm:text-3xl font-extrabold">
+            Upcoming Tune-Ups &amp; Past PRs
+          </h2>
         </div>
 
+        <!-- Segmented Tab Switcher -->
+        <div class="inline-flex bg-[#F6F9FC] p-1 rounded-lg border border-[#0A2540]/10 gap-1" role="tablist">
+          <button type="button" id="tabUpcomingBtn" onclick="switchRaceTab('upcoming')"
+                  class="bg-[#0A2540] text-white text-xs font-semibold px-3.5 py-2 rounded-md shadow-2xs transition-all cursor-pointer">
+            Upcoming Races (4)
+          </button>
+          <button type="button" id="tabPastBtn" onclick="switchRaceTab('past')"
+                  class="text-[#425466] hover:text-[#0A2540] text-xs font-medium px-3.5 py-2 rounded-md transition-all cursor-pointer">
+            Past Races &amp; PRs (5)
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-4">
         <!-- Status Legend -->
         <div id="raceStatusLegend" class="flex flex-wrap items-center gap-2 text-[11px]">
           <span class="font-semibold text-[#697386] mr-1">Statuses:</span>
@@ -618,12 +504,10 @@
 
         <!-- TAB 1: UPCOMING RACES (MOBILE STACKED CARDS + DESKTOP TABLE) -->
         <div id="upcomingRacesPanel" class="stripe-card overflow-hidden">
-          <!-- Mobile Stacked View (Zero Horizontal Scroll) -->
           <div id="upcomingRacesMobileList" class="md:hidden divide-y divide-[#0A2540]/8 tabular-nums">
             <!-- Hydrated via JS -->
           </div>
 
-          <!-- Desktop Multi-Column Table -->
           <div class="hidden md:block">
             <table class="w-full text-left border-collapse text-[13px]">
               <thead>
@@ -645,7 +529,6 @@
 
         <!-- TAB 2: PAST RACES & PERSONAL RECORDS (PRS) -->
         <div id="pastPrsPanel" class="hidden space-y-6">
-          <!-- 4 PR Summary Cards -->
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <div class="stripe-card p-4 space-y-1">
               <div class="text-[11px] font-semibold uppercase tracking-wider text-[#697386]">Marathon PR</div>
@@ -669,14 +552,11 @@
             </div>
           </div>
 
-          <!-- Verified Past Races (Mobile Stacked Cards + Desktop Table) -->
           <div class="stripe-card overflow-hidden">
-            <!-- Mobile Stacked View (Zero Horizontal Scroll) -->
             <div id="pastRacesMobileList" class="md:hidden divide-y divide-[#0A2540]/8 tabular-nums">
               <!-- Hydrated via JS -->
             </div>
 
-            <!-- Desktop Multi-Column Table -->
             <div class="hidden md:block">
               <table class="w-full text-left border-collapse text-[13px]">
                 <thead>
@@ -721,7 +601,6 @@
         </div>
 
         <form onsubmit="handleMilestoneFormSubmit(event)" class="lg:col-span-7 space-y-3">
-          <!-- Milestone Checkable Pills -->
           <div class="flex flex-wrap gap-2">
             <button type="button" onclick="toggleMilestonePill(this)" data-selected="true"
                     class="milestone-pill inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full border border-[#635BFF] bg-[#635BFF]/10 text-[#635BFF] transition-all cursor-pointer">
@@ -785,58 +664,25 @@
   </section>
 
   <!-- ========================================================================
-       6. FOOTER & COLLAPSIBLE GOOGLE FORM + SHEETS CSV SCHEMA DRAWER
+       6. CLEAN PUBLIC FOOTER
        ======================================================================== -->
   <footer class="relative z-10 bg-white">
-    <div class="max-w-[1120px] mx-auto px-4 sm:px-6 py-10 space-y-5">
+    <div class="max-w-[1120px] mx-auto px-4 sm:px-6 py-10">
       <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div class="space-y-1">
-          <div id="csvStatusIndicator" class="flex items-center gap-2 text-xs font-semibold text-[#0A2540]">
-            <span class="w-2 h-2 rounded-full bg-[#09825D]"></span>
-            <span>Train Station V1 Ready · Amanda Chicago 2027 Training Profile Loaded</span>
+          <div class="flex items-center gap-2 text-xs font-bold text-[#0A2540]">
+            <span>Train Station</span>
+            <span class="text-[#0A2540]/25">·</span>
+            <span class="text-[#635BFF]">Amanda’s 2027 Chicago Marathon Sub-4 Hub</span>
           </div>
           <p class="text-xs text-[#697386]">
-            Update Amanda’s build mileage, upcoming race statuses, Chicago bib number, or Runna projections via Google Forms + published CSVs.
+            Follow along from base mileage through Grant Park race morning on October 10, 2027.
           </p>
         </div>
 
-        <button type="button" id="toggleCsvDrawerBtn" onclick="toggleCsvDrawer()"
-                class="text-xs font-semibold text-[#635BFF] hover:text-[#0A2540] bg-[#F6F9FC] px-4 py-2.5 rounded-lg border border-[#0A2540]/12 shadow-2xs transition-colors cursor-pointer">
-          Google Form &amp; Sheets CSV Schema ▾
-        </button>
-      </div>
-
-      <!-- Collapsible Schema & Parser Reference Drawer -->
-      <div id="csvSchemaDrawer" class="hidden stripe-card p-5 space-y-4 text-xs">
-        <div class="space-y-1">
-          <div class="font-bold text-[#0A2540]">Zero-Backend Google Form + Sheets CSV Setup</div>
-          <p class="text-[#425466] leading-relaxed">
-            Connect Amanda’s Google Form to a Google Sheet with the three tabs below, select <strong class="text-[#0A2540]">File → Share → Publish to web → CSV</strong>, and paste the published CSV URLs into <code class="text-[#635BFF] font-semibold">SITE_CONFIG</code>. Whenever she logs a run or updates a race status, the live site refreshes automatically.
-          </p>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-          <div class="p-3.5 rounded-lg bg-[#F6F9FC] border border-[#0A2540]/8 space-y-1">
-            <div class="font-bold text-[#635BFF]">Tab 1: Profile_Config</div>
-            <div class="text-[11px] text-[#425466] break-words leading-relaxed">
-              Runner_Name, Race_Title, Race_Date_ISO, Goal_Time, Goal_Pace, Bib_Number, Entry_Status, Logged_Miles, Target_Miles, Longest_Run, Projected_Time
-            </div>
-          </div>
-
-          <div class="p-3.5 rounded-lg bg-[#F6F9FC] border border-[#0A2540]/8 space-y-1">
-            <div class="font-bold text-[#635BFF]">Tab 2: Races_Log</div>
-            <div class="text-[11px] text-[#425466] break-words leading-relaxed">
-              Status (UPCOMING / PAST), Event_Name, Date, Distance, Time_Value, Pace_Value, Race_Status (Registered / Waiting for Lottery / Training / Not Yet Signed Up), Badge
-            </div>
-          </div>
-
-          <div class="p-3.5 rounded-lg bg-[#F6F9FC] border border-[#0A2540]/8 space-y-1">
-            <div class="font-bold text-[#635BFF]">Tab 3: Training_Log</div>
-            <div class="text-[11px] text-[#425466] break-words leading-relaxed">
-              Date, Workout_Title, Distance_Miles, Avg_Pace, Workout_Type, Notes
-            </div>
-          </div>
-        </div>
+        <a href="#" class="text-xs font-semibold text-[#425466] hover:text-[#0A2540] transition-colors no-underline">
+          Back to top ↑
+        </a>
       </div>
     </div>
   </footer>
@@ -898,15 +744,57 @@
   </div>
 
   <!-- ========================================================================
-       VANILLA JAVASCRIPT: STATE, CHECKPOINT CALCULATOR, INTERACTIONS & CSV SYNC
+       MODAL: PRODUCT ANNOUNCEMENTS SIGNUP OVERLAY
+       ======================================================================== -->
+  <div id="announcementsModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center stripe-backdrop p-4"
+       role="dialog" aria-modal="true" aria-labelledby="announcementsModalTitle">
+    <div class="stripe-float-card w-full max-w-[420px] p-6 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="space-y-1">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-[#635BFF]">
+            Train Station Updates
+          </div>
+          <h3 id="announcementsModalTitle" class="stripe-h3 text-lg font-bold">
+            Like what you see? Sign up for product announcements!
+          </h3>
+        </div>
+        <button type="button" onclick="dismissAnnouncementsModal()"
+                aria-label="Close announcement signup"
+                class="w-8 h-8 rounded-lg bg-[#F6F9FC] hover:bg-[#0A2540]/10 text-[#425466] text-xs font-bold flex items-center justify-center shrink-0 transition-colors cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <p class="text-xs text-[#425466] leading-relaxed">
+        Drop your email to hear when new Train Station features and runner hubs launch.
+      </p>
+
+      <form onsubmit="handleAnnouncementSubmit(event)" class="space-y-3">
+        <div>
+          <label for="announcementEmailInput" class="sr-only">Email address</label>
+          <input type="email" id="announcementEmailInput" required
+                 placeholder="you@example.com"
+                 class="w-full border border-[#0A2540]/15 rounded-lg px-3.5 py-2.5 text-base sm:text-sm text-[#0A2540] placeholder-[#697386] focus:outline-none focus:border-[#635BFF] focus:ring-4 focus:ring-[#635BFF]/12" />
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <button type="submit" id="btnSubmitAnnouncement"
+                  class="flex-1 bg-[#635BFF] hover:bg-[#5851EA] text-white text-xs sm:text-sm font-semibold py-2.5 px-4 rounded-lg transition-colors cursor-pointer">
+            Notify Me
+          </button>
+          <button type="button" onclick="dismissAnnouncementsModal()"
+                  class="text-xs font-semibold text-[#697386] hover:text-[#0A2540] px-3 py-2.5 rounded-lg transition-colors cursor-pointer">
+            No thanks
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       VANILLA JAVASCRIPT: STATE, CHECKPOINT CALCULATOR, INTERACTIONS & SYNC
        ======================================================================== -->
   <script>
-    /**
-     * ==========================================================================
-     * SITE_CONFIG: Paste your Google Apps Script Web App URL (instant sync)
-     * OR published Google Sheet CSV URLs below for live V1 updates.
-     * ==========================================================================
-     */
     const SITE_CONFIG = {
       appsScriptUrl: "https://script.google.com/macros/s/AKfycbxGh2KgigaTSZ_ch4SAhzVu4ENnZ4m-zwE1D9J1CnTuf2_y7WXoi0BXcS7ynTZPw6aVHA/exec",
       profileCsvUrl: "",
@@ -926,7 +814,8 @@
         Logged_Miles: 165,
         Target_Miles: 680,
         Longest_Run: "12.0 mi",
-        Projected_Time: "3:58:40"
+        Projected_Time: "3:58:40",
+        Kudos_Count: 48
       },
       upcomingRaces: [
         {
@@ -1146,7 +1035,7 @@
     }
 
     function renderChicagoTimeline() {
-      const paceMinutesPerMile = 9 + 9.5 / 60; // ~9:09.5/mi for 3:59:59 marathon
+      const paceMinutesPerMile = 9 + 9.5 / 60;
       const checkpoints = [
         {
           label: "Start · Grant Park (Columbus Dr)",
@@ -1235,140 +1124,139 @@
     }
 
     function renderTrainingLog() {
-      const feed = document.getElementById("trainingLogFeed");
-      feed.innerHTML = state.trainingLog
-        .map((run) => {
-          return `
-            <div class="py-3 flex items-center justify-between gap-3">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-xs font-bold text-[#0A2540]">${escapeHTML(run.Workout_Title)}</span>
-                <span class="text-[10px] font-semibold text-[#635BFF] bg-[#635BFF]/8 px-1.5 py-0.5 rounded">${escapeHTML(run.Workout_Type)}</span>
-                <span class="text-[11px] text-[#697386]">· ${escapeHTML(run.Date)}</span>
-              </div>
-              <span class="text-xs font-bold text-[#0A2540] shrink-0">${escapeHTML(run.Distance_Miles)} · <span class="text-[#09825D]">${escapeHTML(run.Avg_Pace)}</span></span>
+      const container = document.getElementById("trainingLogList");
+      container.innerHTML = state.trainingLog
+        .slice(0, 6)
+        .map(
+          (run) => `
+          <div class="py-3 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-xs sm:text-[13px] font-bold text-[#0A2540] truncate">${escapeHTML(run.Workout_Title)}</div>
+              <div class="text-[11px] text-[#425466]">${escapeHTML(run.Date)} · ${escapeHTML(run.Workout_Type)}</div>
             </div>
-          `;
-        })
+            <div class="text-right shrink-0">
+              <div class="text-xs sm:text-[13px] font-bold text-[#0A2540]">${escapeHTML(run.Distance_Miles)}</div>
+              <div class="text-[11px] font-semibold text-[#09825D]">${escapeHTML(run.Avg_Pace)}</div>
+            </div>
+          </div>
+        `
+        )
         .join("");
     }
 
-    function getStatusBadgeMarkup(statusText) {
-      const normalized = String(statusText || "").toLowerCase();
-      if (normalized.includes("registered")) {
-        return `<span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#E6F4EF] text-[#09825D]"><span class="w-1.5 h-1.5 rounded-full bg-[#09825D]"></span>Registered</span>`;
+    function getRaceStatusBadge(statusText) {
+      const s = String(statusText || "").trim();
+      if (s === "Registered") {
+        return `<span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#E6F4EF] text-[#09825D]"><span class="w-1.5 h-1.5 rounded-full bg-[#09825D]"></span>Registered</span>`;
       }
-      if (normalized.includes("training")) {
-        return `<span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#635BFF]/10 text-[#635BFF]"><span class="w-1.5 h-1.5 rounded-full bg-[#635BFF]"></span>Training</span>`;
+      if (s === "Training") {
+        return `<span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#635BFF]/10 text-[#635BFF]"><span class="w-1.5 h-1.5 rounded-full bg-[#635BFF]"></span>Training</span>`;
       }
-      if (normalized.includes("lottery")) {
-        return `<span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#FEF3C7] text-[#B45309]"><span class="w-1.5 h-1.5 rounded-full bg-[#D97706]"></span>Waiting for Lottery</span>`;
+      if (s === "Waiting for Lottery") {
+        return `<span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#FEF3C7] text-[#B45309]"><span class="w-1.5 h-1.5 rounded-full bg-[#D97706]"></span>Waiting for Lottery</span>`;
       }
-      return `<span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#F1F5F9] text-[#475569]"><span class="w-1.5 h-1.5 rounded-full bg-[#64748B]"></span>${escapeHTML(statusText || "Not Yet Signed Up")}</span>`;
+      return `<span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#F1F5F9] text-[#475569]"><span class="w-1.5 h-1.5 rounded-full bg-[#64748B]"></span>${escapeHTML(s || "Not Yet Signed Up")}</span>`;
     }
 
     function renderRaceTables() {
-      const upcomingMobile = document.getElementById("upcomingRacesMobileList");
-      const upcomingBody = document.getElementById("upcomingRacesTableBody");
+      const upTab = document.getElementById("tabUpcomingBtn");
+      const pastTab = document.getElementById("tabPastBtn");
+      if (upTab) upTab.textContent = `Upcoming Races (${state.upcomingRaces.length})`;
+      if (pastTab) pastTab.textContent = `Past Races & PRs (${state.pastRaces.length})`;
 
-      upcomingMobile.innerHTML = state.upcomingRaces
-        .map((race) => {
-          return `
-            <div class="p-4 space-y-2.5">
-              <div class="flex items-start justify-between gap-3">
-                <div class="font-bold text-sm text-[#0A2540] leading-snug">${escapeHTML(race.Event_Name)}</div>
-                <div class="shrink-0">${getStatusBadgeMarkup(race.Race_Status)}</div>
-              </div>
-              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span class="text-[#425466]">${escapeHTML(race.Date)} · ${escapeHTML(race.Distance)}</span>
-                <span class="font-bold text-[#0A2540]">Goal: ${escapeHTML(race.Time_Value)} <span class="font-medium text-[#697386]">(${escapeHTML(race.Pace_Value)})</span></span>
-              </div>
+      document.getElementById("upcomingRacesMobileList").innerHTML = state.upcomingRaces
+        .map(
+          (r) => `
+          <div class="p-4 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="font-bold text-xs sm:text-sm text-[#0A2540]">${escapeHTML(r.Event_Name)}</div>
+              ${getRaceStatusBadge(r.Race_Status)}
             </div>
-          `;
-        })
-        .join("");
-
-      upcomingBody.innerHTML = state.upcomingRaces
-        .map((race) => {
-          return `
-            <tr class="hover:bg-[#F6F9FC]/70 transition-colors">
-              <td class="py-3.5 px-5 font-semibold text-[#0A2540]">${escapeHTML(race.Event_Name)}</td>
-              <td class="py-3.5 px-4 text-[#425466]">${escapeHTML(race.Date)}</td>
-              <td class="py-3.5 px-4 text-[#425466]">${escapeHTML(race.Distance)}</td>
-              <td class="py-3.5 px-4 font-bold text-[#0A2540]">${escapeHTML(race.Time_Value)}</td>
-              <td class="py-3.5 px-4 text-[#425466]">${escapeHTML(race.Pace_Value)}</td>
-              <td class="py-3.5 px-5 text-right">${getStatusBadgeMarkup(race.Race_Status)}</td>
-            </tr>
-          `;
-        })
-        .join("");
-
-      const pastMobile = document.getElementById("pastRacesMobileList");
-      const pastBody = document.getElementById("pastRacesTableBody");
-
-      pastMobile.innerHTML = state.pastRaces
-        .map((race) => {
-          const isPr = String(race.Badge || "").includes("PR");
-          const resultPill = isPr
-            ? `<span class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#E6F4EF] text-[#09825D]">${escapeHTML(race.Badge)}</span>`
-            : `<span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#F1F5F9] text-[#475569]">${escapeHTML(race.Badge || "Completed")}</span>`;
-          return `
-            <div class="p-4 space-y-2.5">
-              <div class="flex items-start justify-between gap-3">
-                <div class="font-bold text-sm text-[#0A2540] leading-snug">${escapeHTML(race.Event_Name)}</div>
-                <div class="shrink-0">${resultPill}</div>
-              </div>
-              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span class="text-[#425466]">${escapeHTML(race.Date)} · ${escapeHTML(race.Distance)}</span>
-                <span class="font-bold text-[#0A2540]">${escapeHTML(race.Time_Value)} <span class="font-medium text-[#697386]">(${escapeHTML(race.Pace_Value)})</span></span>
-              </div>
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#425466]">
+              <span>${escapeHTML(r.Date)}</span>
+              <span>·</span>
+              <span class="font-semibold text-[#0A2540]">${escapeHTML(r.Distance)}</span>
+              <span>·</span>
+              <span>Goal <strong class="text-[#635BFF]">${escapeHTML(r.Time_Value)}</strong> (${escapeHTML(r.Pace_Value)})</span>
             </div>
-          `;
-        })
+          </div>
+        `
+        )
         .join("");
 
-      pastBody.innerHTML = state.pastRaces
-        .map((race) => {
-          const isPr = String(race.Badge || "").includes("PR");
-          const resultPill = isPr
-            ? `<span class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#E6F4EF] text-[#09825D]">${escapeHTML(race.Badge)}</span>`
-            : `<span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#F1F5F9] text-[#475569]">${escapeHTML(race.Badge || "Completed")}</span>`;
-          return `
-            <tr class="hover:bg-[#F6F9FC]/70 transition-colors">
-              <td class="py-3.5 px-5 font-semibold text-[#0A2540]">
-                ${escapeHTML(race.Event_Name)}
-              </td>
-              <td class="py-3.5 px-4 text-[#425466]">${escapeHTML(race.Date)}</td>
-              <td class="py-3.5 px-4 text-[#425466]">${escapeHTML(race.Distance)}</td>
-              <td class="py-3.5 px-4 font-bold text-[#0A2540]">${escapeHTML(race.Time_Value)}</td>
-              <td class="py-3.5 px-4 text-[#425466]">${escapeHTML(race.Pace_Value)}</td>
-              <td class="py-3.5 px-5 text-right">
-                ${resultPill}
-              </td>
-            </tr>
-          `;
-        })
+      document.getElementById("upcomingRacesTableBody").innerHTML = state.upcomingRaces
+        .map(
+          (r) => `
+          <tr class="hover:bg-[#F6F9FC]/70 transition-colors">
+            <td class="py-3.5 px-5 font-bold text-[#0A2540]">${escapeHTML(r.Event_Name)}</td>
+            <td class="py-3.5 px-4 text-[#425466]">${escapeHTML(r.Date)}</td>
+            <td class="py-3.5 px-4 font-semibold text-[#0A2540]">${escapeHTML(r.Distance)}</td>
+            <td class="py-3.5 px-4 font-bold text-[#635BFF]">${escapeHTML(r.Time_Value)}</td>
+            <td class="py-3.5 px-4 text-[#425466]">${escapeHTML(r.Pace_Value)}</td>
+            <td class="py-3.5 px-5 text-right">${getRaceStatusBadge(r.Race_Status)}</td>
+          </tr>
+        `
+        )
+        .join("");
+
+      document.getElementById("pastRacesMobileList").innerHTML = state.pastRaces
+        .map(
+          (r) => `
+          <div class="p-4 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="font-bold text-xs sm:text-sm text-[#0A2540]">${escapeHTML(r.Event_Name)}</div>
+              <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#E6F4EF] text-[#09825D] shrink-0">${escapeHTML(r.Badge || "Completed")}</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#425466]">
+              <span>${escapeHTML(r.Date)}</span>
+              <span>·</span>
+              <span>${escapeHTML(r.Distance)}</span>
+              <span>·</span>
+              <span class="font-bold text-[#0A2540]">${escapeHTML(r.Time_Value)}</span>
+              <span>(${escapeHTML(r.Pace_Value)})</span>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+
+      document.getElementById("pastRacesTableBody").innerHTML = state.pastRaces
+        .map(
+          (r) => `
+          <tr class="hover:bg-[#F6F9FC]/70 transition-colors">
+            <td class="py-3.5 px-5 font-bold text-[#0A2540]">${escapeHTML(r.Event_Name)}</td>
+            <td class="py-3.5 px-4 text-[#425466]">${escapeHTML(r.Date)}</td>
+            <td class="py-3.5 px-4 text-[#425466]">${escapeHTML(r.Distance)}</td>
+            <td class="py-3.5 px-4 font-bold text-[#0A2540]">${escapeHTML(r.Time_Value)}</td>
+            <td class="py-3.5 px-4 text-[#425466]">${escapeHTML(r.Pace_Value)}</td>
+            <td class="py-3.5 px-5 text-right">
+              <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#E6F4EF] text-[#09825D]">${escapeHTML(r.Badge || "Completed")}</span>
+            </td>
+          </tr>
+        `
+        )
         .join("");
     }
 
     function switchRaceTab(tab) {
-      const upcomingPanel = document.getElementById("upcomingRacesPanel");
+      const upBtn = document.getElementById("tabUpcomingBtn");
+      const pastBtn = document.getElementById("tabPastBtn");
+      const upPanel = document.getElementById("upcomingRacesPanel");
       const pastPanel = document.getElementById("pastPrsPanel");
       const legend = document.getElementById("raceStatusLegend");
-      const btnUp = document.getElementById("tabUpcomingBtn");
-      const btnPr = document.getElementById("tabPrsBtn");
 
       if (tab === "upcoming") {
-        upcomingPanel.classList.remove("hidden");
-        legend.classList.remove("hidden");
+        upBtn.className = "bg-[#0A2540] text-white text-xs font-semibold px-3.5 py-2 rounded-md shadow-2xs transition-all cursor-pointer";
+        pastBtn.className = "text-[#425466] hover:text-[#0A2540] text-xs font-medium px-3.5 py-2 rounded-md transition-all cursor-pointer";
+        upPanel.classList.remove("hidden");
         pastPanel.classList.add("hidden");
-        btnUp.className = "bg-[#0A2540] text-white font-semibold text-xs px-3.5 py-2 rounded-md shadow-2xs transition-all cursor-pointer";
-        btnPr.className = "text-[#425466] hover:text-[#0A2540] font-medium text-xs px-3.5 py-2 rounded-md transition-all cursor-pointer";
+        legend.classList.remove("hidden");
       } else {
-        upcomingPanel.classList.add("hidden");
-        legend.classList.add("hidden");
+        pastBtn.className = "bg-[#0A2540] text-white text-xs font-semibold px-3.5 py-2 rounded-md shadow-2xs transition-all cursor-pointer";
+        upBtn.className = "text-[#425466] hover:text-[#0A2540] text-xs font-medium px-3.5 py-2 rounded-md transition-all cursor-pointer";
         pastPanel.classList.remove("hidden");
-        btnPr.className = "bg-[#0A2540] text-white font-semibold text-xs px-3.5 py-2 rounded-md shadow-2xs transition-all cursor-pointer";
-        btnUp.className = "text-[#425466] hover:text-[#0A2540] font-medium text-xs px-3.5 py-2 rounded-md transition-all cursor-pointer";
+        upPanel.classList.add("hidden");
+        legend.classList.add("hidden");
       }
     }
 
@@ -1471,9 +1359,6 @@
       showToast(`Added ${runner}’s ${race} goal to Crew Board`);
     }
 
-    /* ========================================================================
-       MODAL & CSV DRAWER CONTROLS
-       ======================================================================== */
     function openModal(id) {
       const modal = document.getElementById(id);
       if (!modal) return;
@@ -1488,18 +1373,56 @@
       modal.classList.remove("flex");
     }
 
-    function toggleCsvDrawer() {
-      const drawer = document.getElementById("csvSchemaDrawer");
-      const btn = document.getElementById("toggleCsvDrawerBtn");
-      const isHidden = drawer.classList.contains("hidden");
-      drawer.classList.toggle("hidden");
-      btn.textContent = isHidden
-        ? "Google Form & Sheets CSV Schema ▴"
-        : "Google Form & Sheets CSV Schema ▾";
+    function dismissAnnouncementsModal() {
+      try {
+        localStorage.setItem("trainStation_announcementDismissed", "true");
+      } catch (err) {
+        // Ignore storage restrictions in private browsing
+      }
+      closeModal("announcementsModal");
+    }
+
+    async function handleAnnouncementSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById("announcementEmailInput");
+      const btn = document.getElementById("btnSubmitAnnouncement");
+      const email = input.value.trim();
+      if (!email) return;
+
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+
+      try {
+        if (SITE_CONFIG.appsScriptUrl) {
+          const res = await fetch(SITE_CONFIG.appsScriptUrl, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: "subscribe_announcements",
+              email,
+              source: window.location.hostname || "cooltapes.com"
+            })
+          });
+          const data = await res.json();
+          if (!data.ok) {
+            showToast(data.error || "Unable to save email right now");
+            return;
+          }
+        }
+
+        input.value = "";
+        dismissAnnouncementsModal();
+        showToast("Thanks! You’re signed up for product announcements.");
+      } catch (err) {
+        showToast("Network error saving email. Please try again.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Notify Me";
+      }
     }
 
     /* ========================================================================
-       PRODUCTION GOOGLE SHEETS CSV PARSER
+       GOOGLE SHEETS SYNC
        ======================================================================== */
     function parseCSV(text) {
       const rows = [];
@@ -1551,7 +1474,6 @@
     async function hydrateFromGoogleSheets() {
       const { appsScriptUrl, profileCsvUrl, racesCsvUrl, trainingCsvUrl } = SITE_CONFIG;
 
-      // Option A: Instant JSON sync via Google Apps Script Web App (zero CSV cache delay)
       if (appsScriptUrl) {
         try {
           const res = await fetch(appsScriptUrl);
@@ -1568,10 +1490,6 @@
             renderProfile();
             renderRaceTables();
             renderTrainingLog();
-            document.getElementById("csvStatusIndicator").innerHTML = `
-              <span class="w-2 h-2 rounded-full bg-[#09825D]"></span>
-              <span>Live Google Sheet Synced · Train Station</span>
-            `;
             return;
           }
         } catch (err) {
@@ -1579,7 +1497,6 @@
         }
       }
 
-      // Option B: Published Google Sheet CSV fallback
       if (!profileCsvUrl && !racesCsvUrl && !trainingCsvUrl) return;
 
       try {
@@ -1605,18 +1522,11 @@
         renderProfile();
         renderRaceTables();
         renderTrainingLog();
-        document.getElementById("csvStatusIndicator").innerHTML = `
-          <span class="w-2 h-2 rounded-full bg-[#09825D]"></span>
-          <span>Live Google Sheets CSV Synced · Train Station</span>
-        `;
       } catch (err) {
         console.error("Google Sheets CSV sync failed:", err);
       }
     }
 
-    /* ========================================================================
-       INITIALIZE APP
-       ======================================================================== */
     window.addEventListener("DOMContentLoaded", () => {
       renderProfile();
       renderChicagoTimeline();
@@ -1626,6 +1536,19 @@
       updateCountdown();
       setInterval(updateCountdown, 1000);
       hydrateFromGoogleSheets();
+
+      let alreadyDismissed = false;
+      try {
+        alreadyDismissed = localStorage.getItem("trainStation_announcementDismissed") === "true";
+      } catch (err) {
+        alreadyDismissed = false;
+      }
+
+      if (!alreadyDismissed) {
+        setTimeout(() => {
+          openModal("announcementsModal");
+        }, 3000);
+      }
     });
   </script>
 </body>
