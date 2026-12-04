@@ -680,9 +680,15 @@
           </p>
         </div>
 
-        <a href="#" class="text-xs font-semibold text-[#425466] hover:text-[#0A2540] transition-colors no-underline">
-          Back to top ↑
-        </a>
+        <div class="flex items-center gap-4">
+          <button type="button" onclick="openModal('announcementsModal')"
+                  class="text-xs font-semibold text-[#635BFF] hover:text-[#5851EA] transition-colors cursor-pointer">
+            Product Updates
+          </button>
+          <a href="#" class="text-xs font-semibold text-[#425466] hover:text-[#0A2540] transition-colors no-underline">
+            Back to top ↑
+          </a>
+        </div>
       </div>
     </div>
   </footer>
@@ -1547,7 +1553,7 @@
       if (!alreadyDismissed) {
         setTimeout(() => {
           openModal("announcementsModal");
-        }, 3000);
+        }, 1200);
       }
     });
   </script>
