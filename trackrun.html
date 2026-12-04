@@ -128,67 +128,67 @@
     <!-- Main Form Card -->
     <div class="stripe-float-card p-5 sm:p-7 space-y-6">
 
-      <!-- Runner PIN & Sheet Endpoint Status -->
-      <div class="bg-[#F6F9FC] p-3.5 rounded-xl border border-[#0A2540]/8 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div class="flex-1">
-          <label for="runnerPinInput" class="block text-[11px] font-bold uppercase tracking-wider text-[#697386] mb-1">
+      <!-- STEP 1: PIN GATE (Must unlock before logging stats) -->
+      <form id="pinGateSection" onsubmit="unlockLogger(event)" class="space-y-4">
+        <div class="space-y-1">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-[#635BFF]">
+            Runner Verification
+          </div>
+          <h2 class="text-lg font-bold text-[#0A2540]">
+            Enter Passcode to Log Stats
+          </h2>
+          <p class="text-xs text-[#425466]">
+            Enter your runner PIN to unlock workout logging, race statuses, and bib updates.
+          </p>
+        </div>
+
+        <div>
+          <label for="runnerPinInput" class="block text-xs font-semibold text-[#0A2540] mb-1">
             Runner Passcode (PIN)
           </label>
-          <input type="password" id="runnerPinInput" inputmode="numeric" placeholder="Enter PIN (saved on device)"
-                 class="w-full bg-white border border-[#0A2540]/15 rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold text-[#0A2540] focus:outline-none focus:border-[#635BFF]" />
+          <input type="password" id="runnerPinInput" inputmode="numeric" required placeholder="••••"
+                 class="w-full bg-white border border-[#0A2540]/15 rounded-lg px-3.5 py-2.5 text-sm font-semibold tracking-widest text-[#0A2540] focus:outline-none focus:border-[#635BFF]" />
         </div>
 
-        <div class="sm:text-right shrink-0">
-          <div id="connectionBadge" class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#FEF3C7] text-[#B45309]">
-            <span class="w-1.5 h-1.5 rounded-full bg-[#D97706]"></span>
-            <span>Endpoint Setup Needed</span>
-          </div>
-          <button type="button" onclick="toggleEndpointDrawer()"
-                  class="block mt-1 text-[11px] font-semibold text-[#635BFF] hover:text-[#0A2540] cursor-pointer sm:ml-auto">
-            Configure Sheet URL ▾
+        <button type="submit" id="btnUnlockLogger"
+                class="w-full bg-[#0A2540] hover:bg-[#163356] text-white text-xs sm:text-sm font-semibold py-3 px-4 rounded-lg shadow-sm transition-colors cursor-pointer">
+          Unlock Logger ›
+        </button>
+      </form>
+
+      <!-- STEP 2: UNLOCKED LOGGER (Hidden until valid PIN is entered) -->
+      <div id="unlockedLoggerSection" class="hidden space-y-6">
+        <div class="flex items-center justify-between border-b border-[#0A2540]/8 pb-3">
+          <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#09825D]">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#09825D]"></span>
+            <span>Logger Unlocked</span>
+          </span>
+          <button type="button" onclick="lockLogger()"
+                  class="text-xs font-semibold text-[#697386] hover:text-[#0A2540] cursor-pointer">
+            Lock
           </button>
         </div>
-      </div>
 
-      <!-- Collapsible Apps Script Web App URL Config -->
-      <div id="endpointDrawer" class="hidden p-4 rounded-xl bg-[#F6F9FC] border border-[#635BFF]/25 space-y-2.5 text-xs">
-        <div class="font-bold text-[#0A2540]">Google Apps Script Web App URL</div>
-        <p class="text-[#425466] leading-relaxed">
-          Paste your deployed Google Apps Script <code class="text-[#635BFF] font-semibold">/exec</code> URL below (or hardcode it into <code class="text-[#635BFF] font-semibold">APPS_SCRIPT_URL</code> in this file).
-        </p>
-        <div class="flex flex-col sm:flex-row gap-2">
-          <input type="url" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec"
-                 class="flex-1 bg-white border border-[#0A2540]/15 rounded-lg px-3 py-2 text-xs text-[#0A2540] focus:outline-none focus:border-[#635BFF]" />
-          <button type="button" onclick="saveEndpointUrl()"
-                  class="bg-[#0A2540] hover:bg-[#163356] text-white font-semibold px-4 py-2 rounded-lg transition-colors cursor-pointer shrink-0">
-            Save URL
+        <!-- 3-Tab Segmented Switcher -->
+        <div class="grid grid-cols-3 gap-1 bg-[#F6F9FC] p-1 rounded-xl border border-[#0A2540]/10" role="tablist">
+          <button type="button" id="tabBtnRun" onclick="switchLoggerTab('run')"
+                  class="bg-[#0A2540] text-white font-semibold text-xs py-2.5 px-2 rounded-lg shadow-2xs transition-all cursor-pointer">
+            + Log Run
+          </button>
+          <button type="button" id="tabBtnRace" onclick="switchLoggerTab('race')"
+                  class="text-[#425466] hover:text-[#0A2540] font-medium text-xs py-2.5 px-2 rounded-lg transition-all cursor-pointer">
+            Races &amp; Status
+          </button>
+          <button type="button" id="tabBtnGoal" onclick="switchLoggerTab('goal')"
+                  class="text-[#425466] hover:text-[#0A2540] font-medium text-xs py-2.5 px-2 rounded-lg transition-all cursor-pointer">
+            Goal &amp; Bib
           </button>
         </div>
-      </div>
 
-      <!-- 3-Tab Segmented Switcher -->
-      <div class="grid grid-cols-3 gap-1 bg-[#F6F9FC] p-1 rounded-xl border border-[#0A2540]/10" role="tablist">
-        <button type="button" id="tabBtnRun" onclick="switchLoggerTab('run')"
-                class="bg-[#0A2540] text-white font-semibold text-xs py-2.5 px-2 rounded-lg shadow-2xs transition-all cursor-pointer">
-          + Log Run
-        </button>
-        <button type="button" id="tabBtnRace" onclick="switchLoggerTab('race')"
-                class="text-[#425466] hover:text-[#0A2540] font-medium text-xs py-2.5 px-2 rounded-lg transition-all cursor-pointer">
-          Races &amp; Status
-        </button>
-        <button type="button" id="tabBtnGoal" onclick="switchLoggerTab('goal')"
-                class="text-[#425466] hover:text-[#0A2540] font-medium text-xs py-2.5 px-2 rounded-lg transition-all cursor-pointer">
-          Goal &amp; Bib
-        </button>
-      </div>
-
-      <!-- ====================================================================
-           PANEL 1: LOG A TRAINING RUN
-           ==================================================================== -->
-      <form id="panelRun" onsubmit="submitRunLog(event)" class="space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <div>
-            <label for="runDate" class="block text-xs font-semibold text-[#0A2540] mb-1">Run Date</label>
+        <!-- ====================================================================
+             PANEL 1: LOG A TRAINING RUN
+             ==================================================================== -->
+        <form id="panelRun" onsubmit="submitRunLog(event)" class="space-y-4">
             <input type="date" id="runDate" required
                    class="w-full bg-white border border-[#0A2540]/15 rounded-lg px-3 py-2.5 text-xs sm:text-sm text-[#0A2540] focus:outline-none focus:border-[#635BFF]" />
           </div>
@@ -408,6 +408,7 @@
           Update Goal &amp; Bib Settings
         </button>
       </form>
+      </div>
 
     </div>
 
@@ -424,15 +425,15 @@
 
   <script>
     /**
-     * Optional: Hardcode your deployed Google Apps Script Web App URL here so
-     * every device connects automatically without pasting it in the UI.
+     * Deployed Google Apps Script Web App URL
      */
     const HARDCODED_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxGh2KgigaTSZ_ch4SAhzVu4ENnZ4m-zwE1D9J1CnTuf2_y7WXoi0BXcS7ynTZPw6aVHA/exec";
 
     let currentRaceMode = "update";
+    let verifiedPin = "";
 
     function getScriptUrl() {
-      return HARDCODED_SCRIPT_URL || localStorage.getItem("ts_apps_script_url") || "";
+      return HARDCODED_SCRIPT_URL;
     }
 
     function showToast(message, isError = false) {
@@ -454,36 +455,48 @@
       }, 3400);
     }
 
-    function updateConnectionUI() {
-      const url = getScriptUrl();
-      const badge = document.getElementById("connectionBadge");
-      const input = document.getElementById("scriptUrlInput");
-      if (input && url) input.value = url;
+    async function unlockLogger(e) {
+      e.preventDefault();
+      const pinInput = document.getElementById("runnerPinInput");
+      const candidatePin = pinInput.value.trim();
+      if (!candidatePin) return;
 
-      if (url) {
-        badge.className = "inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#E6F4EF] text-[#09825D]";
-        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-[#09825D]"></span><span>Google Sheet Connected</span>`;
-      } else {
-        badge.className = "inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#FEF3C7] text-[#B45309]";
-        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-[#D97706]"></span><span>Endpoint Setup Needed</span>`;
+      const btn = document.getElementById("btnUnlockLogger");
+      btn.disabled = true;
+      btn.textContent = "Verifying PIN...";
+
+      try {
+        const res = await fetch(getScriptUrl(), {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "verify_pin", pin: candidatePin })
+        });
+        const data = await res.json();
+
+        if (!data.ok) {
+          showToast(data.error || "Incorrect Runner Passcode (PIN).", true);
+          pinInput.select();
+          return;
+        }
+
+        verifiedPin = candidatePin;
+        document.getElementById("pinGateSection").classList.add("hidden");
+        document.getElementById("unlockedLoggerSection").classList.remove("hidden");
+        loadRacesIntoDropdown();
+      } catch (err) {
+        console.error(err);
+        showToast("Network error verifying PIN", true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Unlock Logger ›";
       }
     }
 
-    function toggleEndpointDrawer() {
-      document.getElementById("endpointDrawer").classList.toggle("hidden");
-    }
-
-    function saveEndpointUrl() {
-      const val = document.getElementById("scriptUrlInput").value.trim();
-      if (!val) {
-        showToast("Please paste a valid Google Apps Script URL", true);
-        return;
-      }
-      localStorage.setItem("ts_apps_script_url", val);
-      updateConnectionUI();
-      document.getElementById("endpointDrawer").classList.add("hidden");
-      showToast("Google Sheet endpoint saved on this device");
-      loadRacesIntoDropdown();
+    function lockLogger() {
+      verifiedPin = "";
+      document.getElementById("runnerPinInput").value = "";
+      document.getElementById("unlockedLoggerSection").classList.add("hidden");
+      document.getElementById("pinGateSection").classList.remove("hidden");
     }
 
     function switchLoggerTab(tab) {
@@ -533,20 +546,13 @@
 
     async function postToSheet(payload, buttonId, defaultLabel) {
       const url = getScriptUrl();
-      const pin = document.getElementById("runnerPinInput").value.trim();
 
-      if (!url) {
-        document.getElementById("endpointDrawer").classList.remove("hidden");
-        showToast("Paste your Google Apps Script URL first", true);
-        return false;
-      }
-      if (!pin) {
-        document.getElementById("runnerPinInput").focus();
-        showToast("Enter your Runner Passcode (PIN) to save", true);
+      if (!verifiedPin) {
+        lockLogger();
+        showToast("Enter your Runner Passcode (PIN) first", true);
         return false;
       }
 
-      localStorage.setItem("ts_runner_pin", pin);
       const btn = document.getElementById(buttonId);
       btn.disabled = true;
       btn.textContent = "Saving to Google Sheet...";
@@ -556,7 +562,7 @@
         const res = await fetch(url, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ ...payload, pin })
+          body: JSON.stringify({ ...payload, pin: verifiedPin })
         });
         const data = await res.json();
 
@@ -692,13 +698,6 @@
       const mm = String(today.getMonth() + 1).padStart(2, "0");
       const dd = String(today.getDate()).padStart(2, "0");
       document.getElementById("runDate").value = `${yyyy}-${mm}-${dd}`;
-
-      // Restore saved PIN & Endpoint URL
-      const savedPin = localStorage.getItem("ts_runner_pin");
-      if (savedPin) document.getElementById("runnerPinInput").value = savedPin;
-
-      updateConnectionUI();
-      loadRacesIntoDropdown();
     });
   </script>
 </body>
