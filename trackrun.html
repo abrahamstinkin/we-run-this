@@ -115,7 +115,7 @@
   <!-- Main Centered Logger Container -->
   <main class="relative z-10 max-w-[640px] mx-auto px-4 pt-2 space-y-5">
 
-    <!-- Page Title & PIN Bar -->
+    <!-- Page Title -->
     <div class="space-y-1 text-white">
       <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight drop-shadow-[0_1px_10px_rgba(10,37,64,0.2)]">
         Log Run &amp; Race Updates
@@ -154,6 +154,8 @@
                 class="w-full bg-[#0A2540] hover:bg-[#163356] text-white text-xs sm:text-sm font-semibold py-3 px-4 rounded-lg shadow-sm transition-colors cursor-pointer">
           Unlock Logger ›
         </button>
+
+        <p id="pinInlineStatus" class="hidden text-xs font-medium text-center pt-1"></p>
       </form>
 
       <!-- STEP 2: UNLOCKED LOGGER (Hidden until valid PIN is entered) -->
@@ -368,42 +370,136 @@
              PANEL 3: GOAL & CHICAGO BIB SETTINGS
              ==================================================================== -->
         <form id="panelGoal" onsubmit="submitGoalUpdate(event)" class="hidden space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label for="goalEntryStatus" class="block text-xs font-semibold text-[#0A2540] mb-1">Chicago Entry Status</label>
+              <select id="goalEntryStatus"
+                      class="w-full bg-white border border-[#0A2540]/15 rounded-lg px-3 py-2.5 text-xs sm:text-sm font-medium text-[#0A2540] focus:outline-none focus:border-[#635BFF]">
+                <option value="Waiting for Lottery">Waiting for Lottery</option>
+                <option value="Registered · Confirmed">Registered · Confirmed</option>
+                <option value="Time Qualifier">Time Qualifier</option>
+                <option value="Charity Entry">Charity Entry</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="goalBibNumber" class="block text-xs font-semibold text-[#0A2540] mb-1">Chicago Bib Number</label>
+              <input type="text" id="goalBibNumber" placeholder="e.g. 24819 (or TBD)"
+                     class="w-full bg-white border border-[#0A2540]/15 rounded-lg px-3 py-2.5 text-xs sm:text-sm text-[#0A2540] tabular-nums focus:outline-none focus:border-[#635BFF]" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div>
+              <label for="goalTargetTime" class="block text-xs font-semibold text-[#0A2540] mb-1">Goal Time</label>
+              <input type="text" id="goalTargetTime" placeholder="3:59:59"
+                     class="w-full bg-white border border-[#0A2540]/15 rounded-lg px-3 py-2.5 text-xs sm:text-sm text-[#0A2540] tabular-nums focus:outline-none focus:border-[#635BFF]" />
+            </div>
+
+            <div>
+              <label for="goalProjectedTime" class="block text-xs font-semibold text-[#0A2540] mb-1">Projected Finish</label>
+              <input type="text" id="goalProjectedTime" placeholder="3:58:40"
+                     class="w-full bg-white border border-[#0A2540]/15 rounded-lg px-3 py-2.5 text-xs sm:text-sm text-[#0A2540] tabular-nums focus:outline-none focus:border-[#635BFF]" />
+            </div>
+
+            <div>
+              <label for="goalTargetMiles" class="block text-xs font-semibold text-[#0A2540] mb-1">Build Target (mi)</label>
+              <input type="number" id="goalTargetMiles" placeholder="680"
+                     class="w-full bg-white border border-[#0A2540]/15 rounded-lg px-3 py-2.5 text-xs sm:text-sm text-[#0A2540] tabular-nums focus:outline-none focus:border-[#635BFF]" />
+            </div>
+          </div>
+
+          <button type="submit" id="btnSubmitGoal"
+                  class="w-full bg-[#635BFF] hover:bg-[#5851EA] text-white text-xs sm:text-sm font-semibold py-3 px-4 rounded-lg shadow-sm transition-colors cursor-pointer">
+            Update Goal &amp; Bib Settings
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Recent Session Confirmations -->
+    <div id="recentActivityCard" class="hidden stripe-float-card p-5 space-y-2.5">
+      <div class="text-[11px] font-bold uppercase tracking-wider text-[#09825D]">
+        Saved This Session
+      </div>
+      <div id="recentActivityList" class="divide-y divide-[#0A2540]/8 text-xs text-[#0A2540] tabular-nums"></div>
+    </div>
+
+  </main>
+
+  <script>
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxGh2KgigaTSZ_ch4SAhzVu4ENnZ4m-zwE1D9J1CnTuf2_y7WXoi0BXcS7ynTZPw6aVHA/exec";
+    let currentRaceMode = "update";
+    let verifiedPin = "";
+
+    function getScriptUrl() {
+      return APPS_SCRIPT_URL;
+    }
+
+    function showToast(msg, isError = false) {
+      const toast = document.getElementById("toast");
+      const toastMsg = document.getElementById("toastMessage");
+      const toastDot = document.getElementById("toastDot");
+
+      toastMsg.textContent = msg;
+      toastDot.className = isError
+        ? "w-2 h-2 rounded-full bg-[#FF4D8D] shrink-0"
+        : "w-2 h-2 rounded-full bg-[#00D4B6] shrink-0";
+
+      toast.classList.remove("opacity-0", "translate-y-2");
+      toast.classList.add("opacity-100", "translate-y-0");
 
       clearTimeout(window.__toastTimer);
       window.__toastTimer = setTimeout(() => {
         toast.classList.add("opacity-0", "translate-y-2");
         toast.classList.remove("opacity-100", "translate-y-0");
-      }, 3400);
+      }, 3600);
     }
 
     async function unlockLogger(e) {
       e.preventDefault();
       const pinInput = document.getElementById("runnerPinInput");
+      const statusEl = document.getElementById("pinInlineStatus");
       const candidatePin = pinInput.value.trim();
       if (!candidatePin) return;
 
       const btn = document.getElementById("btnUnlockLogger");
       btn.disabled = true;
       btn.textContent = "Verifying PIN...";
+      statusEl.className = "text-xs font-medium text-[#425466] text-center pt-1";
+      statusEl.textContent = "Checking passcode...";
 
       try {
         const verifyUrl = `${getScriptUrl()}?action=verify_pin&pin=${encodeURIComponent(candidatePin)}`;
         const res = await fetch(verifyUrl);
-        const data = await res.json();
+        const rawText = await res.text();
+        let data;
+        try {
+          data = JSON.parse(rawText);
+        } catch (parseErr) {
+          throw new Error("Unexpected response from Google Apps Script. Make sure you deployed a New version as 'Me' with access 'Anyone'.");
+        }
 
         if (!data.ok) {
-          showToast(data.error || "Incorrect Runner Passcode (PIN).", true);
+          const errMsg = data.error || "Incorrect Runner Passcode (PIN).";
+          statusEl.className = "text-xs font-semibold text-[#E11D48] text-center pt-1";
+          statusEl.textContent = errMsg;
+          showToast(errMsg, true);
           pinInput.select();
           return;
         }
 
         verifiedPin = candidatePin;
+        statusEl.classList.add("hidden");
         document.getElementById("pinGateSection").classList.add("hidden");
         document.getElementById("unlockedLoggerSection").classList.remove("hidden");
         loadRacesIntoDropdown();
       } catch (err) {
         console.error(err);
-        showToast("Blocked by Apps Script access or VPN — check Deploy -> Who has access: Anyone", true);
+        const msg = err.message || "Could not reach Google Sheet. Verify your Apps Script URL and deployment permissions.";
+        statusEl.className = "text-xs font-semibold text-[#E11D48] text-center pt-1";
+        statusEl.textContent = msg;
+        showToast(msg, true);
       } finally {
         btn.disabled = false;
         btn.textContent = "Unlock Logger ›";
@@ -476,7 +572,6 @@
       btn.textContent = "Saving to Google Sheet...";
 
       try {
-        // Use text/plain to avoid CORS preflight issues with Google Apps Script
         const res = await fetch(url, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -610,7 +705,6 @@
     }
 
     window.addEventListener("DOMContentLoaded", () => {
-      // Default date input to today
       const today = new Date();
       const yyyy = today.getFullYear();
       const mm = String(today.getMonth() + 1).padStart(2, "0");
