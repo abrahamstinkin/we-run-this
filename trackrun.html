@@ -212,162 +212,162 @@
 
           <div class="grid grid-cols-2 gap-3.5">
             <div>
-              <label for="newRaceDate" class="block text-xs font-semibold text-[#0A2540] mb-1">Race Date</label>
-              <input type="text" id="newRaceDate" placeholder="e.g. Sep 19, 2027"
-                     class="w-full bg-white border border-[#0A2540]/15 rounded-lg px-3 py-2.5 text-xs sm:text-sm text-[#0A2540] focus:outline-none focus:border-[#635BFF]" />
+              <label for="runDistance" class="block text-xs font-semibold text-[#0A2540] mb-1">Distance (miles)</label>
+              <input type="number" id="runDistance" step="0.01" min="0.1" max="100" required placeholder="e.g. 8.5"
+                     class="w-full bg-white border border-[#0A2540]/15 rounded-lg px-3 py-2.5 text-xs sm:text-sm text-[#0A2540] tabular-nums focus:outline-none focus:border-[#635BFF]" />
             </div>
+
             <div>
-              <label for="newRaceDistance" class="block text-xs font-semibold text-[#0A2540] mb-1">Distance</label>
-              <select id="newRaceDistance"
+              <label for="runPace" class="block text-xs font-semibold text-[#0A2540] mb-1">Avg Pace (min/mi)</label>
+              <input type="text" id="runPace" required placeholder="e.g. 9:05"
+                     class="w-full bg-white border border-[#0A2540]/15 rounded-lg px-3 py-2.5 text-xs sm:text-sm text-[#0A2540] tabular-nums focus:outline-none focus:border-[#635BFF]" />
+            </div>
+          </div>
+
+          <div>
+            <label for="runTitle" class="block text-xs font-semibold text-[#0A2540] mb-1">
+              Workout Title <span class="text-[#697386] font-normal">(optional)</span>
+            </label>
+            <input type="text" id="runTitle" placeholder="e.g. Sunday Lakefront Long Run"
+                   class="w-full bg-white border border-[#0A2540]/15 rounded-lg px-3 py-2.5 text-xs sm:text-sm text-[#0A2540] focus:outline-none focus:border-[#635BFF]" />
+          </div>
+
+          <div>
+            <label for="runNotes" class="block text-xs font-semibold text-[#0A2540] mb-1">
+              Notes <span class="text-[#697386] font-normal">(optional)</span>
+            </label>
+            <input type="text" id="runNotes" placeholder="e.g. Felt strong through mile 8, negative split"
+                   class="w-full bg-white border border-[#0A2540]/15 rounded-lg px-3 py-2.5 text-xs sm:text-sm text-[#0A2540] focus:outline-none focus:border-[#635BFF]" />
+          </div>
+
+          <button type="submit" id="btnSubmitRun"
+                  class="w-full bg-[#635BFF] hover:bg-[#5851EA] text-white text-xs sm:text-sm font-semibold py-3 px-4 rounded-lg shadow-sm transition-colors cursor-pointer">
+            Save Run to Training Log
+          </button>
+        </form>
+
+        <!-- ====================================================================
+             PANEL 2: UPDATE RACE STATUS OR ADD NEW RACE
+             ==================================================================== -->
+        <form id="panelRace" onsubmit="submitRaceUpdate(event)" class="hidden space-y-4">
+          <!-- Mode Switcher: Update Existing vs Add New -->
+          <div class="flex items-center gap-2 text-xs">
+            <button type="button" id="raceModeUpdateBtn" onclick="setRaceMode('update')"
+                    class="flex-1 py-2 px-3 rounded-lg font-semibold border border-[#635BFF] bg-[#635BFF]/10 text-[#635BFF] cursor-pointer">
+              Update Existing Race
+            </button>
+            <button type="button" id="raceModeNewBtn" onclick="setRaceMode('new')"
+                    class="flex-1 py-2 px-3 rounded-lg font-medium border border-[#0A2540]/15 bg-white text-[#425466] cursor-pointer">
+              + Add New Race
+            </button>
+          </div>
+
+          <!-- Existing Race Dropdown -->
+          <div id="existingRaceField">
+            <label for="existingRaceSelect" class="block text-xs font-semibold text-[#0A2540] mb-1">Select Race</label>
+            <select id="existingRaceSelect"
+                    class="w-full bg-white border border-[#0A2540]/15 rounded-lg px-3 py-2.5 text-xs sm:text-sm font-medium text-[#0A2540] focus:outline-none focus:border-[#635BFF]">
+              <option value="Bank of America Chicago Marathon (Goal Race)">Bank of America Chicago Marathon (Goal Race)</option>
+              <option value="RBC Brooklyn Half">RBC Brooklyn Half</option>
+              <option value="United Airlines NYC Half">United Airlines NYC Half</option>
+              <option value="NYRR Fred Lebow Half Marathon">NYRR Fred Lebow Half Marathon</option>
+            </select>
+          </div>
+
+          <!-- New Race Fields (Hidden by default) -->
+          <div id="newRaceFields" class="hidden space-y-3.5">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="sm:col-span-2">
+                <label for="newRaceName" class="block text-xs font-semibold text-[#0A2540] mb-1">Race Name</label>
+                <input type="text" id="newRaceName" placeholder="e.g. Bronx 10 Mile"
+                       class="w-full bg-white border border-[#0A2540]/15 rounded-lg px-3 py-2.5 text-xs sm:text-sm text-[#0A2540] focus:outline-none focus:border-[#635BFF]" />
+              </div>
+              <div>
+                <label for="newRaceCategory" class="block text-xs font-semibold text-[#0A2540] mb-1">List</label>
+                <select id="newRaceCategory"
+                        class="w-full bg-white border border-[#0A2540]/15 rounded-lg px-3 py-2.5 text-xs sm:text-sm text-[#0A2540] focus:outline-none focus:border-[#635BFF]">
+                  <option value="UPCOMING">Upcoming</option>
+                  <option value="PAST">Past Race</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3.5">
+              <div>
+                <label for="newRaceDate" class="block text-xs font-semibold text-[#0A2540] mb-1">Race Date</label>
+                <input type="text" id="newRaceDate" placeholder="e.g. Sep 19, 2027"
+                       class="w-full bg-white border border-[#0A2540]/15 rounded-lg px-3 py-2.5 text-xs sm:text-sm text-[#0A2540] focus:outline-none focus:border-[#635BFF]" />
+              </div>
+              <div>
+                <label for="newRaceDistance" class="block text-xs font-semibold text-[#0A2540] mb-1">Distance</label>
+                <select id="newRaceDistance"
+                        class="w-full bg-white border border-[#0A2540]/15 rounded-lg px-3 py-2.5 text-xs sm:text-sm text-[#0A2540] focus:outline-none focus:border-[#635BFF]">
+                  <option value="26.2 mi">Marathon (26.2 mi)</option>
+                  <option value="13.1 mi" selected>Half Marathon (13.1 mi)</option>
+                  <option value="10.0 mi">10 Mile (10.0 mi)</option>
+                  <option value="6.2 mi">10K (6.2 mi)</option>
+                  <option value="3.1 mi">5K (3.1 mi)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Shared Status, Time & Pace Dropdowns/Inputs -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label for="raceStatusSelect" class="block text-xs font-semibold text-[#0A2540] mb-1">Registration / Training Status</label>
+              <select id="raceStatusSelect"
+                      class="w-full bg-white border border-[#0A2540]/15 rounded-lg px-3 py-2.5 text-xs sm:text-sm font-medium text-[#0A2540] focus:outline-none focus:border-[#635BFF]">
+                <option value="Registered">Registered</option>
+                <option value="Training">Training</option>
+                <option value="Waiting for Lottery">Waiting for Lottery</option>
+                <option value="Not Yet Signed Up">Not Yet Signed Up</option>
+                <option value="Completed">Completed (Move to Past Races)</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="raceBadgeSelect" class="block text-xs font-semibold text-[#0A2540] mb-1">Result Badge (if Completed)</label>
+              <select id="raceBadgeSelect"
                       class="w-full bg-white border border-[#0A2540]/15 rounded-lg px-3 py-2.5 text-xs sm:text-sm text-[#0A2540] focus:outline-none focus:border-[#635BFF]">
-                <option value="26.2 mi">Marathon (26.2 mi)</option>
-                <option value="13.1 mi" selected>Half Marathon (13.1 mi)</option>
-                <option value="10.0 mi">10 Mile (10.0 mi)</option>
-                <option value="6.2 mi">10K (6.2 mi)</option>
-                <option value="3.1 mi">5K (3.1 mi)</option>
+                <option value="">None (Upcoming)</option>
+                <option value="Completed">Completed</option>
+                <option value="Marathon PR">Marathon PR</option>
+                <option value="Half PR">Half PR</option>
+                <option value="10K PR">10K PR</option>
+                <option value="5K PR">5K PR</option>
               </select>
             </div>
           </div>
-        </div>
 
-        <!-- Shared Status, Time & Pace Dropdowns/Inputs -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <div>
-            <label for="raceStatusSelect" class="block text-xs font-semibold text-[#0A2540] mb-1">Registration / Training Status</label>
-            <select id="raceStatusSelect"
-                    class="w-full bg-white border border-[#0A2540]/15 rounded-lg px-3 py-2.5 text-xs sm:text-sm font-medium text-[#0A2540] focus:outline-none focus:border-[#635BFF]">
-              <option value="Registered">Registered</option>
-              <option value="Training">Training</option>
-              <option value="Waiting for Lottery">Waiting for Lottery</option>
-              <option value="Not Yet Signed Up">Not Yet Signed Up</option>
-              <option value="Completed">Completed (Move to Past Races)</option>
-            </select>
+          <div class="grid grid-cols-2 gap-3.5">
+            <div>
+              <label for="raceTimeInput" class="block text-xs font-semibold text-[#0A2540] mb-1">
+                Goal or Official Time <span class="text-[#697386] font-normal">(optional)</span>
+              </label>
+              <input type="text" id="raceTimeInput" placeholder="e.g. 1:48:30"
+                     class="w-full bg-white border border-[#0A2540]/15 rounded-lg px-3 py-2.5 text-xs sm:text-sm text-[#0A2540] tabular-nums focus:outline-none focus:border-[#635BFF]" />
+            </div>
+
+            <div>
+              <label for="racePaceInput" class="block text-xs font-semibold text-[#0A2540] mb-1">
+                Target or Avg Pace <span class="text-[#697386] font-normal">(optional)</span>
+              </label>
+              <input type="text" id="racePaceInput" placeholder="e.g. 8:17 /mi"
+                     class="w-full bg-white border border-[#0A2540]/15 rounded-lg px-3 py-2.5 text-xs sm:text-sm text-[#0A2540] tabular-nums focus:outline-none focus:border-[#635BFF]" />
+            </div>
           </div>
 
-          <div>
-            <label for="raceBadgeSelect" class="block text-xs font-semibold text-[#0A2540] mb-1">Result Badge (if Completed)</label>
-            <select id="raceBadgeSelect"
-                    class="w-full bg-white border border-[#0A2540]/15 rounded-lg px-3 py-2.5 text-xs sm:text-sm text-[#0A2540] focus:outline-none focus:border-[#635BFF]">
-              <option value="">None (Upcoming)</option>
-              <option value="Completed">Completed</option>
-              <option value="Marathon PR">Marathon PR</option>
-              <option value="Half PR">Half PR</option>
-              <option value="10K PR">10K PR</option>
-              <option value="5K PR">5K PR</option>
-            </select>
-          </div>
-        </div>
+          <button type="submit" id="btnSubmitRace"
+                  class="w-full bg-[#635BFF] hover:bg-[#5851EA] text-white text-xs sm:text-sm font-semibold py-3 px-4 rounded-lg shadow-sm transition-colors cursor-pointer">
+            Save Race Update
+          </button>
+        </form>
 
-        <div class="grid grid-cols-2 gap-3.5">
-          <div>
-            <label for="raceTimeInput" class="block text-xs font-semibold text-[#0A2540] mb-1">
-              Goal or Official Time <span class="text-[#697386] font-normal">(optional)</span>
-            </label>
-            <input type="text" id="raceTimeInput" placeholder="e.g. 1:48:30"
-                   class="w-full bg-white border border-[#0A2540]/15 rounded-lg px-3 py-2.5 text-xs sm:text-sm text-[#0A2540] tabular-nums focus:outline-none focus:border-[#635BFF]" />
-          </div>
-
-          <div>
-            <label for="racePaceInput" class="block text-xs font-semibold text-[#0A2540] mb-1">
-              Target or Avg Pace <span class="text-[#697386] font-normal">(optional)</span>
-            </label>
-            <input type="text" id="racePaceInput" placeholder="e.g. 8:17 /mi"
-                   class="w-full bg-white border border-[#0A2540]/15 rounded-lg px-3 py-2.5 text-xs sm:text-sm text-[#0A2540] tabular-nums focus:outline-none focus:border-[#635BFF]" />
-          </div>
-        </div>
-
-        <button type="submit" id="btnSubmitRace"
-                class="w-full bg-[#635BFF] hover:bg-[#5851EA] text-white text-xs sm:text-sm font-semibold py-3 px-4 rounded-lg shadow-sm transition-colors cursor-pointer">
-          Save Race Update
-        </button>
-      </form>
-
-      <!-- ====================================================================
-           PANEL 3: GOAL & CHICAGO BIB SETTINGS
-           ==================================================================== -->
-      <form id="panelGoal" onsubmit="submitGoalUpdate(event)" class="hidden space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <div>
-            <label for="goalEntryStatus" class="block text-xs font-semibold text-[#0A2540] mb-1">Chicago Entry Status</label>
-            <select id="goalEntryStatus"
-                    class="w-full bg-white border border-[#0A2540]/15 rounded-lg px-3 py-2.5 text-xs sm:text-sm font-medium text-[#0A2540] focus:outline-none focus:border-[#635BFF]">
-              <option value="Waiting for Lottery">Waiting for Lottery</option>
-              <option value="Registered · Confirmed">Registered · Confirmed</option>
-              <option value="Charity / Time Qualifier">Charity / Time Qualifier</option>
-            </select>
-          </div>
-
-          <div>
-            <label for="goalBibNumber" class="block text-xs font-semibold text-[#0A2540] mb-1">Chicago Bib Number</label>
-            <input type="text" id="goalBibNumber" placeholder="e.g. TBD or 24819"
-                   class="w-full bg-white border border-[#0A2540]/15 rounded-lg px-3 py-2.5 text-xs sm:text-sm text-[#0A2540] tabular-nums focus:outline-none focus:border-[#635BFF]" />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-          <div>
-            <label for="goalTargetTime" class="block text-xs font-semibold text-[#0A2540] mb-1">Goal Time</label>
-            <input type="text" id="goalTargetTime" placeholder="3:59:59"
-                   class="w-full bg-white border border-[#0A2540]/15 rounded-lg px-3 py-2.5 text-xs sm:text-sm text-[#0A2540] tabular-nums focus:outline-none focus:border-[#635BFF]" />
-          </div>
-
-          <div>
-            <label for="goalProjectedTime" class="block text-xs font-semibold text-[#0A2540] mb-1">Projected Finish</label>
-            <input type="text" id="goalProjectedTime" placeholder="3:58:40"
-                   class="w-full bg-white border border-[#0A2540]/15 rounded-lg px-3 py-2.5 text-xs sm:text-sm text-[#0A2540] tabular-nums focus:outline-none focus:border-[#635BFF]" />
-          </div>
-
-          <div>
-            <label for="goalTargetMiles" class="block text-xs font-semibold text-[#0A2540] mb-1">Build Target (mi)</label>
-            <input type="number" id="goalTargetMiles" placeholder="680"
-                   class="w-full bg-white border border-[#0A2540]/15 rounded-lg px-3 py-2.5 text-xs sm:text-sm text-[#0A2540] tabular-nums focus:outline-none focus:border-[#635BFF]" />
-          </div>
-        </div>
-
-        <button type="submit" id="btnSubmitGoal"
-                class="w-full bg-[#635BFF] hover:bg-[#5851EA] text-white text-xs sm:text-sm font-semibold py-3 px-4 rounded-lg shadow-sm transition-colors cursor-pointer">
-          Update Goal &amp; Bib Settings
-        </button>
-      </form>
-      </div>
-
-    </div>
-
-    <!-- Recent Submissions Feedback Card -->
-    <div id="recentActivityCard" class="hidden stripe-float-card p-5 space-y-2.5">
-      <div class="flex items-center justify-between">
-        <span class="text-[11px] font-bold uppercase tracking-wider text-[#09825D]">Synced Just Now</span>
-        <a href="index.html" class="text-xs font-semibold text-[#635BFF] hover:text-[#0A2540] no-underline">View Live Hub ›</a>
-      </div>
-      <div id="recentActivityList" class="divide-y divide-[#0A2540]/8 text-xs text-[#0A2540]"></div>
-    </div>
-
-  </main>
-
-  <script>
-    /**
-     * Deployed Google Apps Script Web App URL
-     */
-    const HARDCODED_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxGh2KgigaTSZ_ch4SAhzVu4ENnZ4m-zwE1D9J1CnTuf2_y7WXoi0BXcS7ynTZPw6aVHA/exec";
-
-    let currentRaceMode = "update";
-    let verifiedPin = "";
-
-    function getScriptUrl() {
-      return HARDCODED_SCRIPT_URL;
-    }
-
-    function showToast(message, isError = false) {
-      const toast = document.getElementById("toast");
-      const dot = document.getElementById("toastDot");
-      const msg = document.getElementById("toastMessage");
-      msg.textContent = message;
-      dot.className = isError
-        ? "w-2 h-2 rounded-full bg-[#FF4D8D] shrink-0"
-        : "w-2 h-2 rounded-full bg-[#00D4B6] shrink-0";
-
-      toast.classList.remove("opacity-0", "translate-y-2");
-      toast.classList.add("opacity-100", "translate-y-0");
+        <!-- ====================================================================
+             PANEL 3: GOAL & CHICAGO BIB SETTINGS
+             ==================================================================== -->
+        <form id="panelGoal" onsubmit="submitGoalUpdate(event)" class="hidden space-y-4">
 
       clearTimeout(window.__toastTimer);
       window.__toastTimer = setTimeout(() => {
@@ -403,7 +403,7 @@
         loadRacesIntoDropdown();
       } catch (err) {
         console.error(err);
-        showToast("Network error verifying PIN", true);
+        showToast("Blocked by Apps Script access or VPN — check Deploy -> Who has access: Anyone", true);
       } finally {
         btn.disabled = false;
         btn.textContent = "Unlock Logger ›";
