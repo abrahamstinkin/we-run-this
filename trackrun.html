@@ -66,7 +66,7 @@
        class="fixed bottom-5 right-5 left-5 sm:left-auto z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
     <div id="toastBox" class="bg-[#0A2540] text-white text-xs font-medium px-4 py-3 rounded-lg shadow-xl flex items-center gap-2.5 border border-white/10">
       <span id="toastDot" class="w-2 h-2 rounded-full bg-[#00D4B6] shrink-0"></span>
-      <span id="toastMessage">Saved to Google Sheet</span>
+      <span id="toastMessage">Saved</span>
     </div>
   </div>
 
@@ -92,7 +92,7 @@
         Log Run &amp; Race Updates
       </h1>
       <p class="text-xs sm:text-sm text-white/90">
-        Updates write directly to Amanda’s Google Sheet and refresh <strong class="font-semibold">cooltapes.com</strong> automatically.
+        Log workouts, race statuses, and bib updates for <strong class="font-semibold">cooltapes.com</strong>.
       </p>
     </div>
 
@@ -178,12 +178,18 @@
         <div id="panelRun" class="space-y-6">
           <form onsubmit="submitRunLog(event)" class="space-y-4">
             <!-- Active Edit Mode Banner -->
-            <div id="editRunBanner" class="hidden items-center justify-between gap-2 bg-[#635BFF]/10 border border-[#635BFF]/25 text-[#635BFF] px-3.5 py-2 rounded-lg text-xs">
-              <span class="font-semibold" id="editRunBannerText">Editing Past Run</span>
-              <button type="button" onclick="cancelEditRun()"
-                      class="font-bold underline hover:text-[#0A2540] cursor-pointer">
-                Cancel
-              </button>
+            <div id="editRunBanner" class="hidden items-center justify-between gap-2 bg-[#635BFF]/10 border border-[#635BFF]/25 text-[#635BFF] px-3.5 py-2.5 rounded-lg text-xs">
+              <span class="font-semibold truncate" id="editRunBannerText">Editing Past Run</span>
+              <div class="flex items-center gap-2.5 shrink-0">
+                <button type="button" id="btnDeleteRun" onclick="handleDeleteRunClick()"
+                        class="font-bold text-red-600 hover:text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 px-2 py-0.5 rounded transition-colors cursor-pointer">
+                  Delete
+                </button>
+                <button type="button" onclick="cancelEditRun()"
+                        class="font-bold underline hover:text-[#0A2540] cursor-pointer">
+                  Cancel
+                </button>
+              </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -207,19 +213,33 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
               <div class="min-w-0">
                 <label for="runDistance" class="block text-xs font-semibold text-[#0A2540] mb-1">Distance (mi)</label>
-                <input type="number" id="runDistance" step="0.01" min="0.1" max="100" required placeholder="e.g. 8.5"
-                       class="w-full min-w-0 bg-white border border-[#0A2540]/15 rounded-lg px-3 py-2.5 text-base sm:text-sm text-[#0A2540] tabular-nums focus:outline-none focus:border-[#635BFF]" />
+                <input type="number" id="runDistance" step="0.01" min="0.1" max="100" required placeholder="8.5"
+                       oninput="handleMetricInput('distance')"
+                       class="w-full min-w-0 bg-white border border-[#0A2540]/15 rounded-lg px-2.5 sm:px-3 py-2.5 text-base sm:text-sm text-[#0A2540] tabular-nums focus:outline-none focus:border-[#635BFF]" />
+              </div>
+
+              <div class="min-w-0">
+                <label for="runDuration" class="block text-xs font-semibold text-[#0A2540] mb-1">
+                  Time <span class="text-[#697386] font-normal hidden sm:inline">(opt)</span>
+                </label>
+                <input type="text" id="runDuration" placeholder="1:16:30"
+                       oninput="handleMetricInput('duration')"
+                       class="w-full min-w-0 bg-white border border-[#0A2540]/15 rounded-lg px-2.5 sm:px-3 py-2.5 text-base sm:text-sm text-[#0A2540] tabular-nums focus:outline-none focus:border-[#635BFF]" />
               </div>
 
               <div class="min-w-0">
                 <label for="runPace" class="block text-xs font-semibold text-[#0A2540] mb-1">Avg Pace</label>
-                <input type="text" id="runPace" required placeholder="e.g. 9:05"
-                       class="w-full min-w-0 bg-white border border-[#0A2540]/15 rounded-lg px-3 py-2.5 text-base sm:text-sm text-[#0A2540] tabular-nums focus:outline-none focus:border-[#635BFF]" />
+                <input type="text" id="runPace" required placeholder="9:00"
+                       oninput="handleMetricInput('pace')"
+                       class="w-full min-w-0 bg-white border border-[#0A2540]/15 rounded-lg px-2.5 sm:px-3 py-2.5 text-base sm:text-sm text-[#0A2540] tabular-nums focus:outline-none focus:border-[#635BFF]" />
               </div>
             </div>
+            <p class="text-[11px] text-[#697386] -mt-2">
+              Enter <strong class="font-medium text-[#425466]">Distance + Total Time</strong> to auto-calculate Avg Pace (or vice versa).
+            </p>
 
             <div>
               <label for="runTitle" class="block text-xs font-semibold text-[#0A2540] mb-1">
@@ -390,7 +410,7 @@
         <!-- Recent Submissions Feed (Session Confirmation) -->
         <div id="recentSubmissionsCard" class="hidden pt-4 border-t border-[#0A2540]/10 space-y-2">
           <div class="text-[11px] font-bold uppercase tracking-wider text-[#09825D]">
-            ✓ Written to Google Sheet This Session
+            ✓ Logged This Session
           </div>
           <ul id="recentSubmissionsList" class="space-y-1.5 text-xs text-[#425466] tabular-nums"></ul>
         </div>
@@ -405,79 +425,125 @@
     let verifiedPin = "";
     let loadedTrainingRuns = [];
     let editingRunRowIndex = null;
+    let confirmDeletePending = false;
+    let lastEditedMetric = "pace";
 
     function getScriptUrl() {
       return APPS_SCRIPT_URL.trim();
     }
 
-    function showToast(msg, isError = false) {
+    function showToast(message, isError = false) {
       const toast = document.getElementById("toast");
-      const dot = document.getElementById("toastDot");
-      document.getElementById("toastMessage").textContent = msg;
-      dot.className = isError
+      const toastMsg = document.getElementById("toastMessage");
+      const toastDot = document.getElementById("toastDot");
+      toastMsg.textContent = message;
+      toastDot.className = isError
         ? "w-2 h-2 rounded-full bg-[#FF4D8D] shrink-0"
         : "w-2 h-2 rounded-full bg-[#00D4B6] shrink-0";
       toast.classList.remove("opacity-0", "translate-y-2");
       toast.classList.add("opacity-100", "translate-y-0");
-      clearTimeout(window.__t);
-      window.__t = setTimeout(() => {
+
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
         toast.classList.add("opacity-0", "translate-y-2");
         toast.classList.remove("opacity-100", "translate-y-0");
-      }, 3400);
-    }
-
-    function setPinStatus(msg, isError = false) {
-      const el = document.getElementById("pinGateStatus");
-      if (!msg) {
-        el.classList.add("hidden");
-        return;
-      }
-      el.classList.remove("hidden");
-      el.className = isError
-        ? "text-xs rounded-lg p-3 border bg-red-50 border-red-200 text-red-700 font-medium"
-        : "text-xs rounded-lg p-3 border bg-[#635BFF]/8 border-[#635BFF]/20 text-[#0A2540] font-medium";
-      el.textContent = msg;
+      }, 3000);
     }
 
     async function unlockLogger(e) {
       e.preventDefault();
-      const input = document.getElementById("runnerPinInput");
-      const candidatePin = input.value.trim();
-      if (!candidatePin) return;
-
+      const pinInput = document.getElementById("runnerPinInput");
       const btn = document.getElementById("btnUnlockLogger");
+      const statusBox = document.getElementById("pinGateStatus");
+      const enteredPin = pinInput.value.trim();
+      if (!enteredPin) return;
+
       btn.disabled = true;
-      btn.textContent = "Verifying PIN...";
-      setPinStatus("Checking passcode with Google Sheet...", false);
+      btn.textContent = "Verifying...";
+      statusBox.classList.add("hidden");
 
       try {
-        const verifyUrl = `${getScriptUrl()}?action=verify_pin&pin=${encodeURIComponent(candidatePin)}`;
-        const res = await fetch(verifyUrl);
-        const text = await res.text();
-        let data;
-        try {
-          data = JSON.parse(text);
-        } catch (parseErr) {
-          setPinStatus("Apps Script returned a non-JSON page. Ensure deployment is set to 'Execute as: Me' and 'Who has access: Anyone'.", true);
-          return;
-        }
-
+        const res = await fetch(`${getScriptUrl()}?action=verify_pin&pin=${encodeURIComponent(enteredPin)}`);
+        const data = await res.json();
         if (!data.ok) {
-          setPinStatus(data.error || "Incorrect Runner Passcode.", true);
-          input.select();
+          statusBox.textContent = data.error || "Incorrect PIN. Please try again.";
+          statusBox.className = "text-xs rounded-lg p-3 border bg-red-50 border-red-200 text-red-700";
+          statusBox.classList.remove("hidden");
           return;
         }
 
-        verifiedPin = candidatePin;
-        setPinStatus("");
+        verifiedPin = enteredPin;
         document.getElementById("pinGateSection").classList.add("hidden");
         document.getElementById("unlockedLoggerSection").classList.remove("hidden");
         loadSheetDataIntoLogger();
       } catch (err) {
-        setPinStatus("Could not reach Google Apps Script. Check your internet connection or VPN.", true);
+        statusBox.textContent = "Network error verifying PIN. Check your connection and try again.";
+        statusBox.className = "text-xs rounded-lg p-3 border bg-red-50 border-red-200 text-red-700";
+        statusBox.classList.remove("hidden");
       } finally {
         btn.disabled = false;
         btn.textContent = "Unlock Logger";
+      }
+    }
+
+    /* ========================================================================
+       DURATION <-> PACE AUTO-CALCULATOR
+       ======================================================================== */
+    function parseTimeToSeconds(str) {
+      const cleaned = String(str || "").replace(/\s*\/mi\s*$/i, "").trim();
+      if (!cleaned) return null;
+      const parts = cleaned.split(":").map((p) => Number(p));
+      if (parts.some((n) => isNaN(n) || n < 0)) return null;
+      if (parts.length === 2) {
+        return parts[0] * 60 + parts[1];
+      }
+      if (parts.length === 3) {
+        return parts[0] * 3600 + parts[1] * 60 + parts[2];
+      }
+      return null;
+    }
+
+    function formatSecondsToPace(totalSec) {
+      if (!totalSec || totalSec <= 0 || !isFinite(totalSec)) return "";
+      const rounded = Math.round(totalSec);
+      const mins = Math.floor(rounded / 60);
+      const secs = rounded % 60;
+      return `${mins}:${String(secs).padStart(2, "0")}`;
+    }
+
+    function formatSecondsToDuration(totalSec) {
+      if (!totalSec || totalSec <= 0 || !isFinite(totalSec)) return "";
+      const rounded = Math.round(totalSec);
+      const hrs = Math.floor(rounded / 3600);
+      const mins = Math.floor((rounded % 3600) / 60);
+      const secs = rounded % 60;
+      if (hrs > 0) {
+        return `${hrs}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      }
+      return `${mins}:${String(secs).padStart(2, "0")}`;
+    }
+
+    function handleMetricInput(source) {
+      if (source === "duration" || source === "pace") {
+        lastEditedMetric = source;
+      }
+
+      const dist = parseFloat(document.getElementById("runDistance").value);
+      const durationEl = document.getElementById("runDuration");
+      const paceEl = document.getElementById("runPace");
+
+      if (!dist || dist <= 0) return;
+
+      if (source === "duration" || (source === "distance" && lastEditedMetric === "duration")) {
+        const durSec = parseTimeToSeconds(durationEl.value);
+        if (durSec && durSec > 0) {
+          paceEl.value = formatSecondsToPace(durSec / dist);
+        }
+      } else if (source === "pace" || (source === "distance" && lastEditedMetric === "pace")) {
+        const paceSec = parseTimeToSeconds(paceEl.value);
+        if (paceSec && paceSec > 0) {
+          durationEl.value = formatSecondsToDuration(paceSec * dist);
+        }
       }
     }
 
@@ -525,6 +591,7 @@
       if (!run) return;
 
       editingRunRowIndex = Number(run._rowIndex) || (idx + 2);
+      resetDeleteButtonState();
 
       document.getElementById("runDate").value = parseDisplayDateToIso(run.Date);
       const typeSelect = document.getElementById("runType");
@@ -534,8 +601,14 @@
       if (matchingOption) typeSelect.value = matchingOption.value;
 
       const distNum = parseFloat(String(run.Distance_Miles || "").replace(/[^0-9.]/g, ""));
+      const cleanPace = String(run.Avg_Pace || "").replace(/\s*\/mi\s*$/i, "").trim();
       document.getElementById("runDistance").value = !isNaN(distNum) ? distNum : "";
-      document.getElementById("runPace").value = String(run.Avg_Pace || "").replace(/\s*\/mi\s*$/i, "").trim();
+      document.getElementById("runPace").value = cleanPace;
+
+      const paceSec = parseTimeToSeconds(cleanPace);
+      document.getElementById("runDuration").value =
+        !isNaN(distNum) && distNum > 0 && paceSec ? formatSecondsToDuration(paceSec * distNum) : "";
+
       document.getElementById("runTitle").value = run.Workout_Title || "";
       document.getElementById("runNotes").value = run.Notes || "";
 
@@ -549,8 +622,64 @@
       document.getElementById("panelRun").scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
+    function resetDeleteButtonState() {
+      confirmDeletePending = false;
+      const delBtn = document.getElementById("btnDeleteRun");
+      if (delBtn) {
+        delBtn.textContent = "Delete";
+        delBtn.className =
+          "font-bold text-red-600 hover:text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 px-2 py-0.5 rounded transition-colors cursor-pointer";
+      }
+    }
+
+    async function handleDeleteRunClick() {
+      if (editingRunRowIndex === null) return;
+      const delBtn = document.getElementById("btnDeleteRun");
+
+      if (!confirmDeletePending) {
+        confirmDeletePending = true;
+        delBtn.textContent = "Confirm Delete?";
+        delBtn.className =
+          "font-bold text-white bg-red-600 hover:bg-red-700 border border-red-600 px-2.5 py-0.5 rounded transition-colors cursor-pointer";
+        return;
+      }
+
+      const rowToDelete = editingRunRowIndex;
+      delBtn.disabled = true;
+      delBtn.textContent = "Deleting...";
+
+      try {
+        const res = await fetch(getScriptUrl(), {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "delete_run",
+            rowIndex: rowToDelete,
+            pin: verifiedPin
+          })
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          showToast(data.error || "Failed to delete run", true);
+          resetDeleteButtonState();
+          return;
+        }
+
+        showToast("Deleted run from Training Log");
+        appendRecentConfirmation(`Deleted logged run (Row ${rowToDelete})`);
+        cancelEditRun();
+        loadSheetDataIntoLogger();
+      } catch (err) {
+        showToast("Network error deleting run", true);
+        resetDeleteButtonState();
+      } finally {
+        if (delBtn) delBtn.disabled = false;
+      }
+    }
+
     function cancelEditRun() {
       editingRunRowIndex = null;
+      resetDeleteButtonState();
       const banner = document.getElementById("editRunBanner");
       if (banner) {
         banner.classList.add("hidden");
@@ -561,6 +690,7 @@
 
       document.getElementById("runDate").value = getTodayIsoDate();
       document.getElementById("runDistance").value = "";
+      document.getElementById("runDuration").value = "";
       document.getElementById("runPace").value = "";
       document.getElementById("runTitle").value = "";
       document.getElementById("runNotes").value = "";
@@ -665,7 +795,7 @@
 
       const btn = document.getElementById(buttonId);
       btn.disabled = true;
-      btn.textContent = "Saving to Google Sheet...";
+      btn.textContent = "Saving...";
 
       try {
         const res = await fetch(url, {
@@ -737,6 +867,7 @@
           showToast(`Logged ${distanceNum} mi (${workoutType})!`);
           appendRecentConfirmation(`${formattedDate} · ${workoutTitle} (${distanceNum} mi @ ${paceRaw})`);
           document.getElementById("runDistance").value = "";
+          document.getElementById("runDuration").value = "";
           document.getElementById("runPace").value = "";
           document.getElementById("runTitle").value = "";
           document.getElementById("runNotes").value = "";
