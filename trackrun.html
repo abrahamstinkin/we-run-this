@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Log Run &amp; Race Status — Train Station</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            stripeNavy: '#0A2540',
+            stripeSlate: '#425466',
+            stripeMuted: '#697386',
+            stripeBlurple: '#635BFF',
+            stripeBlurpleHover: '#5851EA',
+            stripeSurface: '#F6F9FC',
+            stripeEmerald: '#09825D',
+            stripeEmeraldBg: '#E6F4EF',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --navy: #0A2540;
+      --blurple: #635BFF;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: var(--navy);
+      background-color: #F6F9FC;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stripe-mesh-banner {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 260px;
+      background-color: #7A73FF;
+      background-image:
+        radial-gradient(at 15% 20%, #7A73FF 0px, transparent 55%),
+        radial-gradient(at 85% 15%, #FF4D8D 0px, transparent 50%),
+        radial-gradient(at 50% 75%, #00D4FF 0px, transparent 58%);
+      clip-path: polygon(0 0, 100% 0, 100% 58%, 0 92%);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .stripe-float-card {
+      background: #FFFFFF;
+      border-radius: 14px;
+      border: 1px solid rgba(10, 37, 64, 0.08);
+      box-shadow:
+        0 30px 60px -15px rgba(50, 50, 93, 0.14),
+        0 18px 36px -18px rgba(0, 0, 0, 0.12);
+    }
+  </style>
+</head>
+<body class="min-h-screen relative pb-16 selection:bg-[#635BFF]/15 selection:text-[#0A2540]">
+
+  <!-- Top Mesh Banner -->
+  <div class="stripe-mesh-banner" aria-hidden="true"></div>
+
+  <!-- Non-Blocking Toast Notification -->
+  <div id="toast" role="status" aria-live="polite"
+       class="fixed bottom-5 right-5 left-5 sm:left-auto z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
+    <div class="bg-[#0A2540] text-white text-xs font-medium px-4 py-3 rounded-lg shadow-xl flex items-center gap-2.5 border border-white/10">
+      <span id="toastDot" class="w-2 h-2 rounded-full bg-[#00D4B6] shrink-0"></span>
+      <span id="toastMessage">Saved to Google Sheet</span>
+    </div>
+  </div>
+
+  <!-- Top Navigation -->
+  <header class="relative z-10 max-w-[640px] mx-auto px-4 pt-5 pb-4 flex items-center justify-between gap-3">
+    <a href="index.html"
+       class="inline-flex items-center gap-1.5 text-white text-xs font-semibold bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-full border border-white/25 backdrop-blur-xs transition-colors no-underline">
+      <span>‹</span>
+      <span>Back to Train Station</span>
+    </a>
+
+    <span class="font-extrabold text-xs tracking-tight text-white/95 px-2.5 py-1 rounded-md bg-[#0A2540]/35 border border-white/15">
+      Runner Input
+    </span>
+  </header>
+
+  <!-- Main Centered Logger Container -->
+  <main class="relative z-10 max-w-[640px] mx-auto px-4 pt-2 space-y-5">
+
+    <!-- Page Title & PIN Bar -->
+    <div class="space-y-1 text-white">
+      <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight drop-shadow-[0_1px_10px_rgba(10,37,64,0.2)]">
+        Log Run &amp; Race Updates
+      </h1>
+      <p class="text-xs sm:text-sm text-white/90">
+        Updates write directly to Amanda’s Google Sheet and refresh <strong class="font-semibold">cooltapes.com</strong> automatically.
+      </p>
+    </div>
+
+    <!-- Main Form Card -->
+    <div class="stripe-float-card p-5 sm:p-7 space-y-6">
+
+      <!-- Runner PIN & Sheet Endpoint Status -->
+      <div class="bg-[#F6F9FC] p-3.5 rounded-xl border border-[#0A2540]/8 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex-1">
+          <label for="runnerPinInput" class="block text-[11px] font-bold uppercase tracking-wider text-[#697386] mb-1">
+            Runner Passcode (PIN)
+          </label>
+          <input type="password" id="runnerPinInput" inputmode="numeric" placeholder="Enter PIN (saved on device)"
+                 class="w-full bg-white border border-[#0A2540]/15 rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold text-[#0A2540] focus:outline-none focus:border-[#635BFF]" />
+        </div>
+
+        <div class="sm:text-right shrink-0">
+          <div id="connectionBadge" class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#FEF3C7] text-[#B45309]">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#D97706]"></span>
+            <span>Endpoint Setup Needed</span>
+          </div>
+          <button type="button" onclick="toggleEndpointDrawer()"
+                  class="block mt-1 text-[11px] font-semibold text-[#635BFF] hover:text-[#0A2540] cursor-pointer sm:ml-auto">
+            Configure Sheet URL ▾
+          </button>
+        </div>
+      </div>
+
+      <!-- Collapsible Apps Script Web App URL Config -->
+      <div id="endpointDrawer" class="hidden p-4 rounded-xl bg-[#F6F9FC] border border-[#635BFF]/25 space-y-2.5 text-xs">
+        <div class="font-bold text-[#0A2540]">Google Apps Script Web App URL</div>
+        <p class="text-[#425466] leading-relaxed">
+          Paste your deployed Google Apps Script <code class="text-[#635BFF] font-semibold">/exec</code> URL below (or hardcode it into <code class="text-[#635BFF] font-semibold">APPS_SCRIPT_URL</code> in this file).
+        </p>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input type="url" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec"
+                 class="flex-1 bg-white border border-[#0A2540]/15 rounded-lg px-3 py-2 text-xs text-[#0A2540] focus:outline-none focus:border-[#635BFF]" />
+          <button type="button" onclick="saveEndpointUrl()"
+                  class="bg-[#0A2540] hover:bg-[#163356] text-white font-semibold px-4 py-2 rounded-lg transition-colors cursor-pointer shrink-0">
+            Save URL
+          </button>
+        </div>
+      </div>
+
+      <!-- 3-Tab Segmented Switcher -->
+      <div class="grid grid-cols-3 gap-1 bg-[#F6F9FC] p-1 rounded-xl border border-[#0A2540]/10" role="tablist">
+        <button type="button" id="tabBtnRun" onclick="switchLoggerTab('run')"
+                class="bg-[#0A2540] text-white font-semibold text-xs py-2.5 px-2 rounded-lg shadow-2xs transition-all cursor-pointer">
+          + Log Run
+        </button>
+        <button type="button" id="tabBtnRace" onclick="switchLoggerTab('race')"
+                class="text-[#425466] hover:text-[#0A2540] font-medium text-xs py-2.5 px-2 rounded-lg transition-all cursor-pointer">
+          Races &amp; Status
+        </button>
+        <button type="button" id="tabBtnGoal" onclick="switchLoggerTab('goal')"
+                class="text-[#425466] hover:text-[#0A2540] font-medium text-xs py-2.5 px-2 rounded-lg transition-all cursor-pointer">
+          Goal &amp; Bib
+        </button>
+      </div>
+
+      <!-- ====================================================================
+           PANEL 1: LOG A TRAINING RUN
+           ==================================================================== -->
+      <form id="panelRun" onsubmit="submitRunLog(event)" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="runDate" class="block text-xs font-semibold text-[#0A2540] mb-1">Run Date</label>
+            <input type="date" id="runDate" required
+                   class="w-full bg-white border border-[#0A2540]/15 rounded-lg px-3 py-2.5 text-xs sm:text-sm text-[#0A2540] focus:outline-none focus:border-[#635BFF]" />
+          </div>
+
+          <div>
+            <label for="runType" class="block text-xs font-semibold text-[#0A2540] mb-1">Workout Type</label>
+            <select id="runType"
+                    class="w-full bg-white border border-[#0A2540]/15 rounded-lg px-3 py-2.5 text-xs sm:text-sm font-medium text-[#0A2540] focus:outline-none focus:border-[#635BFF]">
+              <option value="Easy Run">Easy Run</option>
+              <option value="Long Run">Long Run</option>
+              <option value="Tempo / Threshold">Tempo / Threshold</option>
+              <option value="Speedwork">Speedwork / Intervals</option>
+              <option value="Recovery Run">Recovery Run</option>
+              <option value="Race">Race</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3.5">
+          <div>
+            <label for="runDistance" class="block text-xs font-semibold text-[#0A2540] mb-1">Distance (miles)</label>
+            <input type="number" id="runDistance" step="0.01" min="0.1" max="100" required placeholder="e.g. 8.5"
+                   class="w-full bg-white border border-[#0A2540]/15 rounded-lg px-3 py-2.5 text-xs sm:text-sm text-[#0A2540] tabular-nums focus:outline-none focus:border-[#635BFF]" />
+          </div>
+
+          <div>
+            <label for="runPace" class="block text-xs font-semibold text-[#0A2540] mb-1">Avg Pace (per mile)</label>
+            <input type="text" id="runPace" required placeholder="e.g. 9:05"
+                   class="w-full bg-white border border-[#0A2540]/15 rounded-lg px-3 py-2.5 text-xs sm:text-sm text-[#0A2540] tabular-nums focus:outline-none focus:border-[#635BFF]" />
+          </div>
+        </div>
+
+        <div>
+          <label for="runTitle" class="block text-xs font-semibold text-[#0A2540] mb-1">
+            Workout Title <span class="text-[#697386] font-normal">(optional — auto-fills from type)</span>
+          </label>
+          <input type="text" id="runTitle" placeholder="e.g. Lakefront Tempo Builder"
+                 class="w-full bg-white border border-[#0A2540]/15 rounded-lg px-3 py-2.5 text-xs sm:text-sm text-[#0A2540] focus:outline-none focus:border-[#635BFF]" />
+        </div>
+
+        <div>
+          <label for="runNotes" class="block text-xs font-semibold text-[#0A2540] mb-1">
+            Notes <span class="text-[#697386] font-normal">(optional)</span>
+          </label>
+          <input type="text" id="runNotes" placeholder="e.g. Felt strong on final 2 miles"
+                 class="w-full bg-white border border-[#0A2540]/15 rounded-lg px-3 py-2.5 text-xs sm:text-sm text-[#0A2540] focus:outline-none focus:border-[#635BFF]" />
+        </div>
+
+        <button type="submit" id="btnSubmitRun"
+                class="w-full bg-[#635BFF] hover:bg-[#5851EA] text-white text-xs sm:text-sm font-semibold py-3 px-4 rounded-lg shadow-sm transition-colors cursor-pointer">
+          Save Run to Training Log
+        </button>
+      </form>
+
+      <!-- ====================================================================
+           PANEL 2: UPDATE OR ADD A RACE
+           ==================================================================== -->
+      <form id="panelRace" onsubmit="submitRaceUpdate(event)" class="hidden space-y-4">
+        <!-- Mode Selector -->
+        <div class="flex items-center gap-2 text-xs">
+          <button type="button" id="raceModeUpdateBtn" onclick="setRaceMode('update')"
+                  class="flex-1 py-2 px-3 rounded-lg font-semibold border border-[#635BFF] bg-[#635BFF]/10 text-[#635BFF] cursor-pointer">
+            Update Existing Race
+          </button>
+          <button type="button" id="raceModeNewBtn" onclick="setRaceMode('new')"
+                  class="flex-1 py-2 px-3 rounded-lg font-medium border border-[#0A2540]/15 bg-white text-[#425466] cursor-pointer">
+            + Add New Race
+          </button>
+        </div>
+
+        <!-- Existing Race Dropdown -->
+        <div id="existingRaceField">
+          <label for="existingRaceSelect" class="block text-xs font-semibold text-[#0A2540] mb-1">Select Race</label>
+          <select id="existingRaceSelect"
+                  class="w-full bg-white border border-[#0A2540]/15 rounded-lg px-3 py-2.5 text-xs sm:text-sm font-medium text-[#0A2540] focus:outline-none focus:border-[#635BFF]">
+            <option value="Bank of America Chicago Marathon (Goal Race)">Bank of America Chicago Marathon (Goal Race)</option>
+            <option value="RBC Brooklyn Half">RBC Brooklyn Half</option>
+            <option value="United Airlines NYC Half">United Airlines NYC Half</option>
+            <option value="NYRR Fred Lebow Half Marathon">NYRR Fred Lebow Half Marathon</option>
+          </select>
+        </div>
+
+        <!-- New Race Fields -->
+        <div id="newRaceFields" class="hidden space-y-3.5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-2">
+              <label for="newRaceName" class="block text-xs font-semibold text-[#0A2540] mb-1">Race Name</label>
+              <input type="text" id="newRaceName" placeholder="e.g. Bronx 10 Mile"
+                     class="w-full bg-white border border-[#0A2540]/15 rounded-lg px-3 py-2.5 text-xs sm:text-sm text-[#0A2540] focus:outline-none focus:border-[#635BFF]" />
+            </div>
+            <div>
+              <label for="newRaceCategory" class="block text-xs font-semibold text-[#0A2540] mb-1">Section</label>
+              <select id="newRaceCategory"
+                      class="w-full bg-white border border-[#0A2540]/15 rounded-lg px-3 py-2.5 text-xs sm:text-sm text-[#0A2540] focus:outline-none focus:border-[#635BFF]">
+                <option value="UPCOMING">Upcoming</option>
+                <option value="PAST">Past Race</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3.5">
+            <div>
+              <label for="newRaceDate" class="block text-xs font-semibold text-[#0A2540] mb-1">Race Date</label>
+              <input type="text" id="newRaceDate" placeholder="e.g. Sep 19, 2027"
+                     class="w-full bg-white border border-[#0A2540]/15 rounded-lg px-3 py-2.5 text-xs sm:text-sm text-[#0A2540] focus:outline-none focus:border-[#635BFF]" />
+            </div>
+            <div>
+              <label for="newRaceDistance" class="block text-xs font-semibold text-[#0A2540] mb-1">Distance</label>
+              <select id="newRaceDistance"
+                      class="w-full bg-white border border-[#0A2540]/15 rounded-lg px-3 py-2.5 text-xs sm:text-sm text-[#0A2540] focus:outline-none focus:border-[#635BFF]">
+                <option value="26.2 mi">Marathon (26.2 mi)</option>
+                <option value="13.1 mi" selected>Half Marathon (13.1 mi)</option>
+                <option value="10.0 mi">10 Mile (10.0 mi)</option>
+                <option value="6.2 mi">10K (6.2 mi)</option>
+                <option value="3.1 mi">5K (3.1 mi)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Shared Status, Time & Pace Dropdowns/Inputs -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="raceStatusSelect" class="block text-xs font-semibold text-[#0A2540] mb-1">Registration / Training Status</label>
+            <select id="raceStatusSelect"
+                    class="w-full bg-white border border-[#0A2540]/15 rounded-lg px-3 py-2.5 text-xs sm:text-sm font-medium text-[#0A2540] focus:outline-none focus:border-[#635BFF]">
+              <option value="Registered">Registered</option>
+              <option value="Training">Training</option>
+              <option value="Waiting for Lottery">Waiting for Lottery</option>
+              <option value="Not Yet Signed Up">Not Yet Signed Up</option>
+              <option value="Completed">Completed (Move to Past Races)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="raceBadgeSelect" class="block text-xs font-semibold text-[#0A2540] mb-1">Result Badge (if Completed)</label>
+            <select id="raceBadgeSelect"
+                    class="w-full bg-white border border-[#0A2540]/15 rounded-lg px-3 py-2.5 text-xs sm:text-sm text-[#0A2540] focus:outline-none focus:border-[#635BFF]">
+              <option value="">None (Upcoming)</option>
+              <option value="Completed">Completed</option>
+              <option value="Marathon PR">Marathon PR</option>
+              <option value="Half PR">Half PR</option>
+              <option value="10K PR">10K PR</option>
+              <option value="5K PR">5K PR</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3.5">
+          <div>
+            <label for="raceTimeInput" class="block text-xs font-semibold text-[#0A2540] mb-1">
+              Goal or Official Time <span class="text-[#697386] font-normal">(optional)</span>
+            </label>
+            <input type="text" id="raceTimeInput" placeholder="e.g. 1:48:30"
+                   class="w-full bg-white border border-[#0A2540]/15 rounded-lg px-3 py-2.5 text-xs sm:text-sm text-[#0A2540] tabular-nums focus:outline-none focus:border-[#635BFF]" />
+          </div>
+
+          <div>
+            <label for="racePaceInput" class="block text-xs font-semibold text-[#0A2540] mb-1">
+              Target or Avg Pace <span class="text-[#697386] font-normal">(optional)</span>
+            </label>
+            <input type="text" id="racePaceInput" placeholder="e.g. 8:17 /mi"
+                   class="w-full bg-white border border-[#0A2540]/15 rounded-lg px-3 py-2.5 text-xs sm:text-sm text-[#0A2540] tabular-nums focus:outline-none focus:border-[#635BFF]" />
+          </div>
+        </div>
+
+        <button type="submit" id="btnSubmitRace"
+                class="w-full bg-[#635BFF] hover:bg-[#5851EA] text-white text-xs sm:text-sm font-semibold py-3 px-4 rounded-lg shadow-sm transition-colors cursor-pointer">
+          Save Race Update
+        </button>
+      </form>
+
+      <!-- ====================================================================
+           PANEL 3: GOAL & CHICAGO BIB SETTINGS
+           ==================================================================== -->
+      <form id="panelGoal" onsubmit="submitGoalUpdate(event)" class="hidden space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="goalEntryStatus" class="block text-xs font-semibold text-[#0A2540] mb-1">Chicago Entry Status</label>
+            <select id="goalEntryStatus"
+                    class="w-full bg-white border border-[#0A2540]/15 rounded-lg px-3 py-2.5 text-xs sm:text-sm font-medium text-[#0A2540] focus:outline-none focus:border-[#635BFF]">
+              <option value="Waiting for Lottery">Waiting for Lottery</option>
+              <option value="Registered · Confirmed">Registered · Confirmed</option>
+              <option value="Charity / Time Qualifier">Charity / Time Qualifier</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="goalBibNumber" class="block text-xs font-semibold text-[#0A2540] mb-1">Chicago Bib Number</label>
+            <input type="text" id="goalBibNumber" placeholder="e.g. TBD or 24819"
+                   class="w-full bg-white border border-[#0A2540]/15 rounded-lg px-3 py-2.5 text-xs sm:text-sm text-[#0A2540] tabular-nums focus:outline-none focus:border-[#635BFF]" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div>
+            <label for="goalTargetTime" class="block text-xs font-semibold text-[#0A2540] mb-1">Goal Time</label>
+            <input type="text" id="goalTargetTime" placeholder="3:59:59"
+                   class="w-full bg-white border border-[#0A2540]/15 rounded-lg px-3 py-2.5 text-xs sm:text-sm text-[#0A2540] tabular-nums focus:outline-none focus:border-[#635BFF]" />
+          </div>
+
+          <div>
+            <label for="goalProjectedTime" class="block text-xs font-semibold text-[#0A2540] mb-1">Projected Finish</label>
+            <input type="text" id="goalProjectedTime" placeholder="3:58:40"
+                   class="w-full bg-white border border-[#0A2540]/15 rounded-lg px-3 py-2.5 text-xs sm:text-sm text-[#0A2540] tabular-nums focus:outline-none focus:border-[#635BFF]" />
+          </div>
+
+          <div>
+            <label for="goalTargetMiles" class="block text-xs font-semibold text-[#0A2540] mb-1">Build Target (mi)</label>
+            <input type="number" id="goalTargetMiles" placeholder="680"
+                   class="w-full bg-white border border-[#0A2540]/15 rounded-lg px-3 py-2.5 text-xs sm:text-sm text-[#0A2540] tabular-nums focus:outline-none focus:border-[#635BFF]" />
+          </div>
+        </div>
+
+        <button type="submit" id="btnSubmitGoal"
+                class="w-full bg-[#635BFF] hover:bg-[#5851EA] text-white text-xs sm:text-sm font-semibold py-3 px-4 rounded-lg shadow-sm transition-colors cursor-pointer">
+          Update Goal &amp; Bib Settings
+        </button>
+      </form>
+
+    </div>
+
+    <!-- Recent Submissions Feedback Card -->
+    <div id="recentActivityCard" class="hidden stripe-float-card p-5 space-y-2.5">
+      <div class="flex items-center justify-between">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-[#09825D]">Synced Just Now</span>
+        <a href="index.html" class="text-xs font-semibold text-[#635BFF] hover:text-[#0A2540] no-underline">View Live Hub ›</a>
+      </div>
+      <div id="recentActivityList" class="divide-y divide-[#0A2540]/8 text-xs text-[#0A2540]"></div>
+    </div>
+
+  </main>
+
+  <script>
+    /**
+     * Optional: Hardcode your deployed Google Apps Script Web App URL here so
+     * every device connects automatically without pasting it in the UI.
+     */
+    const HARDCODED_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxGh2KgigaTSZ_ch4SAhzVu4ENnZ4m-zwE1D9J1CnTuf2_y7WXoi0BXcS7ynTZPw6aVHA/exec";
+
+    let currentRaceMode = "update";
+
+    function getScriptUrl() {
+      return HARDCODED_SCRIPT_URL || localStorage.getItem("ts_apps_script_url") || "";
+    }
+
+    function showToast(message, isError = false) {
+      const toast = document.getElementById("toast");
+      const dot = document.getElementById("toastDot");
+      const msg = document.getElementById("toastMessage");
+      msg.textContent = message;
+      dot.className = isError
+        ? "w-2 h-2 rounded-full bg-[#FF4D8D] shrink-0"
+        : "w-2 h-2 rounded-full bg-[#00D4B6] shrink-0";
+
+      toast.classList.remove("opacity-0", "translate-y-2");
+      toast.classList.add("opacity-100", "translate-y-0");
+
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add("opacity-0", "translate-y-2");
+        toast.classList.remove("opacity-100", "translate-y-0");
+      }, 3400);
+    }
+
+    function updateConnectionUI() {
+      const url = getScriptUrl();
+      const badge = document.getElementById("connectionBadge");
+      const input = document.getElementById("scriptUrlInput");
+      if (input && url) input.value = url;
+
+      if (url) {
+        badge.className = "inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#E6F4EF] text-[#09825D]";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-[#09825D]"></span><span>Google Sheet Connected</span>`;
+      } else {
+        badge.className = "inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#FEF3C7] text-[#B45309]";
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-[#D97706]"></span><span>Endpoint Setup Needed</span>`;
+      }
+    }
+
+    function toggleEndpointDrawer() {
+      document.getElementById("endpointDrawer").classList.toggle("hidden");
+    }
+
+    function saveEndpointUrl() {
+      const val = document.getElementById("scriptUrlInput").value.trim();
+      if (!val) {
+        showToast("Please paste a valid Google Apps Script URL", true);
+        return;
+      }
+      localStorage.setItem("ts_apps_script_url", val);
+      updateConnectionUI();
+      document.getElementById("endpointDrawer").classList.add("hidden");
+      showToast("Google Sheet endpoint saved on this device");
+      loadRacesIntoDropdown();
+    }
+
+    function switchLoggerTab(tab) {
+      const panels = { run: "panelRun", race: "panelRace", goal: "panelGoal" };
+      const btns = { run: "tabBtnRun", race: "tabBtnRace", goal: "tabBtnGoal" };
+
+      Object.keys(panels).forEach((key) => {
+        const isActive = key === tab;
+        document.getElementById(panels[key]).classList.toggle("hidden", !isActive);
+        document.getElementById(btns[key]).className = isActive
+          ? "bg-[#0A2540] text-white font-semibold text-xs py-2.5 px-2 rounded-lg shadow-2xs transition-all cursor-pointer"
+          : "text-[#425466] hover:text-[#0A2540] font-medium text-xs py-2.5 px-2 rounded-lg transition-all cursor-pointer";
+      });
+    }
+
+    function setRaceMode(mode) {
+      currentRaceMode = mode;
+      const isUpdate = mode === "update";
+      document.getElementById("existingRaceField").classList.toggle("hidden", !isUpdate);
+      document.getElementById("newRaceFields").classList.toggle("hidden", isUpdate);
+
+      document.getElementById("raceModeUpdateBtn").className = isUpdate
+        ? "flex-1 py-2 px-3 rounded-lg font-semibold border border-[#635BFF] bg-[#635BFF]/10 text-[#635BFF] cursor-pointer"
+        : "flex-1 py-2 px-3 rounded-lg font-medium border border-[#0A2540]/15 bg-white text-[#425466] cursor-pointer";
+
+      document.getElementById("raceModeNewBtn").className = !isUpdate
+        ? "flex-1 py-2 px-3 rounded-lg font-semibold border border-[#635BFF] bg-[#635BFF]/10 text-[#635BFF] cursor-pointer"
+        : "flex-1 py-2 px-3 rounded-lg font-medium border border-[#0A2540]/15 bg-white text-[#425466] cursor-pointer";
+    }
+
+    function formatDisplayDate(isoDateStr) {
+      if (!isoDateStr) return "";
+      const [year, month, day] = isoDateStr.split("-").map(Number);
+      const dateObj = new Date(year, month - 1, day);
+      return dateObj.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    }
+
+    function appendRecentConfirmation(summaryText) {
+      const card = document.getElementById("recentActivityCard");
+      const list = document.getElementById("recentActivityList");
+      card.classList.remove("hidden");
+      const row = document.createElement("div");
+      row.className = "py-2 flex items-center justify-between gap-2";
+      row.innerHTML = `<span class="font-medium">${summaryText}</span><span class="text-[11px] text-[#09825D] font-bold">✓ Written</span>`;
+      list.prepend(row);
+    }
+
+    async function postToSheet(payload, buttonId, defaultLabel) {
+      const url = getScriptUrl();
+      const pin = document.getElementById("runnerPinInput").value.trim();
+
+      if (!url) {
+        document.getElementById("endpointDrawer").classList.remove("hidden");
+        showToast("Paste your Google Apps Script URL first", true);
+        return false;
+      }
+      if (!pin) {
+        document.getElementById("runnerPinInput").focus();
+        showToast("Enter your Runner Passcode (PIN) to save", true);
+        return false;
+      }
+
+      localStorage.setItem("ts_runner_pin", pin);
+      const btn = document.getElementById(buttonId);
+      btn.disabled = true;
+      btn.textContent = "Saving to Google Sheet...";
+
+      try {
+        // Use text/plain to avoid CORS preflight issues with Google Apps Script
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ ...payload, pin })
+        });
+        const data = await res.json();
+
+        if (!data.ok) {
+          showToast(data.error || "Invalid PIN or Sheet error", true);
+          return false;
+        }
+        return true;
+      } catch (err) {
+        console.error(err);
+        showToast("Network error reaching Google Sheet", true);
+        return false;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = defaultLabel;
+      }
+    }
+
+    async function submitRunLog(e) {
+      e.preventDefault();
+      const rawDate = document.getElementById("runDate").value;
+      const workoutType = document.getElementById("runType").value;
+      const distanceNum = parseFloat(document.getElementById("runDistance").value);
+      let paceRaw = document.getElementById("runPace").value.trim();
+      if (paceRaw && !paceRaw.includes("/mi")) paceRaw = `${paceRaw} /mi`;
+
+      const customTitle = document.getElementById("runTitle").value.trim();
+      const workoutTitle = customTitle || `${workoutType} Session`;
+      const notes = document.getElementById("runNotes").value.trim();
+      const formattedDate = formatDisplayDate(rawDate);
+
+      const ok = await postToSheet(
+        {
+          action: "log_run",
+          Date: formattedDate,
+          Workout_Title: workoutTitle,
+          Distance_Miles: `${distanceNum} mi`,
+          Distance_Numeric: distanceNum,
+          Avg_Pace: paceRaw,
+          Workout_Type: workoutType,
+          Notes: notes
+        },
+        "btnSubmitRun",
+        "Save Run to Training Log"
+      );
+
+      if (ok) {
+        showToast(`Logged ${distanceNum} mi (${workoutType})!`);
+        appendRecentConfirmation(`${formattedDate} · ${workoutTitle} (${distanceNum} mi @ ${paceRaw})`);
+        document.getElementById("runDistance").value = "";
+        document.getElementById("runPace").value = "";
+        document.getElementById("runTitle").value = "";
+        document.getElementById("runNotes").value = "";
+      }
+    }
+
+    async function submitRaceUpdate(e) {
+      e.preventDefault();
+      const statusVal = document.getElementById("raceStatusSelect").value;
+      const badgeVal = document.getElementById("raceBadgeSelect").value;
+      const timeVal = document.getElementById("raceTimeInput").value.trim();
+      const paceVal = document.getElementById("racePaceInput").value.trim();
+
+      const isNew = currentRaceMode === "new";
+      const eventName = isNew
+        ? document.getElementById("newRaceName").value.trim()
+        : document.getElementById("existingRaceSelect").value;
+
+      if (!eventName) {
+        showToast("Enter a race name", true);
+        return;
+      }
+
+      const payload = {
+        action: isNew ? "add_race" : "update_race",
+        Status: statusVal === "Completed" ? "PAST" : (isNew ? document.getElementById("newRaceCategory").value : ""),
+        Event_Name: eventName,
+        Date: isNew ? document.getElementById("newRaceDate").value.trim() : "",
+        Distance: isNew ? document.getElementById("newRaceDistance").value : "",
+        Time_Value: timeVal,
+        Pace_Value: paceVal,
+        Race_Status: statusVal,
+        Badge: badgeVal
+      };
+
+      const ok = await postToSheet(payload, "btnSubmitRace", "Save Race Update");
+      if (ok) {
+        showToast(`Updated ${eventName} → ${statusVal}`);
+        appendRecentConfirmation(`${eventName} · ${statusVal}`);
+        loadRacesIntoDropdown();
+      }
+    }
+
+    async function submitGoalUpdate(e) {
+      e.preventDefault();
+      const payload = {
+        action: "update_profile",
+        Entry_Status: document.getElementById("goalEntryStatus").value,
+        Bib_Number: document.getElementById("goalBibNumber").value.trim(),
+        Goal_Time: document.getElementById("goalTargetTime").value.trim(),
+        Projected_Time: document.getElementById("goalProjectedTime").value.trim(),
+        Target_Miles: document.getElementById("goalTargetMiles").value.trim()
+      };
+
+      const ok = await postToSheet(payload, "btnSubmitGoal", "Update Goal & Bib Settings");
+      if (ok) {
+        showToast("Chicago goal & bib settings updated!");
+        appendRecentConfirmation(`Profile updated · ${payload.Entry_Status}`);
+      }
+    }
+
+    async function loadRacesIntoDropdown() {
+      const url = getScriptUrl();
+      if (!url) return;
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data.ok && Array.isArray(data.races) && data.races.length) {
+          const select = document.getElementById("existingRaceSelect");
+          select.innerHTML = data.races
+            .map((r) => `<option value="${r.Event_Name.replace(/"/g, '&quot;')}">${r.Event_Name} (${r.Race_Status || r.Status})</option>`)
+            .join("");
+        }
+      } catch (err) {
+        console.warn("Could not pre-populate race list:", err);
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      // Default date input to today
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, "0");
+      const dd = String(today.getDate()).padStart(2, "0");
+      document.getElementById("runDate").value = `${yyyy}-${mm}-${dd}`;
+
+      // Restore saved PIN & Endpoint URL
+      const savedPin = localStorage.getItem("ts_runner_pin");
+      if (savedPin) document.getElementById("runnerPinInput").value = savedPin;
+
+      updateConnectionUI();
+      loadRacesIntoDropdown();
+    });
+  </script>
+</body>
+</html>
