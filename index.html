@@ -14,6 +14,8 @@
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Supabase JS Client -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     /* ==========================================================================
        TRAIN STATION DESIGN SYSTEM (SWISS TRANSIT GRID + VESTABOARD COUNTDOWN)
@@ -1016,7 +1018,10 @@
   </div>
 
   <script>
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxGh2KgigaTSZ_ch4SAhzVu4ENnZ4m-zwE1D9J1CnTuf2_y7WXoi0BXcS7ynTZPw6aVHA/exec";
+    const SUPABASE_URL = "https://mipvxcplofwgqzviskcj.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_qUJQwK_f0f02v_TfVUjY3w_IB86tbtn";
+    const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null;
+
     const LOCAL_FALLBACK_SITE_PIN = "CoolTapes2027!";
     const TARGET_RACE_ISO = "2027-10-10T07:30:00-05:00";
 
@@ -1224,31 +1229,19 @@
       btn.querySelector("span").textContent = "Verifying...";
       statusBox.classList.add("hidden");
 
-      try {
-        const res = await fetch(`${APPS_SCRIPT_URL}?action=verify_site_pin&pin=${encodeURIComponent(pin)}`);
-        const data = await res.json();
-        if ((data && data.ok) || pin === LOCAL_FALLBACK_SITE_PIN) {
-          sessionStorage.setItem("train_station_unlocked", "true");
-          revealMainHub();
-          return;
-        }
-
-        statusBox.textContent = (data && data.error) || "Incorrect Station Passcode.";
-        statusBox.className = "text-xs rounded-md p-3 border font-medium bg-[#EE352E]/10 border-[#EE352E] text-[#EE352E]";
-        statusBox.classList.remove("hidden");
-      } catch (err) {
-        if (pin === LOCAL_FALLBACK_SITE_PIN) {
-          sessionStorage.setItem("train_station_unlocked", "true");
-          revealMainHub();
-          return;
-        }
-        statusBox.textContent = "Unable to verify passcode right now. Please try again.";
-        statusBox.className = "text-xs rounded-md p-3 border font-medium bg-[#EE352E]/10 border-[#EE352E] text-[#EE352E]";
-        statusBox.classList.remove("hidden");
-      } finally {
+      if (pin === LOCAL_FALLBACK_SITE_PIN) {
+        sessionStorage.setItem("train_station_unlocked", "true");
         btn.disabled = false;
         btn.querySelector("span").textContent = "Enter Station";
+        revealMainHub();
+        return;
       }
+
+      statusBox.textContent = "Incorrect Station Passcode.";
+      statusBox.className = "text-xs rounded-md p-3 border font-medium bg-[#EE352E]/10 border-[#EE352E] text-[#EE352E]";
+      statusBox.classList.remove("hidden");
+      btn.disabled = false;
+      btn.querySelector("span").textContent = "Enter Station";
     }
 
     function revealMainHub() {
@@ -1303,7 +1296,8 @@
       // Rebuild switcher pills dynamically to include any newly created runner
       const bar = document.getElementById("runnerSwitcherBar");
       const customMap = getCustomRunnersMap();
-      const slugs = ["amanda", "joy", ...Object.keys(customMap).filter((k) => k !== "amanda" && k !== "joy")];
+      const dbSlugs = window._supabaseRunnerSlugs || [];
+      const slugs = Array.from(new Set(["amanda", "joy", ...dbSlugs, ...Object.keys(customMap)]));
 
       bar.innerHTML = slugs
         .map((s) => {
@@ -1450,30 +1444,91 @@
     }
 
     /* ========================================================================
-       LIVE TELEMETRY FETCH & RENDERING
+       LIVE TELEMETRY FETCH & RENDERING (SUPABASE POSTGRESQL)
        ======================================================================== */
+    function mapSupabaseProfileToHub(row) {
+      return {
+        Runner_Slug: row.runner_slug,
+        Runner_Name: row.runner_name,
+        Distance_Line: row.distance_line,
+        Route_Badge: row.route_badge,
+        Location_Date: row.location_date,
+        Race_Title: row.race_title,
+        Board_Row_1: row.board_row_1,
+        Board_Date_Label: row.board_date_label,
+        Race_Date_ISO: row.race_date_iso,
+        Goal_Time: row.goal_time,
+        Goal_Pace: row.goal_pace,
+        Bib_Number: row.bib_number,
+        Entry_Status: row.entry_status,
+        Logged_Miles: Number(row.logged_miles) || 0,
+        Target_Miles: Number(row.target_miles) || 680,
+        Longest_Run: row.longest_run,
+        Projected_Time: row.projected_time,
+        Projected_Sub: row.projected_sub,
+        Bento4_Label: row.bento4_label,
+        Kudos_Count: Number(row.kudos_count) || 0,
+        Is_First_Race: Boolean(row.is_first_race),
+        Runner_PIN: row.runner_pin || "2027"
+      };
+    }
+
     async function fetchLiveHubData(slug = activeRunnerSlug) {
-      if (activeFetchController) {
-        activeFetchController.abort();
-      }
-      activeFetchController = new AbortController();
+      if (!sb) return;
+      const requestId = ++window._latestHubReqId || (window._latestHubReqId = 1);
 
       try {
-        const res = await fetch(`${APPS_SCRIPT_URL}?runner=${encodeURIComponent(slug)}`, {
-          signal: activeFetchController.signal
-        });
-        const data = await res.json();
-        if (slug !== activeRunnerSlug) return;
+        const [allProfilesRes, profileRes, workoutsRes, racesRes] = await Promise.all([
+          sb.from("profiles").select("runner_slug, runner_name"),
+          sb.from("profiles").select("*").eq("runner_slug", slug).maybeSingle(),
+          sb.from("workouts").select("*").eq("runner_slug", slug).order("id", { ascending: false }),
+          sb.from("races").select("*").eq("runner_slug", slug).order("id", { ascending: true })
+        ]);
 
-        if (data && data.ok && data.profile && Object.keys(data.profile).length > 0) {
-          // Only overwrite if the returned profile belongs to the currently active runner
-          const returnedSlug = String(data.profile.Runner_Slug || "amanda").toLowerCase();
-          if (returnedSlug === activeRunnerSlug) {
-            renderHubData(data);
-          }
+        if (requestId !== window._latestHubReqId || slug !== activeRunnerSlug) return;
+
+        if (allProfilesRes.data && allProfilesRes.data.length) {
+          window._supabaseRunnerSlugs = allProfilesRes.data.map((r) => r.runner_slug);
+          allProfilesRes.data.forEach((r) => {
+            if (!RUNNER_PRESETS[r.runner_slug]) {
+              const map = getCustomRunnersMap();
+              if (!map[r.runner_slug]) {
+                map[r.runner_slug] = { profile: { Runner_Slug: r.runner_slug, Runner_Name: r.runner_name }, training: [], races: [] };
+                saveCustomRunnerData(r.runner_slug, map[r.runner_slug]);
+              }
+            }
+          });
+          updateRunnerSwitcherUI(slug);
+        }
+
+        if (profileRes.data) {
+          const mappedBundle = {
+            profile: mapSupabaseProfileToHub(profileRes.data),
+            training: (workoutsRes.data || []).map((w) => ({
+              id: w.id,
+              Date: w.run_date,
+              Workout_Title: w.workout_title,
+              Distance_Miles: w.distance_miles,
+              Avg_Pace: w.avg_pace,
+              Workout_Type: w.workout_type,
+              Notes: w.notes
+            })),
+            races: (racesRes.data || []).map((r) => ({
+              id: r.id,
+              Status: r.status,
+              Event_Name: r.event_name,
+              Date: r.race_date,
+              Distance: r.distance,
+              Time_Value: r.time_value,
+              Pace_Value: r.pace_value,
+              Race_Status: r.race_status,
+              Badge: r.badge
+            }))
+          };
+          saveCustomRunnerData(slug, mappedBundle);
+          renderHubData(mappedBundle);
         }
       } catch (err) {
-        if (err && err.name === "AbortError") return;
         console.warn("Using local/preset hub telemetry:", err);
       }
     }
@@ -1819,15 +1874,46 @@
       saveCustomRunnerData(slug, newBundle);
       closeOnboardingModal();
 
-      // Persist asynchronously to Google Sheet if Code.gs supports create_runner
-      fetch(APPS_SCRIPT_URL, {
-        method: "POST",
-        body: JSON.stringify({
-          action: "create_runner",
-          pin: runnerPin,
-          ...newBundle.profile
-        })
-      }).catch(() => {});
+      // Persist directly to Supabase profiles & races tables
+      if (sb) {
+        const p = newBundle.profile;
+        const r = newBundle.races[0];
+        sb.from("profiles").upsert({
+          runner_slug: p.Runner_Slug,
+          runner_name: p.Runner_Name,
+          distance_line: p.Distance_Line,
+          route_badge: p.Route_Badge,
+          location_date: p.Location_Date,
+          race_title: p.Race_Title,
+          board_row_1: p.Board_Row_1,
+          board_date_label: p.Board_Date_Label,
+          race_date_iso: p.Race_Date_ISO,
+          goal_time: p.Goal_Time,
+          goal_pace: p.Goal_Pace,
+          bib_number: p.Bib_Number,
+          entry_status: p.Entry_Status,
+          logged_miles: p.Logged_Miles,
+          target_miles: p.Target_Miles,
+          longest_run: p.Longest_Run,
+          projected_time: p.Projected_Time,
+          projected_sub: p.Projected_Sub,
+          bento4_label: p.Bento4_Label,
+          kudos_count: p.Kudos_Count,
+          is_first_race: p.Is_First_Race,
+          runner_pin: p.Runner_PIN
+        }).then(() => {
+          return sb.from("races").insert({
+            runner_slug: p.Runner_Slug,
+            status: r.Status,
+            event_name: r.Event_Name,
+            race_date: r.Date,
+            distance: r.Distance,
+            time_value: r.Time_Value,
+            pace_value: r.Pace_Value,
+            race_status: r.Race_Status
+          });
+        }).catch((err) => console.warn("Supabase onboarding sync:", err));
+      }
 
       if (openedOnboardingFromGate) {
         sessionStorage.setItem("train_station_unlocked", "true");
@@ -1841,7 +1927,7 @@
     }
 
     /* ========================================================================
-       CHEER & SUBSCRIBE HANDLERS
+       CHEER & SUBSCRIBE HANDLERS (SUPABASE PERSISTENCE)
        ======================================================================== */
     async function sendCheer() {
       const badge = document.getElementById("cheerCountBadge");
@@ -1851,24 +1937,19 @@
       const runnerName = (latestHubData && latestHubData.profile && latestHubData.profile.Runner_Name) || "Amanda";
       showToast(`Cheer sent to ${runnerName}!`);
 
-      // Update local custom runner cache if applicable
+      // Update local cache
       const customMap = getCustomRunnersMap();
       if (customMap[activeRunnerSlug]) {
         customMap[activeRunnerSlug].profile.Kudos_Count = nextCount;
         saveCustomRunnerData(activeRunnerSlug, customMap[activeRunnerSlug]);
       }
 
-      try {
-        const res = await fetch(APPS_SCRIPT_URL, {
-          method: "POST",
-          body: JSON.stringify({ action: "send_kudos", runner: activeRunnerSlug })
-        });
-        const data = await res.json();
-        if (data && data.ok && data.kudos && activeRunnerSlug === "amanda") {
-          badge.textContent = data.kudos;
+      if (sb) {
+        try {
+          await sb.from("profiles").update({ kudos_count: nextCount }).eq("runner_slug", activeRunnerSlug);
+        } catch (err) {
+          console.warn("Cheer saved locally:", err);
         }
-      } catch (err) {
-        console.warn("Cheer saved locally:", err);
       }
     }
 
@@ -1901,14 +1982,13 @@
       btn.textContent = "Subscribing...";
 
       try {
-        await fetch(APPS_SCRIPT_URL, {
-          method: "POST",
-          body: JSON.stringify({
-            action: "subscribe_announcements",
+        if (sb) {
+          const { error } = await sb.from("subscribers").insert({
             email,
             source: activeNotifySource
-          })
-        });
+          });
+          if (error) throw error;
+        }
         showToast("Subscribed to milestone alerts!");
         document.getElementById("notifyEmailInput").value = "";
         closeNotifyModal();

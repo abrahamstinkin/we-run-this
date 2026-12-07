@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
   <title>Log Progress</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%230039A6'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Inter,Helvetica,Arial,sans-serif' font-weight='900' font-size='26' letter-spacing='-1' fill='%23FFFFFF'%3ETS%3C/text%3E%3C/svg%3E" />
 
   <!-- Google Fonts: Inter (400, 500, 600, 700, 800, 900) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -13,6 +14,8 @@
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Supabase JS Client -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     /* ==========================================================================
        TRAIN STATION DESIGN SYSTEM (SWISS TRANSIT GRID + TABULAR TELEMETRY)
@@ -131,7 +134,7 @@
         </div>
 
         <!-- Right: Back to Hub Button -->
-        <a href="index.html"
+        <a id="backToHubBtn" href="index.html"
            class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#111111] bg-[#FCCC0A] hover:bg-[#ffe047] px-3.5 py-1.5 rounded-md no-underline transition-colors">
           <span>‹ Back to Hub</span>
         </a>
@@ -147,12 +150,12 @@
     <div class="space-y-1.5">
       <div class="inline-flex items-center gap-2 bg-[#111111] text-white text-[10px] font-extrabold uppercase tracking-[0.12em] px-2.5 py-1 rounded-xs">
         <span class="w-1.5 h-1.5 rounded-full bg-[#FCCC0A]"></span>
-        <span>Amanda · Chicago Sub-4</span>
+        <span id="loggerContextBadge">Amanda · Chicago Sub-4</span>
       </div>
       <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-[#111111]">
         Log Progress
       </h1>
-      <p class="text-xs sm:text-sm text-[#425466]">
+      <p id="loggerContextSubtitle" class="text-xs sm:text-sm text-[#425466]">
         Record workouts, update race registration statuses, and manage Chicago Marathon bib details.
       </p>
     </div>
@@ -508,7 +511,7 @@
         <span class="w-2 h-2 rounded-full bg-[#00933C]"></span>
         <span>Train Station · Live Telemetry Hub</span>
       </div>
-      <a href="index.html" class="font-bold text-[#111111] hover:text-[#0039A6] no-underline">Main Station ›</a>
+      <a id="footerMainStationLink" href="index.html" class="font-bold text-[#111111] hover:text-[#0039A6] no-underline">Main Station ›</a>
     </div>
   </footer>
 
@@ -551,10 +554,15 @@
   </div>
 
   <script>
-    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxGh2KgigaTSZ_ch4SAhzVu4ENnZ4m-zwE1D9J1CnTuf2_y7WXoi0BXcS7ynTZPw6aVHA/exec";
+    const SUPABASE_URL = "https://mipvxcplofwgqzviskcj.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_qUJQwK_f0f02v_TfVUjY3w_IB86tbtn";
+    const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null;
+
+    let activeRunnerSlug = "amanda";
     let currentRaceMode = "update";
     let verifiedPin = "";
     let loadedTrainingRuns = [];
+    let loadedRacesList = [];
     let editingRunRowIndex = null;
     let confirmDeletePending = false;
     let pendingDeleteRowIdx = null;
@@ -562,11 +570,49 @@
     let workoutStoryBlob = null;
 
     function escapeHTML(str) {
-      return String(str || "")
+      return String(str == null ? "" : str)
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function getCustomRunnersMap() {
+      try {
+        return JSON.parse(localStorage.getItem("train_station_custom_runners") || "{}");
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveCustomRunnerData(slug, dataObj) {
+      const map = getCustomRunnersMap();
+      map[slug] = dataObj;
+      localStorage.setItem("train_station_custom_runners", JSON.stringify(map));
+    }
+
+    function getActiveRunnerMeta() {
+      const customMap = getCustomRunnersMap();
+      if (customMap[activeRunnerSlug] && customMap[activeRunnerSlug].profile) {
+        return customMap[activeRunnerSlug].profile;
+      }
+      if (activeRunnerSlug === "joy") {
+        return {
+          Runner_Slug: "joy",
+          Runner_Name: "Joy",
+          Route_Badge: "Springtime Surprise 10K",
+          Goal_Time: "First 10K",
+          Runner_PIN: "2027"
+        };
+      }
+      return {
+        Runner_Slug: "amanda",
+        Runner_Name: "Amanda",
+        Route_Badge: "Chicago Sub-4",
+        Goal_Time: "3:59:59",
+        Runner_PIN: "2027"
+      };
     }
 
     function showToast(msg, isError = false) {
@@ -600,7 +646,7 @@
     }
 
     /* ========================================================================
-       PASSCODE GATE & SESSION CONTROLS
+       PASSCODE GATE & SESSION CONTROLS (SUPABASE PIN VERIFICATION)
        ======================================================================== */
     async function unlockLogger(e) {
       e.preventDefault();
@@ -615,9 +661,21 @@
       statusBox.classList.add("hidden");
 
       try {
-        const res = await fetch(`${APPS_SCRIPT_URL}?action=verify_pin&pin=${encodeURIComponent(pin)}`);
-        const data = await res.json();
-        if (data && data.ok) {
+        const meta = getActiveRunnerMeta();
+        let expectedPin = meta.Runner_PIN || "2027";
+
+        if (sb) {
+          const { data } = await sb
+            .from("profiles")
+            .select("runner_pin")
+            .eq("runner_slug", activeRunnerSlug)
+            .maybeSingle();
+          if (data && data.runner_pin) {
+            expectedPin = String(data.runner_pin).trim();
+          }
+        }
+
+        if (pin === expectedPin) {
           verifiedPin = pin;
           sessionStorage.setItem("train_station_runner_pin", pin);
           document.getElementById("pinGateSection").classList.add("hidden");
@@ -625,11 +683,12 @@
           loadSheetDataIntoLogger();
           return;
         }
-        statusBox.textContent = (data && data.error) || "Incorrect Runner PIN.";
+
+        statusBox.textContent = "Incorrect Runner PIN.";
         statusBox.className = "text-xs rounded-md p-3 border font-medium bg-[#EE352E]/10 border-[#EE352E] text-[#EE352E]";
         statusBox.classList.remove("hidden");
       } catch (err) {
-        statusBox.textContent = "Unable to connect to telemetry sheet.";
+        statusBox.textContent = "Unable to verify PIN right now.";
         statusBox.className = "text-xs rounded-md p-3 border font-medium bg-[#EE352E]/10 border-[#EE352E] text-[#EE352E]";
         statusBox.classList.remove("hidden");
       } finally {
@@ -675,45 +734,34 @@
         : "font-bold uppercase tracking-wider text-[11px] text-[#425466] hover:text-[#111111] bg-[#F7F8F9] border border-[#111111]/20 px-3 py-1.5 rounded-xs cursor-pointer";
     }
 
-    /* ========================================================================
-       DISTANCE <-> DURATION <-> PACE AUTO-CALCULATOR
-       ======================================================================== */
     function parseDurationToSeconds(str) {
       const clean = String(str || "").trim();
       if (!clean) return NaN;
       const parts = clean.split(":").map(Number);
-      if (parts.some(isNaN)) return NaN;
+      if (parts.some((n) => isNaN(n) || n < 0)) return NaN;
       if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
       if (parts.length === 2) return parts[0] * 60 + parts[1];
+      if (parts.length === 1) return parts[0] * 60;
       return NaN;
     }
 
-    function parsePaceToSeconds(str) {
-      const clean = String(str || "").replace(/\/mi/i, "").trim();
-      if (!clean) return NaN;
-      const parts = clean.split(":").map(Number);
-      if (parts.some(isNaN)) return NaN;
-      if (parts.length === 2) return parts[0] * 60 + parts[1];
-      return NaN;
+    function formatSecondsToPace(totalSec) {
+      if (!isFinite(totalSec) || totalSec <= 0) return "";
+      const rounded = Math.round(totalSec);
+      const mins = Math.floor(rounded / 60);
+      const secs = String(rounded % 60).padStart(2, "0");
+      return `${mins}:${secs}`;
     }
 
-    function formatSecondsToPace(totalSecs) {
-      if (!isFinite(totalSecs) || totalSecs <= 0) return "";
-      const mins = Math.floor(totalSecs / 60);
-      const secs = Math.round(totalSecs % 60);
-      if (secs === 60) return `${mins + 1}:00`;
-      return `${mins}:${String(secs).padStart(2, "0")}`;
-    }
-
-    function formatSecondsToDuration(totalSecs) {
-      if (!isFinite(totalSecs) || totalSecs <= 0) return "";
-      const hrs = Math.floor(totalSecs / 3600);
-      const mins = Math.floor((totalSecs % 3600) / 60);
-      const secs = Math.round(totalSecs % 60);
-      if (hrs > 0) {
-        return `${hrs}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
-      }
-      return `${mins}:${String(secs).padStart(2, "0")}`;
+    function formatSecondsToDuration(totalSec) {
+      if (!isFinite(totalSec) || totalSec <= 0) return "";
+      const rounded = Math.round(totalSec);
+      const hrs = Math.floor(rounded / 3600);
+      const mins = Math.floor((rounded % 3600) / 60);
+      const secs = String(rounded % 60).padStart(2, "0");
+      return hrs > 0
+        ? `${hrs}:${String(mins).padStart(2, "0")}:${secs}`
+        : `${mins}:${secs}`;
     }
 
     function handleMetricInput(changedField) {
@@ -721,26 +769,94 @@
         lastEditedMetric = changedField;
       }
       const dist = parseFloat(document.getElementById("runDistance").value);
-      const durEl = document.getElementById("runDuration");
-      const paceEl = document.getElementById("runPace");
+      const durInput = document.getElementById("runDuration");
+      const paceInput = document.getElementById("runPace");
+      if (isNaN(dist) || dist <= 0) return;
 
-      if (!dist || dist <= 0) return;
-
-      if (changedField === "duration" || (changedField === "distance" && lastEditedMetric === "duration")) {
-        const durSecs = parseDurationToSeconds(durEl.value);
-        if (durSecs > 0) {
-          paceEl.value = formatSecondsToPace(durSecs / dist);
+      if (lastEditedMetric === "duration") {
+        const durSec = parseDurationToSeconds(durInput.value);
+        if (!isNaN(durSec) && durSec > 0) {
+          paceInput.value = formatSecondsToPace(durSec / dist);
         }
-      } else if (changedField === "pace" || (changedField === "distance" && lastEditedMetric === "pace")) {
-        const paceSecs = parsePaceToSeconds(paceEl.value);
-        if (paceSecs > 0) {
-          durEl.value = formatSecondsToDuration(paceSecs * dist);
+      } else if (lastEditedMetric === "pace") {
+        const paceSec = parseDurationToSeconds(paceInput.value.replace(/\/mi/i, ""));
+        if (!isNaN(paceSec) && paceSec > 0) {
+          durInput.value = formatSecondsToDuration(paceSec * dist);
         }
       }
     }
 
+    async function recalculateSupabaseStats() {
+      if (!sb) return;
+      const { data: allRuns } = await sb
+        .from("workouts")
+        .select("distance_miles")
+        .eq("runner_slug", activeRunnerSlug);
+
+      if (!allRuns) return;
+      let totalMiles = 0;
+      let maxRun = 0;
+      allRuns.forEach((r) => {
+        const num = parseFloat(String(r.distance_miles || "0").replace(/[^0-9.]/g, ""));
+        if (!isNaN(num)) {
+          totalMiles += num;
+          if (num > maxRun) maxRun = num;
+        }
+      });
+
+      await sb
+        .from("profiles")
+        .update({
+          logged_miles: Math.round(totalMiles * 10) / 10,
+          longest_run: maxRun > 0 ? `${maxRun.toFixed(1)} mi` : "0.0 mi"
+        })
+        .eq("runner_slug", activeRunnerSlug);
+    }
+
+    async function loadSheetDataIntoLogger() {
+      if (!sb) return;
+      try {
+        const [profileRes, workoutsRes, racesRes] = await Promise.all([
+          sb.from("profiles").select("*").eq("runner_slug", activeRunnerSlug).maybeSingle(),
+          sb.from("workouts").select("*").eq("runner_slug", activeRunnerSlug).order("id", { ascending: false }),
+          sb.from("races").select("*").eq("runner_slug", activeRunnerSlug).order("id", { ascending: true })
+        ]);
+
+        if (workoutsRes.data) {
+          loadedTrainingRuns = workoutsRes.data.map((w) => ({
+            _rowIndex: w.id,
+            Date: w.run_date,
+            Workout_Title: w.workout_title,
+            Distance_Miles: w.distance_miles,
+            Avg_Pace: w.avg_pace,
+            Workout_Type: w.workout_type,
+            Notes: w.notes
+          }));
+          renderPastRunsManageList();
+        }
+
+        if (racesRes.data && racesRes.data.length) {
+          loadedRacesList = racesRes.data;
+          const raceSelect = document.getElementById("existingRaceSelect");
+          raceSelect.innerHTML = racesRes.data
+            .map((r) => `<option value="${escapeHTML(r.event_name)}">${escapeHTML(r.event_name)}</option>`)
+            .join("");
+        }
+
+        if (profileRes.data) {
+          const p = profileRes.data;
+          if (p.entry_status) document.getElementById("goalEntryStatus").value = p.entry_status;
+          if (p.bib_number) document.getElementById("goalBibNumber").value = p.bib_number;
+          if (p.projected_time) document.getElementById("goalProjectedTime").value = p.projected_time;
+          if (p.target_miles) document.getElementById("goalTargetMiles").value = p.target_miles;
+        }
+      } catch (err) {
+        console.warn("Could not pre-populate Supabase data:", err);
+      }
+    }
+
     /* ========================================================================
-       LOAD SHEET DATA, PAST RUNS LIST & EDIT/DELETE CONTROLS
+       PAST RUNS LIST & EDIT/DELETE CONTROLS
        ======================================================================== */
     function getWorkoutBullet(type) {
       const wt = String(type || "").toLowerCase();
@@ -748,27 +864,6 @@
       if (wt.includes("speed") || wt.includes("tempo") || wt.includes("threshold")) return `<span class="route-bullet-sm bg-[#00A1DE] text-white">SP</span>`;
       if (wt.includes("race")) return `<span class="route-bullet-sm bg-[#C60C30] text-white">R</span>`;
       return `<span class="route-bullet-sm bg-[#009B3A] text-white">EZ</span>`;
-    }
-
-    async function loadSheetDataIntoLogger() {
-      try {
-        const res = await fetch(APPS_SCRIPT_URL);
-        const data = await res.json();
-        if (!data || !data.ok) return;
-
-        loadedTrainingRuns = data.training || [];
-        renderPastRunsManageList();
-
-        if (data.profile) {
-          const p = data.profile;
-          if (p.Entry_Status) document.getElementById("goalEntryStatus").value = p.Entry_Status;
-          if (p.Bib_Number) document.getElementById("goalBibNumber").value = p.Bib_Number;
-          if (p.Projected_Time) document.getElementById("goalProjectedTime").value = p.Projected_Time;
-          if (p.Target_Miles) document.getElementById("goalTargetMiles").value = p.Target_Miles;
-        }
-      } catch (err) {
-        console.warn("Could not pre-populate sheet data:", err);
-      }
     }
 
     function renderPastRunsManageList() {
@@ -859,25 +954,16 @@
       showToast("Deleting run...");
 
       try {
-        const res = await fetch(APPS_SCRIPT_URL, {
-          method: "POST",
-          body: JSON.stringify({
-            action: "delete_run",
-            pin: verifiedPin,
-            rowIndex: run._rowIndex
-          })
-        });
-        const data = await res.json();
-        if (data && data.ok) {
-          if (editingRunRowIndex === run._rowIndex) cancelEditRun();
-          showToast("Run deleted from training log.");
-          loadSheetDataIntoLogger();
-        } else {
-          showToast((data && data.error) || "Failed to delete run.", true);
-          renderPastRunsManageList();
+        if (sb) {
+          const { error } = await sb.from("workouts").delete().eq("id", run._rowIndex);
+          if (error) throw error;
+          await recalculateSupabaseStats();
         }
+        if (editingRunRowIndex === run._rowIndex) cancelEditRun();
+        showToast("Run deleted from training log.");
+        loadSheetDataIntoLogger();
       } catch (err) {
-        showToast("Network error deleting run.", true);
+        showToast("Error deleting run.", true);
         renderPastRunsManageList();
       }
     }
@@ -895,24 +981,16 @@
       btn.disabled = true;
       btn.textContent = "Deleting...";
       try {
-        const res = await fetch(APPS_SCRIPT_URL, {
-          method: "POST",
-          body: JSON.stringify({
-            action: "delete_run",
-            pin: verifiedPin,
-            rowIndex: editingRunRowIndex
-          })
-        });
-        const data = await res.json();
-        if (data && data.ok) {
-          showToast("Run deleted from training log.");
-          cancelEditRun();
-          loadSheetDataIntoLogger();
-        } else {
-          showToast((data && data.error) || "Failed to delete run.", true);
+        if (sb) {
+          const { error } = await sb.from("workouts").delete().eq("id", editingRunRowIndex);
+          if (error) throw error;
+          await recalculateSupabaseStats();
         }
+        showToast("Run deleted from training log.");
+        cancelEditRun();
+        loadSheetDataIntoLogger();
       } catch (err) {
-        showToast("Network error deleting run.", true);
+        showToast("Error deleting run.", true);
       } finally {
         btn.disabled = false;
         btn.textContent = "Delete";
@@ -951,25 +1029,37 @@
 
       let ok = false;
       try {
-        const res = await fetch(APPS_SCRIPT_URL, {
-          method: "POST",
-          body: JSON.stringify({
-            action: isEditing ? "edit_run" : "log_run",
-            pin: verifiedPin,
-            rowIndex: editingRunRowIndex,
-            Date: formattedDate,
-            Workout_Title: workoutTitle,
-            Distance_Miles: `${distanceNum} mi`,
-            Avg_Pace: paceRaw,
-            Workout_Type: workoutType,
-            Notes: notes
-          })
-        });
-        const data = await res.json();
-        ok = Boolean(data && data.ok);
-        if (!ok) showToast((data && data.error) || "Error saving run.", true);
+        if (sb) {
+          if (isEditing) {
+            const { error } = await sb
+              .from("workouts")
+              .update({
+                run_date: formattedDate,
+                workout_title: workoutTitle,
+                distance_miles: `${distanceNum} mi`,
+                avg_pace: paceRaw,
+                workout_type: workoutType,
+                notes
+              })
+              .eq("id", editingRunRowIndex);
+            if (error) throw error;
+          } else {
+            const { error } = await sb.from("workouts").insert({
+              runner_slug: activeRunnerSlug,
+              run_date: formattedDate,
+              workout_title: workoutTitle,
+              distance_miles: `${distanceNum} mi`,
+              avg_pace: paceRaw,
+              workout_type: workoutType,
+              notes
+            });
+            if (error) throw error;
+          }
+          await recalculateSupabaseStats();
+          ok = true;
+        }
       } catch (err) {
-        showToast("Network error saving run.", true);
+        showToast("Error saving run to database.", true);
       } finally {
         btn.disabled = false;
         btn.querySelector("span").textContent = isEditing ? "Update Run in Training Log" : "Save Run to Training Log";
@@ -1007,53 +1097,52 @@
       const statusVal = document.getElementById("raceStatusSelect").value;
       const goalTime = document.getElementById("raceGoalTime").value.trim();
 
-      let payload;
-      if (currentRaceMode === "update") {
-        const eventName = document.getElementById("existingRaceSelect").value;
-        payload = {
-          action: "update_race",
-          pin: verifiedPin,
-          Event_Name: eventName,
-          Status: statusVal === "Completed" ? "COMPLETED" : "UPCOMING",
-          Race_Status: statusVal,
-          Time_Value: goalTime || undefined
-        };
-      } else {
-        const eventName = document.getElementById("newRaceName").value.trim();
-        const raceDate = document.getElementById("newRaceDate").value.trim();
-        const distance = document.getElementById("newRaceDistance").value;
-        if (!eventName) return;
-        payload = {
-          action: "add_race",
-          pin: verifiedPin,
-          Status: statusVal === "Completed" ? "COMPLETED" : "UPCOMING",
-          Event_Name: eventName,
-          Date: raceDate,
-          Distance: distance,
-          Time_Value: goalTime || "TBD",
-          Race_Status: statusVal
-        };
-      }
-
       btn.disabled = true;
       btn.querySelector("span").textContent = "Saving...";
       try {
-        const res = await fetch(APPS_SCRIPT_URL, {
-          method: "POST",
-          body: JSON.stringify(payload)
-        });
-        const data = await res.json();
-        if (data && data.ok) {
-          showToast(`Saved ${payload.Event_Name} (${statusVal})!`);
-          appendRecentConfirmation(`Race: ${payload.Event_Name} → ${statusVal}`);
+        if (currentRaceMode === "update") {
+          const eventName = document.getElementById("existingRaceSelect").value;
+          const updates = {
+            status: statusVal === "Completed" ? "COMPLETED" : "UPCOMING",
+            race_status: statusVal
+          };
+          if (goalTime) updates.time_value = goalTime;
+
+          const { error } = await sb
+            .from("races")
+            .update(updates)
+            .eq("runner_slug", activeRunnerSlug)
+            .eq("event_name", eventName);
+          if (error) throw error;
+
+          showToast(`Saved ${eventName} (${statusVal})!`);
+          appendRecentConfirmation(`Race: ${eventName} → ${statusVal}`);
+        } else {
+          const eventName = document.getElementById("newRaceName").value.trim();
+          const raceDate = document.getElementById("newRaceDate").value.trim();
+          const distance = document.getElementById("newRaceDistance").value;
+          if (!eventName) return;
+
+          const { error } = await sb.from("races").insert({
+            runner_slug: activeRunnerSlug,
+            status: statusVal === "Completed" ? "COMPLETED" : "UPCOMING",
+            event_name: eventName,
+            race_date: raceDate,
+            distance,
+            time_value: goalTime || "TBD",
+            race_status: statusVal
+          });
+          if (error) throw error;
+
+          showToast(`Added ${eventName} (${statusVal})!`);
+          appendRecentConfirmation(`Race: ${eventName} → ${statusVal}`);
           document.getElementById("newRaceName").value = "";
           document.getElementById("newRaceDate").value = "";
-          document.getElementById("raceGoalTime").value = "";
-        } else {
-          showToast((data && data.error) || "Error updating race.", true);
         }
+        document.getElementById("raceGoalTime").value = "";
+        loadSheetDataIntoLogger();
       } catch (err) {
-        showToast("Network error updating race.", true);
+        showToast("Error updating race.", true);
       } finally {
         btn.disabled = false;
         btn.querySelector("span").textContent = "Save Race Update";
@@ -1071,26 +1160,21 @@
       btn.disabled = true;
       btn.querySelector("span").textContent = "Updating...";
       try {
-        const res = await fetch(APPS_SCRIPT_URL, {
-          method: "POST",
-          body: JSON.stringify({
-            action: "update_profile",
-            pin: verifiedPin,
-            Entry_Status: entryStatus,
-            Bib_Number: bibNumber || undefined,
-            Projected_Time: projectedTime || undefined,
-            Target_Miles: targetMiles || undefined
-          })
-        });
-        const data = await res.json();
-        if (data && data.ok) {
-          showToast("Chicago Goal & Bib updated!");
-          appendRecentConfirmation(`Profile: ${entryStatus}${bibNumber ? ` · Bib #${bibNumber}` : ""}`);
-        } else {
-          showToast((data && data.error) || "Error updating goal.", true);
-        }
+        const updates = { entry_status: entryStatus };
+        if (bibNumber) updates.bib_number = bibNumber;
+        if (projectedTime) updates.projected_time = projectedTime;
+        if (targetMiles) updates.target_miles = Number(targetMiles);
+
+        const { error } = await sb
+          .from("profiles")
+          .update(updates)
+          .eq("runner_slug", activeRunnerSlug);
+        if (error) throw error;
+
+        showToast("Goal & Bib updated!");
+        appendRecentConfirmation(`Profile: ${entryStatus}${bibNumber ? ` · Bib #${bibNumber}` : ""}`);
       } catch (err) {
-        showToast("Network error updating goal.", true);
+        showToast("Error updating goal.", true);
       } finally {
         btn.disabled = false;
         btn.querySelector("span").textContent = "Update Chicago Goal & Bib";
@@ -1208,9 +1292,9 @@
 
       ctx.font = "700 20px Inter, -apple-system, sans-serif";
       ctx.fillStyle = "rgba(255, 255, 255, 0.68)";
-      ctx.fillText("AMANDA · CHICAGO SUB-4", pad + 36, 272);
-
-      // Workout Type Circular Bullet (Chicago "L" Palette)
+      const runnerMeta = getActiveRunnerMeta();
+      const stationTag = `${String(runnerMeta.Runner_Name || "Amanda").toUpperCase()} · ${String(runnerMeta.Route_Badge || "CHICAGO SUB-4").toUpperCase()}`;
+      ctx.fillText(stationTag.slice(0, 32), pad + 36, 272);
       const wt = String(run.Workout_Type || "").toLowerCase();
       let bulletCode = "EZ";
       let bulletBg = "#009B3A";
@@ -1285,8 +1369,8 @@
 
       ctx.font = "800 22px Inter, -apple-system, sans-serif";
       ctx.fillStyle = "#697386";
-      ctx.fillText("AVERAGE PACE", innerX + 34, rowY + 56);
-      ctx.font = "900 68px Inter, -apple-system, sans-serif";
+      ctx.fillText("AVG PACE", innerX + 34, rowY + 56);
+      ctx.font = "900 64px Inter, -apple-system, sans-serif";
       ctx.fillStyle = "#00933C";
       ctx.fillText(String(run.Avg_Pace || "9:00 /mi"), innerX + 34, rowY + 148);
 
@@ -1299,10 +1383,10 @@
 
       ctx.font = "800 22px Inter, -apple-system, sans-serif";
       ctx.fillStyle = "#697386";
-      ctx.fillText("MARATHON TARGET", rightX + 34, rowY + 56);
-      ctx.font = "900 68px Inter, -apple-system, sans-serif";
+      ctx.fillText("RACE TARGET", rightX + 34, rowY + 56);
+      ctx.font = "900 64px Inter, -apple-system, sans-serif";
       ctx.fillStyle = "#111111";
-      ctx.fillText("3:59:59", rightX + 34, rowY + 148);
+      ctx.fillText(String(runnerMeta.Goal_Time || "3:59:59"), rightX + 34, rowY + 148);
 
       if (run.Notes) {
         drawRoundRect(ctx, innerX, cardY + 940, innerW, 180, 18);
@@ -1323,7 +1407,7 @@
       ctx.font = "800 28px Inter, -apple-system, sans-serif";
       ctx.fillStyle = "#FFFFFF";
       ctx.textAlign = "left";
-      ctx.fillText("Amanda · Chicago Sub-4", pad + 36, 1688);
+      ctx.fillText(`${runnerMeta.Runner_Name || "Amanda"} · ${runnerMeta.Route_Badge || "Chicago Sub-4"}`.slice(0, 30), pad + 36, 1688);
       ctx.fillStyle = "#FCCC0A";
       ctx.textAlign = "right";
       ctx.fillText("cooltapes.com ›", 1080 - pad - 36, 1688);
@@ -1368,6 +1452,17 @@
     }
 
     window.addEventListener("DOMContentLoaded", () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      activeRunnerSlug = (urlParams.get("runner") || sessionStorage.getItem("train_station_active_runner") || "amanda").toLowerCase();
+      const meta = getActiveRunnerMeta();
+
+      document.getElementById("loggerContextBadge").textContent = `${meta.Runner_Name || "Amanda"} · ${meta.Route_Badge || "Chicago Sub-4"}`;
+      document.getElementById("loggerContextSubtitle").textContent = `Record workouts, update race registration statuses, and manage ${meta.Route_Badge || "race"} details.`;
+
+      const hubHref = activeRunnerSlug === "amanda" ? "index.html" : `index.html?runner=${encodeURIComponent(activeRunnerSlug)}`;
+      document.getElementById("backToHubBtn").href = hubHref;
+      document.getElementById("footerMainStationLink").href = hubHref;
+
       document.getElementById("runDate").value = getTodayIsoDate();
       const savedPin = sessionStorage.getItem("train_station_runner_pin");
       if (savedPin) {
