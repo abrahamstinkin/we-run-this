@@ -369,22 +369,51 @@
               </button>
             </div>
 
-            <!-- Mode A: Existing Race Dropdown -->
+            <!-- Mode A: Existing Race Dropdown + Editable Details -->
             <div id="existingRaceFields" class="space-y-4">
+              <div class="flex items-end justify-between gap-2">
+                <div class="flex-1 min-w-0">
+                  <label for="existingRaceSelect" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Select Race to Edit</label>
+                  <select id="existingRaceSelect" onchange="populateExistingRaceForm()"
+                          class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2.5 text-base sm:text-sm font-semibold text-[#111111] focus:outline-none focus:bg-white focus:border-[#111111]">
+                    <option value="0">Bank of America Chicago Marathon (Goal Race)</option>
+                  </select>
+                </div>
+                <button type="button" id="btnDeleteRace" onclick="handleDeleteRaceClick()"
+                        class="shrink-0 bg-white hover:bg-[#EE352E] text-[#EE352E] hover:text-white border-[1.5px] border-[#EE352E] text-[11px] font-bold uppercase tracking-wider px-3 py-2.5 rounded-md transition-colors cursor-pointer">
+                  Delete
+                </button>
+              </div>
+
               <div>
-                <label for="existingRaceSelect" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Select Race</label>
-                <select id="existingRaceSelect"
-                        class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2.5 text-base sm:text-sm font-semibold text-[#111111] focus:outline-none focus:bg-white focus:border-[#111111]">
-                  <option value="Bank of America Chicago Marathon (Goal Race)">Bank of America Chicago Marathon (Goal Race)</option>
-                  <option value="RBC Brooklyn Half">RBC Brooklyn Half</option>
-                  <option value="United Airlines NYC Half">United Airlines NYC Half</option>
-                  <option value="NYRR Fred Lebow Half Marathon">NYRR Fred Lebow Half Marathon</option>
-                </select>
+                <label for="editRaceName" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Race Event Name</label>
+                <input type="text" id="editRaceName" placeholder="e.g. runDisney Springtime Surprise 10K"
+                       class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2.5 text-base sm:text-sm font-semibold text-[#111111] focus:outline-none focus:bg-white focus:border-[#111111]" />
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="editRaceDate" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Race Date</label>
+                  <input type="text" id="editRaceDate" placeholder="e.g. Apr 10, 2027"
+                         class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2.5 text-base sm:text-sm text-[#111111] focus:outline-none focus:bg-white focus:border-[#111111]" />
+                </div>
+
+                <div>
+                  <label for="editRaceDistance" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Distance</label>
+                  <select id="editRaceDistance"
+                          class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2.5 text-base sm:text-sm font-semibold text-[#111111] focus:outline-none focus:bg-white focus:border-[#111111]">
+                    <option value="26.2 mi">Marathon (26.2 mi)</option>
+                    <option value="13.1 mi">Half Marathon (13.1 mi)</option>
+                    <option value="10 mi">10 Mile (10 mi)</option>
+                    <option value="6.2 mi">10K (6.2 mi)</option>
+                    <option value="3.1 mi">5K (3.1 mi)</option>
+                  </select>
+                </div>
               </div>
             </div>
 
-            <!-- Mode B: New Race Fields -->
-            <div id="newRaceFields" class="hidden space-y-4">
+            <!-- Mode B: Add New Race -->
+            <div id="newRaceFields" class="hidden space-y-3.5">
               <div>
                 <label for="newRaceName" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Race Event Name</label>
                 <input type="text" id="newRaceName" placeholder="e.g. NYRR Bronx 10 Mile"
@@ -403,7 +432,7 @@
                   <select id="newRaceDistance"
                           class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2.5 text-base sm:text-sm font-semibold text-[#111111] focus:outline-none focus:bg-white focus:border-[#111111]">
                     <option value="26.2 mi">Marathon (26.2 mi)</option>
-                    <option value="13.1 mi" selected>Half Marathon (13.1 mi)</option>
+                    <option value="13.1 mi">Half Marathon (13.1 mi)</option>
                     <option value="10 mi">10 Mile (10 mi)</option>
                     <option value="6.2 mi">10K (6.2 mi)</option>
                     <option value="3.1 mi">5K (3.1 mi)</option>
@@ -571,6 +600,7 @@
     let loadedRacesList = [];
     let editingRunRowIndex = null;
     let confirmDeletePending = false;
+    let confirmRaceDeletePending = false;
     let pendingDeleteRowIdx = null;
     let lastEditedMetric = "pace";
     let workoutStoryBlob = null;
@@ -893,8 +923,9 @@
           loadedRacesList = racesRes.data;
           const raceSelect = document.getElementById("existingRaceSelect");
           raceSelect.innerHTML = racesRes.data
-            .map((r) => `<option value="${escapeHTML(r.event_name)}">${escapeHTML(r.event_name)}</option>`)
+            .map((r, idx) => `<option value="${idx}">${escapeHTML(r.event_name)}</option>`)
             .join("");
+          populateExistingRaceForm();
         }
 
         if (profileRes.data) {
@@ -1070,80 +1101,135 @@
       e.preventDefault();
       const btn = document.getElementById("btnSubmitRun");
       const rawDate = document.getElementById("runDate").value;
+      const distVal = parseFloat(document.getElementById("runDistance").value);
+      const paceRaw = document.getElementById("runPace").value.trim();
       const workoutType = document.getElementById("runType").value;
-      const distanceNum = parseFloat(document.getElementById("runDistance").value);
-      let paceRaw = document.getElementById("runPace").value.trim();
-      if (paceRaw && !paceRaw.includes("/mi")) paceRaw = `${paceRaw} /mi`;
+      const titleInput = document.getElementById("runTitle").value.trim();
+      const notesInput = document.getElementById("runNotes").value.trim();
 
-      const workoutTitle = document.getElementById("runTitle").value.trim() || `${workoutType} (${distanceNum} mi)`;
-      const notes = document.getElementById("runNotes").value.trim();
-      const formattedDate = formatDisplayDate(rawDate);
-      const isEditing = Boolean(editingRunRowIndex);
+      if (isNaN(distVal) || distVal <= 0 || !paceRaw) return;
+
+      const displayDate = formatDisplayDate(rawDate);
+      const formattedDist = `${distVal.toFixed(1)} mi`;
+      const formattedPace = paceRaw.includes("/mi") ? paceRaw : `${paceRaw} /mi`;
+      const workoutTitle = titleInput || `${workoutType} (${formattedDist})`;
 
       btn.disabled = true;
-      btn.querySelector("span").textContent = isEditing ? "Updating..." : "Saving...";
+      btn.querySelector("span").textContent = editingRunRowIndex ? "Updating..." : "Saving...";
 
-      let ok = false;
       try {
-        if (sb) {
-          if (isEditing) {
+        if (editingRunRowIndex) {
+          if (sb && typeof editingRunRowIndex === "number") {
             const { error } = await sb
               .from("workouts")
               .update({
-                run_date: formattedDate,
+                run_date: displayDate,
                 workout_title: workoutTitle,
-                distance_miles: `${distanceNum} mi`,
-                avg_pace: paceRaw,
+                distance_miles: formattedDist,
+                avg_pace: formattedPace,
                 workout_type: workoutType,
-                notes
+                notes: notesInput
               })
               .eq("id", editingRunRowIndex);
             if (error) throw error;
-          } else {
-            const { error } = await sb.from("workouts").insert({
-              runner_slug: activeRunnerSlug,
-              run_date: formattedDate,
-              workout_title: workoutTitle,
-              distance_miles: `${distanceNum} mi`,
-              avg_pace: paceRaw,
-              workout_type: workoutType,
-              notes
-            });
-            if (error) throw error;
+            await recalculateSupabaseStats();
           }
-          await recalculateSupabaseStats();
-          ok = true;
-        }
-      } catch (err) {
-        showToast("Error saving run to database.", true);
-      } finally {
-        btn.disabled = false;
-        btn.querySelector("span").textContent = isEditing ? "Update Run in Training Log" : "Save Run to Training Log";
-      }
 
-      if (ok) {
-        if (isEditing) {
-          showToast(`Updated ${workoutTitle} (${distanceNum} mi)!`);
-          appendRecentConfirmation(`Edited: ${formattedDate} · ${workoutTitle} (${distanceNum} mi @ ${paceRaw})`);
+          showToast(`Updated ${workoutTitle}!`);
+          appendRecentConfirmation(`Updated: ${displayDate} · ${workoutTitle} (${formattedDist} @ ${formattedPace})`);
           cancelEditRun();
         } else {
-          showToast(`Logged ${distanceNum} mi (${workoutType})!`);
-          appendRecentConfirmation(`${formattedDate} · ${workoutTitle} (${distanceNum} mi @ ${paceRaw})`);
-          openWorkoutStoryForRun({
-            Date: formattedDate,
-            Workout_Title: workoutTitle,
-            Distance_Miles: `${distanceNum} mi`,
-            Avg_Pace: paceRaw,
-            Workout_Type: workoutType,
-            Notes: notes
-          });
+          if (sb) {
+            const { error } = await sb.from("workouts").insert({
+              runner_slug: activeRunnerSlug,
+              run_date: displayDate,
+              workout_title: workoutTitle,
+              distance_miles: formattedDist,
+              avg_pace: formattedPace,
+              workout_type: workoutType,
+              notes: notesInput
+            });
+            if (error) throw error;
+            await recalculateSupabaseStats();
+          }
+
+          showToast(`Logged ${formattedDist} @ ${formattedPace}!`);
+          appendRecentConfirmation(`Logged: ${displayDate} · ${workoutTitle} (${formattedDist} @ ${formattedPace})`);
           document.getElementById("runDistance").value = "";
           document.getElementById("runDuration").value = "";
           document.getElementById("runPace").value = "";
           document.getElementById("runTitle").value = "";
           document.getElementById("runNotes").value = "";
         }
+
+        await loadSheetDataIntoLogger();
+      } catch (err) {
+        showToast("Error saving workout to database.", true);
+      } finally {
+        btn.disabled = false;
+        btn.querySelector("span").textContent = editingRunRowIndex ? "Update Run in Training Log" : "Save Run to Training Log";
+      }
+    }
+
+    function populateExistingRaceForm() {
+      confirmRaceDeletePending = false;
+      const delBtn = document.getElementById("btnDeleteRace");
+      if (delBtn) delBtn.textContent = "Delete";
+
+      const idx = parseInt(document.getElementById("existingRaceSelect").value, 10);
+      const race = loadedRacesList[idx];
+      if (!race) return;
+
+      document.getElementById("editRaceName").value = race.event_name || "";
+      document.getElementById("editRaceDate").value = race.race_date || "";
+
+      const distSelect = document.getElementById("editRaceDistance");
+      const matchedDist = Array.from(distSelect.options).find(
+        (opt) => opt.value.toLowerCase() === String(race.distance || "").toLowerCase()
+      );
+      if (matchedDist) distSelect.value = matchedDist.value;
+
+      const statusSelect = document.getElementById("raceStatusSelect");
+      const matchedStatus = Array.from(statusSelect.options).find(
+        (opt) => opt.value.toLowerCase() === String(race.race_status || "").toLowerCase()
+      );
+      if (matchedStatus) statusSelect.value = matchedStatus.value;
+
+      document.getElementById("raceGoalTime").value = race.time_value || "";
+    }
+
+    async function handleDeleteRaceClick() {
+      const idx = parseInt(document.getElementById("existingRaceSelect").value, 10);
+      const race = loadedRacesList[idx];
+      if (!race || !race.id) return;
+
+      const btn = document.getElementById("btnDeleteRace");
+      if (!confirmRaceDeletePending) {
+        confirmRaceDeletePending = true;
+        btn.textContent = "Confirm?";
+        clearTimeout(window._raceDeleteResetTimer);
+        window._raceDeleteResetTimer = setTimeout(() => {
+          confirmRaceDeletePending = false;
+          btn.textContent = "Delete";
+        }, 4000);
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "...";
+      try {
+        if (sb) {
+          const { error } = await sb.from("races").delete().eq("id", race.id);
+          if (error) throw error;
+        }
+        showToast(`Deleted ${race.event_name}`);
         loadSheetDataIntoLogger();
+      } catch (err) {
+        showToast("Error deleting race.", true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Delete";
+        confirmRaceDeletePending = false;
       }
     }
 
@@ -1157,22 +1243,38 @@
       btn.querySelector("span").textContent = "Saving...";
       try {
         if (currentRaceMode === "update") {
-          const eventName = document.getElementById("existingRaceSelect").value;
+          const idx = parseInt(document.getElementById("existingRaceSelect").value, 10);
+          const selectedRace = loadedRacesList[idx];
+          const updatedName = document.getElementById("editRaceName").value.trim() || (selectedRace && selectedRace.event_name) || "";
+          const updatedDate = document.getElementById("editRaceDate").value.trim();
+          const updatedDist = document.getElementById("editRaceDistance").value;
+
           const updates = {
+            event_name: updatedName,
+            race_date: updatedDate,
+            distance: updatedDist,
             status: statusVal === "Completed" ? "COMPLETED" : "UPCOMING",
-            race_status: statusVal
+            race_status: statusVal,
+            time_value: goalTime || "TBD"
           };
-          if (goalTime) updates.time_value = goalTime;
 
-          const { error } = await sb
-            .from("races")
-            .update(updates)
-            .eq("runner_slug", activeRunnerSlug)
-            .eq("event_name", eventName);
-          if (error) throw error;
+          if (selectedRace && selectedRace.id) {
+            const { error } = await sb
+              .from("races")
+              .update(updates)
+              .eq("id", selectedRace.id);
+            if (error) throw error;
+          } else {
+            const { error } = await sb
+              .from("races")
+              .update(updates)
+              .eq("runner_slug", activeRunnerSlug)
+              .eq("event_name", updatedName);
+            if (error) throw error;
+          }
 
-          showToast(`Saved ${eventName} (${statusVal})!`);
-          appendRecentConfirmation(`Race: ${eventName} → ${statusVal}`);
+          showToast(`Saved ${updatedName} (${statusVal})!`);
+          appendRecentConfirmation(`Race: ${updatedName} → ${statusVal}`);
         } else {
           const eventName = document.getElementById("newRaceName").value.trim();
           const raceDate = document.getElementById("newRaceDate").value.trim();
@@ -1195,7 +1297,6 @@
           document.getElementById("newRaceName").value = "";
           document.getElementById("newRaceDate").value = "";
         }
-        document.getElementById("raceGoalTime").value = "";
         loadSheetDataIntoLogger();
       } catch (err) {
         showToast("Error updating race.", true);
