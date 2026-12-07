@@ -115,18 +115,18 @@
       <div class="h-[2px] w-full bg-white mb-2.5"></div>
 
       <div class="flex items-center justify-between gap-3">
-        <!-- Left: Brand Wordmark & True 1:1 Distance Bullets -->
-        <div class="flex items-center gap-3">
+        <!-- Left: Brand Wordmark & 4 Race-Distance Color Dots -->
+        <div class="flex items-center gap-2.5">
           <a href="index.html" class="text-white no-underline flex items-center gap-2.5">
             <span class="font-extrabold text-base sm:text-lg tracking-tight">
               Train Station
             </span>
           </a>
-          <div class="hidden sm:flex items-center gap-1" aria-hidden="true">
-            <span class="route-bullet-sm bg-[#A7A9AC] text-[#111111]">5K</span>
-            <span class="route-bullet-sm bg-[#B933AD] text-white">10K</span>
-            <span class="route-bullet-sm bg-[#0039A6] text-white">13.1</span>
-            <span class="route-bullet-sm bg-[#EE352E] text-white">26.2</span>
+          <div class="flex items-center gap-1.5" aria-hidden="true">
+            <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#A7A9AC] shrink-0" title="5K"></span>
+            <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#B933AD] shrink-0" title="10K"></span>
+            <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#0039A6] shrink-0" title="13.1"></span>
+            <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#EE352E] shrink-0" title="26.2"></span>
           </div>
         </div>
 
@@ -219,13 +219,13 @@
             </span>
 
             <!-- Lock Session Button -->
+            <!-- Lock Session Button (Icon Only) -->
             <button type="button" onclick="lockLogger()"
                     title="Lock Logger" aria-label="Lock Logger"
-                    class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-2.5 py-1.5 rounded-md bg-[#F7F8F9] hover:bg-[#111111] text-[#111111] hover:text-white border border-[#111111]/20 transition-colors cursor-pointer">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-3.5 h-3.5">
+                    class="w-8 h-8 rounded-full bg-[#F7F8F9] hover:bg-[#111111] text-[#111111] hover:text-white border border-[#111111]/20 inline-flex items-center justify-center transition-colors cursor-pointer">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4" aria-hidden="true">
                 <path d="M14.5 1A4.5 4.5 0 0010 5.5V9H3a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2h-1.5V5.5a3 3 0 116 0v2.75a.75.75 0 001.5 0V5.5A4.5 4.5 0 0014.5 1z" />
               </svg>
-              <span>Lock</span>
             </button>
           </div>
 
@@ -343,7 +343,7 @@
                 <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#111111]">
                   Past Logged Runs
                 </span>
-                <span class="text-[11px] font-semibold text-[#697386]">Tap Edit to modify</span>
+                <span class="text-[11px] font-semibold text-[#697386]">Share, edit, or delete</span>
               </div>
               <div id="pastRunsManageList" class="divide-y divide-[#111111]/10 border-t border-b border-[#111111]/12 tabular-nums">
                 <div class="py-3 text-xs text-[#697386]">Loading past runs...</div>
@@ -485,8 +485,13 @@
 
           <!-- Recent Submissions Feed (Session Confirmation) -->
           <div id="recentSubmissionsCard" class="hidden pt-4 border-t border-[#111111]/12 space-y-2">
-            <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#00933C]">
-              ✓ Synced This Session
+            <div class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#00933C]">
+              <span class="w-4 h-4 rounded-full bg-[#00933C] text-white inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="w-2.5 h-2.5">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+              </span>
+              <span>Synced This Session</span>
             </div>
             <ul id="recentSubmissionsList" class="space-y-1.5 text-xs text-[#425466] tabular-nums"></ul>
           </div>
@@ -541,6 +546,7 @@
     let loadedTrainingRuns = [];
     let editingRunRowIndex = null;
     let confirmDeletePending = false;
+    let pendingDeleteRowIdx = null;
     let lastEditedMetric = "pace";
     let workoutStoryBlob = null;
 
@@ -764,11 +770,17 @@
       list.innerHTML = loadedTrainingRuns
         .map((run, idx) => {
           const isBeingEdited = editingRunRowIndex === run._rowIndex;
+          const isPendingDelete = pendingDeleteRowIdx === run._rowIndex;
           const rowBgClass = isBeingEdited ? "bg-[#FCCC0A]/20 px-2 rounded-xs" : "";
-          const btnClass = isBeingEdited
-            ? "text-[11px] font-extrabold uppercase tracking-wider text-[#111111] bg-[#FCCC0A] border border-[#111111] px-2.5 py-1 rounded-xs cursor-pointer"
-            : "text-[11px] font-bold uppercase tracking-wider text-[#111111] hover:bg-[#111111] hover:text-white bg-[#F7F8F9] border border-[#111111]/20 px-2.5 py-1 rounded-xs transition-colors cursor-pointer";
-          const btnLabel = isBeingEdited ? "Editing" : "Edit";
+          const editBtnClass = isBeingEdited
+            ? "w-7 h-7 rounded-full bg-[#FCCC0A] text-[#111111] inline-flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+            : "w-7 h-7 rounded-full bg-[#0039A6] hover:bg-[#002d85] text-white inline-flex items-center justify-center transition-colors shrink-0 cursor-pointer";
+          const editBtnLabel = isBeingEdited ? "Editing Run" : "Edit Run";
+
+          const deleteBtnClass = isPendingDelete
+            ? "w-7 h-7 rounded-full bg-[#111111] text-[#FCCC0A] ring-2 ring-[#EE352E] inline-flex items-center justify-center transition-all shrink-0 cursor-pointer"
+            : "w-7 h-7 rounded-full bg-[#EE352E] hover:bg-[#c92822] text-white inline-flex items-center justify-center transition-colors shrink-0 cursor-pointer";
+          const deleteBtnLabel = isPendingDelete ? "Tap again to confirm delete" : "Delete Run";
 
           return `
             <div class="py-2.5 flex items-center justify-between gap-3 transition-colors ${rowBgClass}">
@@ -785,16 +797,29 @@
                 <button type="button" onclick="openWorkoutStoryModal(${idx})"
                         title="Share to Instagram Story"
                         aria-label="Share to Instagram Story"
-                        class="inline-flex items-center justify-center text-[#111111] bg-[#FCCC0A] hover:bg-[#ffe047] border border-[#111111]/25 p-1.5 rounded-xs transition-colors cursor-pointer">
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5" aria-hidden="true">
+                        class="w-7 h-7 rounded-full bg-[#B933AD] hover:bg-[#9b2891] text-white inline-flex items-center justify-center transition-colors shrink-0 cursor-pointer">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5" aria-hidden="true">
                     <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
                     <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
                     <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
                   </svg>
                 </button>
                 <button type="button" onclick="startEditRun(${idx})"
-                        class="${btnClass}">
-                  ${btnLabel}
+                        title="${editBtnLabel}"
+                        aria-label="${editBtnLabel}"
+                        class="${editBtnClass}">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5" aria-hidden="true">
+                    <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" />
+                  </svg>
+                </button>
+                <button type="button" onclick="deleteRunRow(${idx})"
+                        title="${deleteBtnLabel}"
+                        aria-label="${deleteBtnLabel}"
+                        class="${deleteBtnClass}">
+                  ${isPendingDelete
+                    ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>`
+                    : `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5" aria-hidden="true"><polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /><path d="M10 11v6" /><path d="M14 11v6" /><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" /></svg>`
+                  }
                 </button>
               </div>
             </div>
@@ -802,45 +827,48 @@
         })
         .join("");
     }
-
-    function startEditRun(idx) {
+    async function deleteRunRow(idx) {
       const run = loadedTrainingRuns[idx];
-      if (!run) return;
+      if (!run || !run._rowIndex) return;
 
-      editingRunRowIndex = run._rowIndex;
-      confirmDeletePending = false;
-      document.getElementById("btnDeleteRun").textContent = "Delete";
+      if (pendingDeleteRowIdx !== run._rowIndex) {
+        pendingDeleteRowIdx = run._rowIndex;
+        renderPastRunsManageList();
+        showToast("Tap the checkmark button again to confirm delete.");
+        clearTimeout(window._rowDeleteResetTimer);
+        window._rowDeleteResetTimer = setTimeout(() => {
+          pendingDeleteRowIdx = null;
+          renderPastRunsManageList();
+        }, 4000);
+        return;
+      }
 
-      const distNum = parseFloat(String(run.Distance_Miles || "").replace(/[^0-9.]/g, ""));
-      document.getElementById("runDistance").value = isNaN(distNum) ? "" : distNum;
-      document.getElementById("runPace").value = String(run.Avg_Pace || "").replace(/\/mi/i, "").trim();
-      document.getElementById("runDuration").value = "";
-      document.getElementById("runTitle").value = run.Workout_Title || "";
-      document.getElementById("runNotes").value = run.Notes || "";
-      if (run.Workout_Type) document.getElementById("runType").value = run.Workout_Type;
+      clearTimeout(window._rowDeleteResetTimer);
+      pendingDeleteRowIdx = null;
+      showToast("Deleting run...");
 
-      document.getElementById("editRunBannerText").textContent = `Editing: ${run.Workout_Title || run.Date}`;
-      document.getElementById("editRunBanner").classList.remove("hidden");
-      document.getElementById("editRunBanner").classList.add("flex");
-      document.getElementById("btnSubmitRun").querySelector("span").textContent = "Update Run in Training Log";
-
-      renderPastRunsManageList();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function cancelEditRun() {
-      editingRunRowIndex = null;
-      confirmDeletePending = false;
-      document.getElementById("btnDeleteRun").textContent = "Delete";
-      document.getElementById("editRunBanner").classList.add("hidden");
-      document.getElementById("editRunBanner").classList.remove("flex");
-      document.getElementById("btnSubmitRun").querySelector("span").textContent = "Save Run to Training Log";
-      document.getElementById("runDistance").value = "";
-      document.getElementById("runDuration").value = "";
-      document.getElementById("runPace").value = "";
-      document.getElementById("runTitle").value = "";
-      document.getElementById("runNotes").value = "";
-      renderPastRunsManageList();
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "delete_run",
+            pin: verifiedPin,
+            rowIndex: run._rowIndex
+          })
+        });
+        const data = await res.json();
+        if (data && data.ok) {
+          if (editingRunRowIndex === run._rowIndex) cancelEditRun();
+          showToast("Run deleted from training log.");
+          loadSheetDataIntoLogger();
+        } else {
+          showToast((data && data.error) || "Failed to delete run.", true);
+          renderPastRunsManageList();
+        }
+      } catch (err) {
+        showToast("Network error deleting run.", true);
+        renderPastRunsManageList();
+      }
     }
 
     async function handleDeleteRunClick() {

@@ -293,12 +293,12 @@
               Train Station · Private Build
             </div>
           </div>
-          <!-- True 1:1 Circular Distance Badges -->
+          <!-- 4 Race-Distance Color Dots (5K, 10K, 13.1, 26.2 — Chicago "L" Palette) -->
           <div class="flex items-center gap-1.5" aria-hidden="true">
-            <span class="route-bullet bg-[#A7A9AC] text-[#111111]">5K</span>
-            <span class="route-bullet bg-[#B933AD] text-white">10K</span>
-            <span class="route-bullet bg-[#0039A6] text-white">13.1</span>
-            <span class="route-bullet bg-[#EE352E] text-white">26.2</span>
+            <span class="w-3 h-3 rounded-full bg-[#009B3A] shrink-0" title="5K"></span>
+            <span class="w-3 h-3 rounded-full bg-[#00A1DE] shrink-0" title="10K"></span>
+            <span class="w-3 h-3 rounded-full bg-[#F9461C] shrink-0" title="13.1"></span>
+            <span class="w-3 h-3 rounded-full bg-[#C60C30] shrink-0" title="26.2"></span>
           </div>
         </div>
       </div>
@@ -368,18 +368,18 @@
         <div class="h-[2px] w-full bg-white mb-2.5"></div>
 
         <div class="flex items-center justify-between gap-3">
-          <!-- Brand + True 1:1 Circular Distance Bullets -->
-          <div class="flex items-center gap-3">
+          <!-- Brand + 4 Race-Distance Color Dots (Chicago "L" Palette) -->
+          <div class="flex items-center gap-2.5">
             <a href="#" class="text-white no-underline flex items-center gap-2.5">
               <span class="font-black text-base sm:text-lg tracking-tight">
                 Train Station
               </span>
             </a>
-            <div class="hidden sm:flex items-center gap-1" aria-hidden="true">
-              <span class="route-bullet-sm bg-[#A7A9AC] text-[#111111]">5K</span>
-              <span class="route-bullet-sm bg-[#B933AD] text-white">10K</span>
-              <span class="route-bullet-sm bg-[#0039A6] text-white">13.1</span>
-              <span class="route-bullet-sm bg-[#EE352E] text-white">26.2</span>
+            <div class="flex items-center gap-1.5" aria-hidden="true">
+              <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#009B3A] shrink-0" title="5K"></span>
+              <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#00A1DE] shrink-0" title="10K"></span>
+              <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#F9461C] shrink-0" title="13.1"></span>
+              <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#C60C30] shrink-0" title="26.2"></span>
             </div>
           </div>
 
@@ -424,28 +424,39 @@
 
             <div class="flex items-center gap-2">
               <span id="heroEntryBadge"
-                    class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-[#FCCC0A]/25 text-[#111111] border border-[#111111]/20">
-                <span class="w-2 h-2 rounded-full bg-[#FCCC0A]"></span>
+                    class="inline-flex items-center gap-1.5 bg-[#FCCC0A]/25 border border-[#111111]/20 text-[#111111] text-[11px] font-bold px-2.5 py-1 rounded-full">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#FCCC0A] border border-[#111111]"></span>
                 <span id="heroEntryText">Waiting for Lottery</span>
               </span>
-              <span class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-md bg-[#F7F8F9] border border-[#111111]/15 tabular-nums">
-                Bib <span id="heroBibText">#TBD</span>
+              <span id="heroBibText"
+                    class="bg-[#F7F8F9] border border-[#111111]/20 text-[#111111] text-[11px] font-extrabold px-2.5 py-1 rounded-full tabular-nums">
+                #TBD
               </span>
             </div>
           </div>
 
-          <!-- Hero Title + Description -->
+          <!-- Hero Runner ID & Route Destination + Vestaboard -->
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-            <div class="lg:col-span-6 space-y-2.5">
-              <h1 id="heroTitle" class="text-3xl sm:text-4xl font-black tracking-tight text-[#111111] leading-[1.08]">
-                Amanda’s Road to Sub-4
-              </h1>
-              <p class="text-sm sm:text-base text-[#425466] leading-relaxed max-w-xl">
-                Live training telemetry, tune-up race schedule, and Grant Park mile-by-mile cheering checkpoints for October 10, 2027.
+            <div class="lg:col-span-6 space-y-3">
+              <div class="space-y-2">
+                <h1 id="heroTitle" class="text-3xl sm:text-4xl font-black tracking-tight text-[#111111] leading-none">
+                  Amanda
+                </h1>
+
+                <div class="flex flex-wrap items-center gap-2 pt-0.5">
+                  <span class="route-bullet-sm bg-[#C60C30] text-white" aria-hidden="true">26.2</span>
+                  <span class="text-xs sm:text-sm font-black uppercase tracking-[0.08em] text-[#111111]">
+                    Chicago Sub-4
+                  </span>
+                </div>
+              </div>
+
+              <p class="text-xs sm:text-sm font-semibold text-[#425466]">
+                Grant Park · Oct 10, 2027
               </p>
 
               <!-- Action Row: Send Cheer + Subscribe + Story -->
-              <div class="pt-2 flex flex-wrap items-center gap-2.5">
+              <div class="pt-1.5 flex flex-wrap items-center gap-2.5">
                 <button type="button" id="btnSendCheer" onclick="sendCheer()"
                         class="inline-flex items-center gap-2 bg-[#111111] hover:bg-[#262626] text-white text-xs font-bold uppercase tracking-wider pl-2.5 pr-3.5 py-2 rounded-md transition-colors cursor-pointer">
                   <span class="w-5 h-5 rounded-full bg-[#EE352E] text-white inline-flex items-center justify-center shrink-0" aria-hidden="true">
@@ -682,8 +693,8 @@
           <div class="p-5 space-y-3 flex flex-col justify-between">
             <div class="space-y-1.5">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-extrabold uppercase tracking-wider text-[#0039A6]">Marcus T.</span>
-                <span class="route-bullet-sm bg-[#0039A6] text-white">13.1</span>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-[#F9461C]">Marcus T.</span>
+                <span class="route-bullet-sm bg-[#F9461C] text-white">13.1</span>
               </div>
               <div class="text-base font-black text-[#111111]">Sub-1:25 Brooklyn Half</div>
               <p class="text-xs text-[#425466] leading-relaxed">
@@ -701,8 +712,8 @@
           <div class="p-5 space-y-3 flex flex-col justify-between">
             <div class="space-y-1.5">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-extrabold uppercase tracking-wider text-[#EE352E]">Elena R.</span>
-                <span class="route-bullet-sm bg-[#EE352E] text-white">26.2</span>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-[#C60C30]">Elena R.</span>
+                <span class="route-bullet-sm bg-[#C60C30] text-white">26.2</span>
               </div>
               <div class="text-base font-black text-[#111111]">First Marathon · NYC 2027</div>
               <p class="text-xs text-[#425466] leading-relaxed">
@@ -720,8 +731,8 @@
           <div class="p-5 space-y-3 flex flex-col justify-between">
             <div class="space-y-1.5">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-extrabold uppercase tracking-wider text-[#B933AD]">Devon K.</span>
-                <span class="route-bullet-sm bg-[#B933AD] text-white">10K</span>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-[#00A1DE]">Devon K.</span>
+                <span class="route-bullet-sm bg-[#00A1DE] text-white">10K</span>
               </div>
               <div class="text-base font-black text-[#111111]">Sub-40:00 Queens 10K</div>
               <p class="text-xs text-[#425466] leading-relaxed">
@@ -747,9 +758,16 @@
           <span>Train Station · Live Telemetry Hub</span>
         </div>
         <div class="flex items-center gap-4">
+          <button type="button" onclick="openNotifyModal('Product Updates')" class="font-bold text-[#0039A6] hover:underline cursor-pointer">
+            Product Updates
+          </button>
           <a href="trackrun.html" class="font-bold text-[#111111] hover:text-[#0039A6] no-underline">Logger Portal</a>
-          <button type="button" onclick="lockStationSession()" class="font-semibold text-[#697386] hover:text-[#111111] cursor-pointer">
-            Lock Station
+          <button type="button" onclick="lockStationSession()"
+                  title="Lock Station" aria-label="Lock Station"
+                  class="w-8 h-8 rounded-full bg-[#F7F8F9] hover:bg-[#111111] text-[#111111] hover:text-white border border-[#111111]/20 inline-flex items-center justify-center transition-colors cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4" aria-hidden="true">
+              <path d="M14.5 1A4.5 4.5 0 0010 5.5V9H3a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2h-1.5V5.5a3 3 0 116 0v2.75a.75.75 0 001.5 0V5.5A4.5 4.5 0 0014.5 1z" />
+            </svg>
           </button>
         </div>
       </div>
@@ -768,12 +786,12 @@
       <form onsubmit="submitNotificationSignup(event)" class="p-6 space-y-4">
         <div class="flex items-start justify-between gap-3">
           <div>
-            <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#0039A6]">Milestone Dispatch</div>
+            <div id="notifyModalEyebrow" class="text-[10px] font-extrabold uppercase tracking-wider text-[#0039A6]">Milestone Dispatch</div>
             <h3 id="notifyModalTitle" class="text-lg font-black text-[#111111]">Subscribe to Alerts</h3>
           </div>
           <button type="button" onclick="closeNotifyModal()" class="text-xs font-bold text-[#697386] hover:text-[#111111] px-2 py-1 cursor-pointer">✕</button>
         </div>
-        <p class="text-xs text-[#425466]">
+        <p id="notifyModalDesc" class="text-xs text-[#425466]">
           Get notified when lottery results drop, major long-run milestones hit, and race-day tracking goes live.
         </p>
         <div>
@@ -1145,7 +1163,7 @@
 
       const runnerName = p.Runner_Name || "Amanda";
       document.getElementById("heroEyebrow").textContent = String(p.Race_Title || "2027 BANK OF AMERICA CHICAGO MARATHON").toUpperCase();
-      document.getElementById("heroTitle").textContent = `${runnerName}’s Road to Sub-4`;
+      document.getElementById("heroTitle").textContent = runnerName;
       document.getElementById("heroEntryText").textContent = p.Entry_Status || "Waiting for Lottery";
       document.getElementById("heroBibText").textContent = `#${p.Bib_Number || "TBD"}`;
 
@@ -1176,15 +1194,15 @@
     function getWorkoutBulletHTML(type) {
       const wt = String(type || "").toLowerCase();
       if (wt.includes("long")) {
-        return `<span class="route-bullet-sm bg-[#0039A6] text-white" title="Long Run">LR</span>`;
+        return `<span class="route-bullet-sm bg-[#F9461C] text-white" title="Long Run">LR</span>`;
       }
       if (wt.includes("speed") || wt.includes("tempo") || wt.includes("threshold")) {
-        return `<span class="route-bullet-sm bg-[#B933AD] text-white" title="Speed / Tempo">SP</span>`;
+        return `<span class="route-bullet-sm bg-[#00A1DE] text-white" title="Speed / Tempo">SP</span>`;
       }
       if (wt.includes("race")) {
-        return `<span class="route-bullet-sm bg-[#EE352E] text-white" title="Race">R</span>`;
+        return `<span class="route-bullet-sm bg-[#C60C30] text-white" title="Race">R</span>`;
       }
-      return `<span class="route-bullet-sm bg-[#A7A9AC] text-[#111111]" title="Easy Run">EZ</span>`;
+      return `<span class="route-bullet-sm bg-[#009B3A] text-white" title="Easy Run">EZ</span>`;
     }
 
     function renderTrainingLog(runs) {
@@ -1248,10 +1266,10 @@
 
     function getDistanceBulletHTML(distStr) {
       const d = String(distStr || "").toLowerCase();
-      if (d.includes("26.2")) return `<span class="route-bullet-sm bg-[#EE352E] text-white">26.2</span>`;
-      if (d.includes("13.1")) return `<span class="route-bullet-sm bg-[#0039A6] text-white">13.1</span>`;
-      if (d.includes("6.2") || d.includes("10k")) return `<span class="route-bullet-sm bg-[#B933AD] text-white">10K</span>`;
-      return `<span class="route-bullet-sm bg-[#A7A9AC] text-[#111111]">5K</span>`;
+      if (d.includes("26.2")) return `<span class="route-bullet-sm bg-[#C60C30] text-white">26.2</span>`;
+      if (d.includes("13.1")) return `<span class="route-bullet-sm bg-[#F9461C] text-white">13.1</span>`;
+      if (d.includes("6.2") || d.includes("10k")) return `<span class="route-bullet-sm bg-[#00A1DE] text-white">10K</span>`;
+      return `<span class="route-bullet-sm bg-[#009B3A] text-white">5K</span>`;
     }
 
     function getRaceStatusPill(status) {
@@ -1308,7 +1326,16 @@
 
     function openNotifyModal(source) {
       activeNotifySource = source || "Chicago Marathon Milestones";
-      document.getElementById("notifyModalTitle").textContent = `Alerts: ${activeNotifySource}`;
+      const isProductUpdates = activeNotifySource === "Product Updates";
+      document.getElementById("notifyModalEyebrow").textContent = isProductUpdates
+        ? "Train Station · Platform Changelog"
+        : "Milestone Dispatch";
+      document.getElementById("notifyModalTitle").textContent = isProductUpdates
+        ? "Get Product Updates"
+        : `Alerts: ${activeNotifySource}`;
+      document.getElementById("notifyModalDesc").textContent = isProductUpdates
+        ? "Be first to know when new Train Station features, custom runner hubs, and live telemetry tools launch."
+        : "Get notified when lottery results drop, major long-run milestones hit, and race-day tracking goes live.";
       document.getElementById("notifyModal").classList.remove("hidden");
     }
 
@@ -1430,12 +1457,12 @@
       ctx.fillStyle = "rgba(255, 255, 255, 0.68)";
       ctx.fillText("ROAD TO SUB-4 · TELEMETRY DISPATCH", pad + 36, 252);
 
-      // True 1:1 Distance Circles on Right of Sign
+      // True 1:1 Distance Circles on Right of Sign (Chicago "L" Palette)
       const badges = [
-        { label: "5K", bg: "#A7A9AC", fg: "#111111" },
-        { label: "10K", bg: "#B933AD", fg: "#FFFFFF" },
-        { label: "13.1", bg: "#0039A6", fg: "#FFFFFF" },
-        { label: "26.2", bg: "#EE352E", fg: "#FFFFFF" }
+        { label: "5K", bg: "#009B3A", fg: "#FFFFFF" },
+        { label: "10K", bg: "#00A1DE", fg: "#FFFFFF" },
+        { label: "13.1", bg: "#F9461C", fg: "#FFFFFF" },
+        { label: "26.2", bg: "#C60C30", fg: "#FFFFFF" }
       ];
       badges.forEach((b, idx) => {
         const cx = 1080 - pad - 36 - (3 - idx) * 66 - 26;
