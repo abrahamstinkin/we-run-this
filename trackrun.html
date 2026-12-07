@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>Train Station — Log Run &amp; Race Updates</title>
+  <title>Log Progress</title>
 
   <!-- Google Fonts: Inter (400, 500, 600, 700, 800, 900) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -178,7 +178,7 @@
                 Unlock Telemetry Logger
               </h2>
               <p class="text-xs text-[#425466] leading-relaxed">
-                Enter your shared station passcode to log runs, edit workouts, or update race entries.
+                Enter your runner PIN to log runs, edit workouts, or update race entries.
               </p>
             </div>
 
@@ -194,9 +194,9 @@
 
           <div>
             <label for="runnerPinInput" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1.5">
-              Station Passcode
+              Runner Passcode (PIN)
             </label>
-            <input type="password" id="runnerPinInput" required placeholder="Enter shared passcode"
+            <input type="password" id="runnerPinInput" required placeholder="Enter runner PIN"
                    class="w-full bg-[#F7F8F9] border-2 border-[#111111]/20 rounded-md px-3.5 py-2.5 text-base sm:text-sm font-medium text-[#111111] tracking-wider focus:outline-none focus:bg-white focus:border-[#111111]" />
           </div>
 
@@ -496,6 +496,44 @@
     </div>
   </main>
 
+  <!-- ========================================================================
+       WORKOUT INSTAGRAM STORY PREVIEW MODAL (9:16 · 1080x1920)
+       ======================================================================== -->
+  <div id="workoutStoryModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="station-card w-full max-w-[380px] my-auto">
+      <div class="h-2 w-full flex">
+        <div class="w-2/3 bg-[#FCCC0A]"></div>
+        <div class="w-1/3 bg-[#0039A6]"></div>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#0039A6]">9:16 Workout Card</div>
+            <h3 class="text-lg font-black text-[#111111]">Share Run to Story</h3>
+          </div>
+          <button type="button" onclick="closeWorkoutStoryModal()" class="text-xs font-bold text-[#697386] hover:text-[#111111] px-2 py-1 cursor-pointer">✕</button>
+        </div>
+
+        <div class="bg-[#E5E7EB] p-2.5 rounded-lg border border-[#111111]/15 flex items-center justify-center">
+          <img id="workoutStoryPreviewImg" alt="Workout Story Preview"
+               class="w-full max-w-[215px] aspect-[9/16] rounded-md shadow-lg border border-[#111111]/20 object-cover bg-[#111111]" />
+        </div>
+
+        <div class="space-y-2">
+          <button type="button" onclick="shareWorkoutStory()"
+                  class="station-arrow-btn w-full bg-[#111111] hover:bg-[#262626] text-white text-xs font-bold uppercase tracking-wider py-3 px-4 rounded-md transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer">
+            <span>Share to Story / Save Image</span>
+            <span class="arrow-icon text-[#FCCC0A]">›</span>
+          </button>
+          <p class="text-[11px] text-center text-[#697386]">
+            On mobile, tap <strong class="text-[#111111]">Instagram → Stories</strong> in your share sheet.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxGh2KgigaTSZ_ch4SAhzVu4ENnZ4m-zwE1D9J1CnTuf2_y7WXoi0BXcS7ynTZPw6aVHA/exec";
     let currentRaceMode = "update";
@@ -504,308 +542,233 @@
     let editingRunRowIndex = null;
     let confirmDeletePending = false;
     let lastEditedMetric = "pace";
+    let workoutStoryBlob = null;
 
-    function getScriptUrl() {
-      return APPS_SCRIPT_URL.trim();
+    function escapeHTML(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
-    function showToast(message, isError = false) {
+    function showToast(msg, isError = false) {
       const toast = document.getElementById("toast");
-      const toastMsg = document.getElementById("toastMessage");
-      const toastDot = document.getElementById("toastDot");
-      toastMsg.textContent = message;
-      toastDot.className = isError
+      const dot = document.getElementById("toastDot");
+      document.getElementById("toastMessage").textContent = msg;
+      dot.className = isError
         ? "w-2 h-2 rounded-full bg-[#EE352E] shrink-0"
         : "w-2 h-2 rounded-full bg-[#FCCC0A] shrink-0";
       toast.classList.remove("opacity-0", "translate-y-2");
-      toast.classList.add("opacity-100", "translate-y-0");
-
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => {
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
         toast.classList.add("opacity-0", "translate-y-2");
-        toast.classList.remove("opacity-100", "translate-y-0");
-      }, 3000);
+      }, 3200);
     }
 
+    function getTodayIsoDate() {
+      const d = new Date();
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const dd = String(d.getDate()).padStart(2, "0");
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function formatDisplayDate(isoStr) {
+      if (!isoStr) return "";
+      const parts = isoStr.split("-");
+      if (parts.length !== 3) return isoStr;
+      const dateObj = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      return dateObj.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    }
+
+    /* ========================================================================
+       PASSCODE GATE & SESSION CONTROLS
+       ======================================================================== */
     async function unlockLogger(e) {
       e.preventDefault();
       const pinInput = document.getElementById("runnerPinInput");
       const btn = document.getElementById("btnUnlockLogger");
       const statusBox = document.getElementById("pinGateStatus");
-      const enteredPin = pinInput.value.trim();
-      if (!enteredPin) return;
+      const pin = pinInput.value.trim();
+      if (!pin) return;
 
       btn.disabled = true;
-      btn.textContent = "Checking Passcode...";
+      btn.querySelector("span").textContent = "Verifying...";
       statusBox.classList.add("hidden");
 
       try {
-        const res = await fetch(`${getScriptUrl()}?action=verify_pin&pin=${encodeURIComponent(enteredPin)}`);
+        const res = await fetch(`${APPS_SCRIPT_URL}?action=verify_pin&pin=${encodeURIComponent(pin)}`);
         const data = await res.json();
-        if (!data.ok) {
-          statusBox.textContent = data.error || "Incorrect passcode. Please try again.";
-          statusBox.className = "text-xs rounded-md p-3 border bg-red-50 border-red-200 text-red-700 font-medium";
-          statusBox.classList.remove("hidden");
+        if (data && data.ok) {
+          verifiedPin = pin;
+          sessionStorage.setItem("train_station_runner_pin", pin);
+          document.getElementById("pinGateSection").classList.add("hidden");
+          document.getElementById("unlockedLoggerSection").classList.remove("hidden");
+          loadSheetDataIntoLogger();
           return;
         }
-
-        verifiedPin = enteredPin;
-        document.getElementById("pinGateSection").classList.add("hidden");
-        document.getElementById("unlockedLoggerSection").classList.remove("hidden");
-        loadSheetDataIntoLogger();
+        statusBox.textContent = (data && data.error) || "Incorrect Runner PIN.";
+        statusBox.className = "text-xs rounded-md p-3 border font-medium bg-[#EE352E]/10 border-[#EE352E] text-[#EE352E]";
+        statusBox.classList.remove("hidden");
       } catch (err) {
-        statusBox.textContent = "Network error verifying passcode. Check your connection and try again.";
-        statusBox.className = "text-xs rounded-md p-3 border bg-red-50 border-red-200 text-red-700 font-medium";
+        statusBox.textContent = "Unable to connect to telemetry sheet.";
+        statusBox.className = "text-xs rounded-md p-3 border font-medium bg-[#EE352E]/10 border-[#EE352E] text-[#EE352E]";
         statusBox.classList.remove("hidden");
       } finally {
         btn.disabled = false;
-        btn.innerHTML = `<span>Unlock Logger</span><span class="arrow-icon text-[#FCCC0A]">›</span>`;
+        btn.querySelector("span").textContent = "Unlock Logger";
       }
+    }
+
+    function lockLogger() {
+      verifiedPin = "";
+      sessionStorage.removeItem("train_station_runner_pin");
+      document.getElementById("runnerPinInput").value = "";
+      document.getElementById("unlockedLoggerSection").classList.add("hidden");
+      document.getElementById("pinGateSection").classList.remove("hidden");
+      showToast("Logger locked");
+    }
+
+    function switchLoggerTab(tab) {
+      const panels = { run: "panelRun", race: "panelRace", goal: "panelGoal" };
+      const buttons = { run: "tabBtnRun", race: "tabBtnRace", goal: "tabBtnGoal" };
+
+      Object.keys(panels).forEach((key) => {
+        const isActive = key === tab;
+        document.getElementById(panels[key]).classList.toggle("hidden", !isActive);
+        document.getElementById(buttons[key]).className = isActive
+          ? "bg-[#111111] text-white text-xs font-bold uppercase tracking-wider py-2 px-2 rounded-xs transition-all cursor-pointer"
+          : "text-[#425466] hover:text-[#111111] text-xs font-bold uppercase tracking-wider py-2 px-2 rounded-xs transition-all cursor-pointer";
+      });
+    }
+
+    function setRaceMode(mode) {
+      currentRaceMode = mode;
+      const isUpdate = mode === "update";
+      document.getElementById("existingRaceFields").classList.toggle("hidden", !isUpdate);
+      document.getElementById("newRaceFields").classList.toggle("hidden", isUpdate);
+
+      document.getElementById("raceModeUpdateBtn").className = isUpdate
+        ? "font-bold uppercase tracking-wider text-[11px] text-[#111111] bg-[#FCCC0A] border border-[#111111] px-3 py-1.5 rounded-xs cursor-pointer"
+        : "font-bold uppercase tracking-wider text-[11px] text-[#425466] hover:text-[#111111] bg-[#F7F8F9] border border-[#111111]/20 px-3 py-1.5 rounded-xs cursor-pointer";
+
+      document.getElementById("raceModeAddBtn").className = !isUpdate
+        ? "font-bold uppercase tracking-wider text-[11px] text-[#111111] bg-[#FCCC0A] border border-[#111111] px-3 py-1.5 rounded-xs cursor-pointer"
+        : "font-bold uppercase tracking-wider text-[11px] text-[#425466] hover:text-[#111111] bg-[#F7F8F9] border border-[#111111]/20 px-3 py-1.5 rounded-xs cursor-pointer";
     }
 
     /* ========================================================================
-       DURATION <-> PACE AUTO-CALCULATOR
+       DISTANCE <-> DURATION <-> PACE AUTO-CALCULATOR
        ======================================================================== */
-    function parseTimeToSeconds(str) {
-      const cleaned = String(str || "").replace(/\s*\/mi\s*$/i, "").trim();
-      if (!cleaned) return null;
-      const parts = cleaned.split(":").map((p) => Number(p));
-      if (parts.some((n) => isNaN(n) || n < 0)) return null;
-      if (parts.length === 2) {
-        return parts[0] * 60 + parts[1];
-      }
-      if (parts.length === 3) {
-        return parts[0] * 3600 + parts[1] * 60 + parts[2];
-      }
-      return null;
+    function parseDurationToSeconds(str) {
+      const clean = String(str || "").trim();
+      if (!clean) return NaN;
+      const parts = clean.split(":").map(Number);
+      if (parts.some(isNaN)) return NaN;
+      if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+      if (parts.length === 2) return parts[0] * 60 + parts[1];
+      return NaN;
     }
 
-    function formatSecondsToPace(totalSec) {
-      if (!totalSec || totalSec <= 0 || !isFinite(totalSec)) return "";
-      const rounded = Math.round(totalSec);
-      const mins = Math.floor(rounded / 60);
-      const secs = rounded % 60;
+    function parsePaceToSeconds(str) {
+      const clean = String(str || "").replace(/\/mi/i, "").trim();
+      if (!clean) return NaN;
+      const parts = clean.split(":").map(Number);
+      if (parts.some(isNaN)) return NaN;
+      if (parts.length === 2) return parts[0] * 60 + parts[1];
+      return NaN;
+    }
+
+    function formatSecondsToPace(totalSecs) {
+      if (!isFinite(totalSecs) || totalSecs <= 0) return "";
+      const mins = Math.floor(totalSecs / 60);
+      const secs = Math.round(totalSecs % 60);
+      if (secs === 60) return `${mins + 1}:00`;
       return `${mins}:${String(secs).padStart(2, "0")}`;
     }
 
-    function formatSecondsToDuration(totalSec) {
-      if (!totalSec || totalSec <= 0 || !isFinite(totalSec)) return "";
-      const rounded = Math.round(totalSec);
-      const hrs = Math.floor(rounded / 3600);
-      const mins = Math.floor((rounded % 3600) / 60);
-      const secs = rounded % 60;
+    function formatSecondsToDuration(totalSecs) {
+      if (!isFinite(totalSecs) || totalSecs <= 0) return "";
+      const hrs = Math.floor(totalSecs / 3600);
+      const mins = Math.floor((totalSecs % 3600) / 60);
+      const secs = Math.round(totalSecs % 60);
       if (hrs > 0) {
         return `${hrs}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
       }
       return `${mins}:${String(secs).padStart(2, "0")}`;
     }
 
-    function handleMetricInput(source) {
-      if (source === "duration" || source === "pace") {
-        lastEditedMetric = source;
+    function handleMetricInput(changedField) {
+      if (changedField === "duration" || changedField === "pace") {
+        lastEditedMetric = changedField;
       }
-
       const dist = parseFloat(document.getElementById("runDistance").value);
-      const durationEl = document.getElementById("runDuration");
+      const durEl = document.getElementById("runDuration");
       const paceEl = document.getElementById("runPace");
 
       if (!dist || dist <= 0) return;
 
-      if (source === "duration" || (source === "distance" && lastEditedMetric === "duration")) {
-        const durSec = parseTimeToSeconds(durationEl.value);
-        if (durSec && durSec > 0) {
-          paceEl.value = formatSecondsToPace(durSec / dist);
+      if (changedField === "duration" || (changedField === "distance" && lastEditedMetric === "duration")) {
+        const durSecs = parseDurationToSeconds(durEl.value);
+        if (durSecs > 0) {
+          paceEl.value = formatSecondsToPace(durSecs / dist);
         }
-      } else if (source === "pace" || (source === "distance" && lastEditedMetric === "pace")) {
-        const paceSec = parseTimeToSeconds(paceEl.value);
-        if (paceSec && paceSec > 0) {
-          durationEl.value = formatSecondsToDuration(paceSec * dist);
+      } else if (changedField === "pace" || (changedField === "distance" && lastEditedMetric === "pace")) {
+        const paceSecs = parsePaceToSeconds(paceEl.value);
+        if (paceSecs > 0) {
+          durEl.value = formatSecondsToDuration(paceSecs * dist);
         }
       }
     }
 
-    function lockLogger() {
-      verifiedPin = "";
-      cancelEditRun();
-      document.getElementById("runnerPinInput").value = "";
-      document.getElementById("unlockedLoggerSection").classList.add("hidden");
-      document.getElementById("pinGateSection").classList.remove("hidden");
+    /* ========================================================================
+       LOAD SHEET DATA, PAST RUNS LIST & EDIT/DELETE CONTROLS
+       ======================================================================== */
+    function getWorkoutBullet(type) {
+      const wt = String(type || "").toLowerCase();
+      if (wt.includes("long")) return `<span class="route-bullet-sm bg-[#0039A6] text-white">LR</span>`;
+      if (wt.includes("speed") || wt.includes("tempo") || wt.includes("threshold")) return `<span class="route-bullet-sm bg-[#B933AD] text-white">SP</span>`;
+      if (wt.includes("race")) return `<span class="route-bullet-sm bg-[#EE352E] text-white">R</span>`;
+      return `<span class="route-bullet-sm bg-[#A7A9AC] text-[#111111]">EZ</span>`;
     }
 
-    function escapeHTML(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
-
-    function getTodayIsoDate() {
-      const today = new Date();
-      const yyyy = today.getFullYear();
-      const mm = String(today.getMonth() + 1).padStart(2, "0");
-      const dd = String(today.getDate()).padStart(2, "0");
-      return `${yyyy}-${mm}-${dd}`;
-    }
-
-    function parseDisplayDateToIso(displayStr) {
-      if (!displayStr) return getTodayIsoDate();
-      if (/^\d{4}-\d{2}-\d{2}$/.test(displayStr.trim())) return displayStr.trim();
-      const currentYear = new Date().getFullYear();
-      const parsed = new Date(`${displayStr.trim()}, ${currentYear}`);
-      if (!isNaN(parsed.getTime())) {
-        const yyyy = parsed.getFullYear();
-        const mm = String(parsed.getMonth() + 1).padStart(2, "0");
-        const dd = String(parsed.getDate()).padStart(2, "0");
-        return `${yyyy}-${mm}-${dd}`;
-      }
-      return getTodayIsoDate();
-    }
-
-    function getWorkoutBullet(workoutType) {
-      const t = String(workoutType || "").toLowerCase();
-      if (t.includes("long")) {
-        return `<span class="route-bullet-sm bg-[#0039A6] text-white" title="Long Run">LR</span>`;
-      }
-      if (t.includes("speed") || t.includes("tempo") || t.includes("threshold")) {
-        return `<span class="route-bullet-sm bg-[#B933AD] text-white" title="Speedwork / Tempo">SP</span>`;
-      }
-      if (t.includes("race")) {
-        return `<span class="route-bullet-sm bg-[#EE352E] text-white" title="Race">R</span>`;
-      }
-      return `<span class="route-bullet-sm bg-[#A7A9AC] text-[#111111]" title="Easy / Aerobic Run">EZ</span>`;
-    }
-
-    function startEditRun(idx) {
-      const run = loadedTrainingRuns[idx];
-      if (!run) return;
-
-      editingRunRowIndex = Number(run._rowIndex) || (idx + 2);
-      resetDeleteButtonState();
-
-      document.getElementById("runDate").value = parseDisplayDateToIso(run.Date);
-      const typeSelect = document.getElementById("runType");
-      const matchingOption = Array.from(typeSelect.options).find(
-        (opt) => opt.value.toLowerCase() === String(run.Workout_Type || "").trim().toLowerCase()
-      );
-      if (matchingOption) typeSelect.value = matchingOption.value;
-
-      const distNum = parseFloat(String(run.Distance_Miles || "").replace(/[^0-9.]/g, ""));
-      const cleanPace = String(run.Avg_Pace || "").replace(/\s*\/mi\s*$/i, "").trim();
-      document.getElementById("runDistance").value = !isNaN(distNum) ? distNum : "";
-      document.getElementById("runPace").value = cleanPace;
-
-      const paceSec = parseTimeToSeconds(cleanPace);
-      document.getElementById("runDuration").value =
-        !isNaN(distNum) && distNum > 0 && paceSec ? formatSecondsToDuration(paceSec * distNum) : "";
-
-      document.getElementById("runTitle").value = run.Workout_Title || "";
-      document.getElementById("runNotes").value = run.Notes || "";
-
-      const banner = document.getElementById("editRunBanner");
-      banner.classList.remove("hidden");
-      banner.classList.add("flex");
-      document.getElementById("editRunBannerText").textContent = `Editing: ${run.Workout_Title || "Past Run"} (${run.Date})`;
-      document.getElementById("btnSubmitRun").innerHTML = `<span>Update Run in Training Log</span><span class="arrow-icon text-[#FCCC0A]">›</span>`;
-
-      renderPastRunsManageList();
-      document.getElementById("panelRun").scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-
-    function resetDeleteButtonState() {
-      confirmDeletePending = false;
-      const delBtn = document.getElementById("btnDeleteRun");
-      if (delBtn) {
-        delBtn.textContent = "Delete";
-        delBtn.className =
-          "font-bold uppercase tracking-wider text-[11px] text-[#EE352E] hover:text-white bg-white hover:bg-[#EE352E] border border-[#EE352E] px-2 py-0.5 rounded-xs transition-colors cursor-pointer";
-      }
-    }
-
-    async function handleDeleteRunClick() {
-      if (editingRunRowIndex === null) return;
-      const delBtn = document.getElementById("btnDeleteRun");
-
-      if (!confirmDeletePending) {
-        confirmDeletePending = true;
-        delBtn.textContent = "Confirm Delete?";
-        delBtn.className =
-          "font-bold uppercase tracking-wider text-[11px] text-white bg-[#EE352E] hover:bg-[#d12922] border border-[#111111] px-2.5 py-0.5 rounded-xs transition-colors cursor-pointer";
-        return;
-      }
-
-      const rowToDelete = editingRunRowIndex;
-      delBtn.disabled = true;
-      delBtn.textContent = "Deleting...";
-
+    async function loadSheetDataIntoLogger() {
       try {
-        const res = await fetch(getScriptUrl(), {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "delete_run",
-            rowIndex: rowToDelete,
-            pin: verifiedPin
-          })
-        });
+        const res = await fetch(APPS_SCRIPT_URL);
         const data = await res.json();
-        if (!data.ok) {
-          showToast(data.error || "Failed to delete run", true);
-          resetDeleteButtonState();
-          return;
+        if (!data || !data.ok) return;
+
+        loadedTrainingRuns = data.training || [];
+        renderPastRunsManageList();
+
+        if (data.profile) {
+          const p = data.profile;
+          if (p.Entry_Status) document.getElementById("goalEntryStatus").value = p.Entry_Status;
+          if (p.Bib_Number) document.getElementById("goalBibNumber").value = p.Bib_Number;
+          if (p.Projected_Time) document.getElementById("goalProjectedTime").value = p.Projected_Time;
+          if (p.Target_Miles) document.getElementById("goalTargetMiles").value = p.Target_Miles;
         }
-
-        showToast("Deleted run from Training Log");
-        appendRecentConfirmation(`Deleted logged run (Row ${rowToDelete})`);
-        cancelEditRun();
-        loadSheetDataIntoLogger();
       } catch (err) {
-        showToast("Network error deleting run", true);
-        resetDeleteButtonState();
-      } finally {
-        if (delBtn) delBtn.disabled = false;
+        console.warn("Could not pre-populate sheet data:", err);
       }
-    }
-
-    function cancelEditRun() {
-      editingRunRowIndex = null;
-      resetDeleteButtonState();
-      const banner = document.getElementById("editRunBanner");
-      if (banner) {
-        banner.classList.add("hidden");
-        banner.classList.remove("flex");
-      }
-      const btn = document.getElementById("btnSubmitRun");
-      if (btn) btn.innerHTML = `<span>Save Run to Training Log</span><span class="arrow-icon text-[#FCCC0A]">›</span>`;
-
-      document.getElementById("runDate").value = getTodayIsoDate();
-      document.getElementById("runDistance").value = "";
-      document.getElementById("runDuration").value = "";
-      document.getElementById("runPace").value = "";
-      document.getElementById("runTitle").value = "";
-      document.getElementById("runNotes").value = "";
-      renderPastRunsManageList();
     }
 
     function renderPastRunsManageList() {
-      const container = document.getElementById("pastRunsManageList");
+      const list = document.getElementById("pastRunsManageList");
       if (!loadedTrainingRuns.length) {
-        container.innerHTML = `<div class="py-3 text-xs text-[#697386]">No logged runs found yet.</div>`;
+        list.innerHTML = `<div class="py-3 text-xs text-[#697386]">No logged runs yet.</div>`;
         return;
       }
 
-      container.innerHTML = loadedTrainingRuns
+      list.innerHTML = loadedTrainingRuns
         .map((run, idx) => {
-          const rowIndex = Number(run._rowIndex) || (idx + 2);
-          const isEditing = editingRunRowIndex === rowIndex;
-          const rowBgClass = isEditing
-            ? "bg-[#FCCC0A]/20 border border-[#111111] px-3 my-1 rounded-md"
-            : "px-1";
-          const btnClass = isEditing
-            ? "shrink-0 text-[11px] font-extrabold uppercase tracking-wider text-[#111111] bg-[#FCCC0A] border border-[#111111] px-2.5 py-1 rounded-xs cursor-default"
-            : "shrink-0 text-[11px] font-bold uppercase tracking-wider text-[#111111] hover:text-white bg-[#F7F8F9] hover:bg-[#111111] border border-[#111111]/25 px-2.5 py-1 rounded-xs transition-colors cursor-pointer";
-          const btnLabel = isEditing ? "Editing" : "Edit";
+          const isBeingEdited = editingRunRowIndex === run._rowIndex;
+          const rowBgClass = isBeingEdited ? "bg-[#FCCC0A]/20 px-2 rounded-xs" : "";
+          const btnClass = isBeingEdited
+            ? "text-[11px] font-extrabold uppercase tracking-wider text-[#111111] bg-[#FCCC0A] border border-[#111111] px-2.5 py-1 rounded-xs cursor-pointer"
+            : "text-[11px] font-bold uppercase tracking-wider text-[#111111] hover:bg-[#111111] hover:text-white bg-[#F7F8F9] border border-[#111111]/20 px-2.5 py-1 rounded-xs transition-colors cursor-pointer";
+          const btnLabel = isBeingEdited ? "Editing" : "Edit";
 
           return `
             <div class="py-2.5 flex items-center justify-between gap-3 transition-colors ${rowBgClass}">
@@ -818,121 +781,142 @@
                   </div>
                 </div>
               </div>
-              <button type="button" onclick="startEditRun(${idx})"
-                      class="${btnClass}">
-                ${btnLabel}
-              </button>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="openWorkoutStoryModal(${idx})"
+                        title="Share to Instagram Story"
+                        aria-label="Share to Instagram Story"
+                        class="inline-flex items-center justify-center text-[#111111] bg-[#FCCC0A] hover:bg-[#ffe047] border border-[#111111]/25 p-1.5 rounded-xs transition-colors cursor-pointer">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5" aria-hidden="true">
+                    <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+                  </svg>
+                </button>
+                <button type="button" onclick="startEditRun(${idx})"
+                        class="${btnClass}">
+                  ${btnLabel}
+                </button>
+              </div>
             </div>
           `;
         })
         .join("");
     }
 
-    function switchLoggerTab(tab) {
-      const tabs = ["run", "race", "goal"];
-      tabs.forEach((t) => {
-        const btn = document.getElementById(`tabBtn${t.charAt(0).toUpperCase() + t.slice(1)}`);
-        const panel = document.getElementById(`panel${t.charAt(0).toUpperCase() + t.slice(1)}`);
-        if (t === tab) {
-          btn.className = "bg-[#111111] text-white text-xs font-bold uppercase tracking-wider py-2 px-2 rounded-xs transition-all cursor-pointer";
-          panel.classList.remove("hidden");
-        } else {
-          btn.className = "text-[#425466] hover:text-[#111111] text-xs font-bold uppercase tracking-wider py-2 px-2 rounded-xs transition-all cursor-pointer";
-          panel.classList.add("hidden");
-        }
-      });
+    function startEditRun(idx) {
+      const run = loadedTrainingRuns[idx];
+      if (!run) return;
+
+      editingRunRowIndex = run._rowIndex;
+      confirmDeletePending = false;
+      document.getElementById("btnDeleteRun").textContent = "Delete";
+
+      const distNum = parseFloat(String(run.Distance_Miles || "").replace(/[^0-9.]/g, ""));
+      document.getElementById("runDistance").value = isNaN(distNum) ? "" : distNum;
+      document.getElementById("runPace").value = String(run.Avg_Pace || "").replace(/\/mi/i, "").trim();
+      document.getElementById("runDuration").value = "";
+      document.getElementById("runTitle").value = run.Workout_Title || "";
+      document.getElementById("runNotes").value = run.Notes || "";
+      if (run.Workout_Type) document.getElementById("runType").value = run.Workout_Type;
+
+      document.getElementById("editRunBannerText").textContent = `Editing: ${run.Workout_Title || run.Date}`;
+      document.getElementById("editRunBanner").classList.remove("hidden");
+      document.getElementById("editRunBanner").classList.add("flex");
+      document.getElementById("btnSubmitRun").querySelector("span").textContent = "Update Run in Training Log";
+
+      renderPastRunsManageList();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function setRaceMode(mode) {
-      currentRaceMode = mode;
-      const updBtn = document.getElementById("raceModeUpdateBtn");
-      const addBtn = document.getElementById("raceModeAddBtn");
-      const existingFields = document.getElementById("existingRaceFields");
-      const newFields = document.getElementById("newRaceFields");
+    function cancelEditRun() {
+      editingRunRowIndex = null;
+      confirmDeletePending = false;
+      document.getElementById("btnDeleteRun").textContent = "Delete";
+      document.getElementById("editRunBanner").classList.add("hidden");
+      document.getElementById("editRunBanner").classList.remove("flex");
+      document.getElementById("btnSubmitRun").querySelector("span").textContent = "Save Run to Training Log";
+      document.getElementById("runDistance").value = "";
+      document.getElementById("runDuration").value = "";
+      document.getElementById("runPace").value = "";
+      document.getElementById("runTitle").value = "";
+      document.getElementById("runNotes").value = "";
+      renderPastRunsManageList();
+    }
 
-      if (mode === "update") {
-        updBtn.className = "font-bold uppercase tracking-wider text-[11px] text-[#111111] bg-[#FCCC0A] border border-[#111111] px-3 py-1.5 rounded-xs cursor-pointer";
-        addBtn.className = "font-bold uppercase tracking-wider text-[11px] text-[#425466] hover:text-[#111111] bg-[#F7F8F9] border border-[#111111]/20 px-3 py-1.5 rounded-xs cursor-pointer";
-        existingFields.classList.remove("hidden");
-        newFields.classList.add("hidden");
-      } else {
-        addBtn.className = "font-bold uppercase tracking-wider text-[11px] text-[#111111] bg-[#FCCC0A] border border-[#111111] px-3 py-1.5 rounded-xs cursor-pointer";
-        updBtn.className = "font-bold uppercase tracking-wider text-[11px] text-[#425466] hover:text-[#111111] bg-[#F7F8F9] border border-[#111111]/20 px-3 py-1.5 rounded-xs cursor-pointer";
-        newFields.classList.remove("hidden");
-        existingFields.classList.add("hidden");
+    async function handleDeleteRunClick() {
+      if (!editingRunRowIndex) return;
+      const btn = document.getElementById("btnDeleteRun");
+
+      if (!confirmDeletePending) {
+        confirmDeletePending = true;
+        btn.textContent = "Confirm Delete?";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Deleting...";
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "delete_run",
+            pin: verifiedPin,
+            rowIndex: editingRunRowIndex
+          })
+        });
+        const data = await res.json();
+        if (data && data.ok) {
+          showToast("Run deleted from training log.");
+          cancelEditRun();
+          loadSheetDataIntoLogger();
+        } else {
+          showToast((data && data.error) || "Failed to delete run.", true);
+        }
+      } catch (err) {
+        showToast("Network error deleting run.", true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Delete";
+        confirmDeletePending = false;
       }
     }
 
-    function formatDisplayDate(isoDateStr) {
-      if (!isoDateStr) return "";
-      const [y, m, d] = isoDateStr.split("-").map(Number);
-      const dateObj = new Date(y, m - 1, d);
-      return dateObj.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-    }
-
-    function appendRecentConfirmation(summaryText) {
+    /* ========================================================================
+       FORM SUBMISSIONS (RUN, RACE, GOAL & BIB)
+       ======================================================================== */
+    function appendRecentConfirmation(text) {
       const card = document.getElementById("recentSubmissionsCard");
       const list = document.getElementById("recentSubmissionsList");
       card.classList.remove("hidden");
       const li = document.createElement("li");
-      li.className = "flex items-center justify-between bg-[#F7F8F9] px-3 py-2 rounded-xs border border-[#111111]/15";
-      li.innerHTML = `<span class="font-bold text-[#111111]">${escapeHTML(summaryText)}</span><span class="text-[10px] font-extrabold uppercase tracking-wider text-[#00933C]">SYNCED</span>`;
+      li.textContent = `• ${text}`;
       list.prepend(li);
-    }
-
-    async function postToSheet(payload, buttonId, defaultBtnHtml) {
-      const url = getScriptUrl();
-      if (!verifiedPin) {
-        showToast("Please unlock with your Station Passcode first", true);
-        return false;
-      }
-
-      const btn = document.getElementById(buttonId);
-      btn.disabled = true;
-      btn.textContent = "Saving...";
-
-      try {
-        const res = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ ...payload, pin: verifiedPin })
-        });
-        const data = await res.json();
-        if (!data.ok) {
-          showToast(data.error || "Failed to update sheet", true);
-          return false;
-        }
-        return true;
-      } catch (err) {
-        showToast("Network error reaching Apps Script", true);
-        return false;
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = defaultBtnHtml;
-      }
     }
 
     async function submitRunLog(e) {
       e.preventDefault();
+      const btn = document.getElementById("btnSubmitRun");
       const rawDate = document.getElementById("runDate").value;
       const workoutType = document.getElementById("runType").value;
       const distanceNum = parseFloat(document.getElementById("runDistance").value);
       let paceRaw = document.getElementById("runPace").value.trim();
       if (paceRaw && !paceRaw.includes("/mi")) paceRaw = `${paceRaw} /mi`;
 
-      const customTitle = document.getElementById("runTitle").value.trim();
-      const workoutTitle = customTitle || `${workoutType} Session`;
+      const workoutTitle = document.getElementById("runTitle").value.trim() || `${workoutType} (${distanceNum} mi)`;
       const notes = document.getElementById("runNotes").value.trim();
       const formattedDate = formatDisplayDate(rawDate);
+      const isEditing = Boolean(editingRunRowIndex);
 
-      const isEditing = editingRunRowIndex !== null;
-      const defaultBtnHtml = isEditing
-        ? `<span>Update Run in Training Log</span><span class="arrow-icon text-[#FCCC0A]">›</span>`
-        : `<span>Save Run to Training Log</span><span class="arrow-icon text-[#FCCC0A]">›</span>`;
+      btn.disabled = true;
+      btn.querySelector("span").textContent = isEditing ? "Updating..." : "Saving...";
 
-      const payload = isEditing
-        ? {
-            action: "edit_run",
+      let ok = false;
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: isEditing ? "edit_run" : "log_run",
+            pin: verifiedPin,
             rowIndex: editingRunRowIndex,
             Date: formattedDate,
             Workout_Title: workoutTitle,
@@ -940,19 +924,17 @@
             Avg_Pace: paceRaw,
             Workout_Type: workoutType,
             Notes: notes
-          }
-        : {
-            action: "log_run",
-            Date: formattedDate,
-            Workout_Title: workoutTitle,
-            Distance_Miles: `${distanceNum} mi`,
-            Distance_Numeric: distanceNum,
-            Avg_Pace: paceRaw,
-            Workout_Type: workoutType,
-            Notes: notes
-          };
-
-      const ok = await postToSheet(payload, "btnSubmitRun", defaultBtnHtml);
+          })
+        });
+        const data = await res.json();
+        ok = Boolean(data && data.ok);
+        if (!ok) showToast((data && data.error) || "Error saving run.", true);
+      } catch (err) {
+        showToast("Network error saving run.", true);
+      } finally {
+        btn.disabled = false;
+        btn.querySelector("span").textContent = isEditing ? "Update Run in Training Log" : "Save Run to Training Log";
+      }
 
       if (ok) {
         if (isEditing) {
@@ -962,6 +944,14 @@
         } else {
           showToast(`Logged ${distanceNum} mi (${workoutType})!`);
           appendRecentConfirmation(`${formattedDate} · ${workoutTitle} (${distanceNum} mi @ ${paceRaw})`);
+          openWorkoutStoryForRun({
+            Date: formattedDate,
+            Workout_Title: workoutTitle,
+            Distance_Miles: `${distanceNum} mi`,
+            Avg_Pace: paceRaw,
+            Workout_Type: workoutType,
+            Notes: notes
+          });
           document.getElementById("runDistance").value = "";
           document.getElementById("runDuration").value = "";
           document.getElementById("runPace").value = "";
@@ -974,120 +964,330 @@
 
     async function submitRaceUpdate(e) {
       e.preventDefault();
+      const btn = document.getElementById("btnSubmitRace");
       const statusVal = document.getElementById("raceStatusSelect").value;
-      const timeVal = document.getElementById("raceGoalTime").value.trim();
-      const sheetStatus = statusVal === "Completed" ? "PAST" : "UPCOMING";
+      const goalTime = document.getElementById("raceGoalTime").value.trim();
 
       let payload;
-      let eventName;
-
       if (currentRaceMode === "update") {
-        eventName = document.getElementById("existingRaceSelect").value;
+        const eventName = document.getElementById("existingRaceSelect").value;
         payload = {
           action: "update_race",
+          pin: verifiedPin,
           Event_Name: eventName,
-          Status: sheetStatus,
+          Status: statusVal === "Completed" ? "COMPLETED" : "UPCOMING",
           Race_Status: statusVal,
-          Time_Value: timeVal || undefined
+          Time_Value: goalTime || undefined
         };
       } else {
-        eventName = document.getElementById("newRaceName").value.trim();
+        const eventName = document.getElementById("newRaceName").value.trim();
         const raceDate = document.getElementById("newRaceDate").value.trim();
         const distance = document.getElementById("newRaceDistance").value;
-        if (!eventName || !raceDate) {
-          showToast("Enter race name and date", true);
-          return;
-        }
+        if (!eventName) return;
         payload = {
           action: "add_race",
-          Status: sheetStatus,
+          pin: verifiedPin,
+          Status: statusVal === "Completed" ? "COMPLETED" : "UPCOMING",
           Event_Name: eventName,
           Date: raceDate,
           Distance: distance,
-          Time_Value: timeVal || "TBD",
-          Pace_Value: "--",
-          Race_Status: statusVal,
-          Badge: statusVal === "Completed" ? "Completed" : ""
+          Time_Value: goalTime || "TBD",
+          Race_Status: statusVal
         };
       }
 
-      const ok = await postToSheet(
-        payload,
-        "btnSubmitRace",
-        `<span>Save Race Update</span><span class="arrow-icon text-[#FCCC0A]">›</span>`
-      );
-      if (ok) {
-        showToast(`Updated ${eventName} → ${statusVal}`);
-        appendRecentConfirmation(`${eventName} · ${statusVal}`);
-        loadSheetDataIntoLogger();
+      btn.disabled = true;
+      btn.querySelector("span").textContent = "Saving...";
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data && data.ok) {
+          showToast(`Saved ${payload.Event_Name} (${statusVal})!`);
+          appendRecentConfirmation(`Race: ${payload.Event_Name} → ${statusVal}`);
+          document.getElementById("newRaceName").value = "";
+          document.getElementById("newRaceDate").value = "";
+          document.getElementById("raceGoalTime").value = "";
+        } else {
+          showToast((data && data.error) || "Error updating race.", true);
+        }
+      } catch (err) {
+        showToast("Network error updating race.", true);
+      } finally {
+        btn.disabled = false;
+        btn.querySelector("span").textContent = "Save Race Update";
       }
     }
 
     async function submitGoalUpdate(e) {
       e.preventDefault();
+      const btn = document.getElementById("btnSubmitGoal");
       const entryStatus = document.getElementById("goalEntryStatus").value;
       const bibNumber = document.getElementById("goalBibNumber").value.trim();
       const projectedTime = document.getElementById("goalProjectedTime").value.trim();
       const targetMiles = document.getElementById("goalTargetMiles").value.trim();
 
-      const payload = {
-        action: "update_profile",
-        Entry_Status: entryStatus,
-        Bib_Number: bibNumber || undefined,
-        Projected_Time: projectedTime || undefined,
-        Target_Miles: targetMiles ? Number(targetMiles) : undefined
-      };
-
-      const ok = await postToSheet(
-        payload,
-        "btnSubmitGoal",
-        `<span>Update Chicago Goal &amp; Bib</span><span class="arrow-icon text-[#FCCC0A]">›</span>`
-      );
-      if (ok) {
-        showToast("Updated Chicago goal & bib status!");
-        appendRecentConfirmation(`Chicago Status: ${entryStatus}${bibNumber ? ` · Bib #${bibNumber}` : ""}`);
+      btn.disabled = true;
+      btn.querySelector("span").textContent = "Updating...";
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "update_profile",
+            pin: verifiedPin,
+            Entry_Status: entryStatus,
+            Bib_Number: bibNumber || undefined,
+            Projected_Time: projectedTime || undefined,
+            Target_Miles: targetMiles || undefined
+          })
+        });
+        const data = await res.json();
+        if (data && data.ok) {
+          showToast("Chicago Goal & Bib updated!");
+          appendRecentConfirmation(`Profile: ${entryStatus}${bibNumber ? ` · Bib #${bibNumber}` : ""}`);
+        } else {
+          showToast((data && data.error) || "Error updating goal.", true);
+        }
+      } catch (err) {
+        showToast("Network error updating goal.", true);
+      } finally {
+        btn.disabled = false;
+        btn.querySelector("span").textContent = "Update Chicago Goal & Bib";
       }
     }
 
-    async function loadSheetDataIntoLogger() {
-      const url = getScriptUrl();
-      if (!url) return;
-      try {
-        const res = await fetch(url);
-        const data = await res.json();
-        if (data.ok) {
-          if (data.profile) {
-            if (data.profile.Entry_Status) {
-              document.getElementById("goalEntryStatus").value = data.profile.Entry_Status;
-            }
-            if (data.profile.Bib_Number) {
-              document.getElementById("goalBibNumber").value = data.profile.Bib_Number;
-            }
-            if (data.profile.Projected_Time) {
-              document.getElementById("goalProjectedTime").value = data.profile.Projected_Time;
-            }
-            if (data.profile.Target_Miles) {
-              document.getElementById("goalTargetMiles").value = data.profile.Target_Miles;
-            }
-          }
-          if (Array.isArray(data.races) && data.races.length) {
-            const select = document.getElementById("existingRaceSelect");
-            select.innerHTML = data.races
-              .map((r) => `<option value="${r.Event_Name.replace(/"/g, '&quot;')}">${r.Event_Name} (${r.Race_Status || r.Status})</option>`)
-              .join("");
-          }
-          if (Array.isArray(data.training)) {
-            loadedTrainingRuns = data.training;
-            renderPastRunsManageList();
-          }
-        }
-      } catch (err) {
-        console.warn("Could not pre-populate sheet data:", err);
+    /* ========================================================================
+       9:16 WORKOUT INSTAGRAM STORY GENERATOR
+       ======================================================================== */
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function openWorkoutStoryModal(idx) {
+      const run = loadedTrainingRuns[idx];
+      if (!run) return;
+      openWorkoutStoryForRun(run);
+    }
+
+    function openWorkoutStoryForRun(run) {
+      document.getElementById("workoutStoryModal").classList.remove("hidden");
+
+      const canvas = document.createElement("canvas");
+      canvas.width = 1080;
+      canvas.height = 1920;
+      const ctx = canvas.getContext("2d");
+
+      // Ceramic Tile Wall
+      ctx.fillStyle = "#F7F8F9";
+      ctx.fillRect(0, 0, 1080, 1920);
+      ctx.strokeStyle = "rgba(17, 17, 17, 0.06)";
+      ctx.lineWidth = 2;
+      for (let x = 0; x <= 1080; x += 144) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, 1920);
+        ctx.stroke();
       }
+      for (let y = 0; y <= 1920; y += 72) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(1080, y);
+        ctx.stroke();
+      }
+
+      const pad = 72;
+      const cardW = 1080 - pad * 2;
+
+      // Vignelli Matte-Black Header
+      drawRoundRect(ctx, pad, 140, cardW, 168, 22);
+      ctx.fillStyle = "#111111";
+      ctx.fill();
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(pad + 36, 168, cardW - 72, 4);
+
+      ctx.font = "900 44px Inter, -apple-system, sans-serif";
+      ctx.fillStyle = "#FFFFFF";
+      ctx.textAlign = "left";
+      ctx.fillText("Train Station", pad + 36, 234);
+
+      ctx.font = "700 20px Inter, -apple-system, sans-serif";
+      ctx.fillStyle = "rgba(255, 255, 255, 0.68)";
+      ctx.fillText("WORKOUT LOGGED · CHICAGO SUB-4 BUILD", pad + 36, 272);
+
+      // Workout Type Circular Bullet
+      const wt = String(run.Workout_Type || "").toLowerCase();
+      let bulletCode = "EZ";
+      let bulletBg = "#A7A9AC";
+      let bulletFg = "#111111";
+      if (wt.includes("long")) { bulletCode = "LR"; bulletBg = "#0039A6"; bulletFg = "#FFFFFF"; }
+      else if (wt.includes("speed") || wt.includes("tempo") || wt.includes("threshold")) { bulletCode = "SP"; bulletBg = "#B933AD"; bulletFg = "#FFFFFF"; }
+      else if (wt.includes("race")) { bulletCode = "R"; bulletBg = "#EE352E"; bulletFg = "#FFFFFF"; }
+
+      ctx.beginPath();
+      ctx.arc(1080 - pad - 74, 232, 38, 0, Math.PI * 2);
+      ctx.fillStyle = bulletBg;
+      ctx.fill();
+      ctx.font = "900 24px Inter, -apple-system, sans-serif";
+      ctx.fillStyle = bulletFg;
+      ctx.textAlign = "center";
+      ctx.fillText(bulletCode, 1080 - pad - 74, 241);
+
+      // Main Workout Card
+      const cardY = 350;
+      const cardH = 1230;
+      drawRoundRect(ctx, pad, cardY, cardW, cardH, 24);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = "#111111";
+      ctx.stroke();
+
+      ctx.save();
+      drawRoundRect(ctx, pad, cardY, cardW, cardH, 24);
+      ctx.clip();
+      ctx.fillStyle = "#FCCC0A";
+      ctx.fillRect(pad, cardY, cardW * 0.67, 22);
+      ctx.fillStyle = "#0039A6";
+      ctx.fillRect(pad + cardW * 0.67, cardY, cardW * 0.33, 22);
+      ctx.restore();
+
+      const innerX = pad + 56;
+      const innerW = cardW - 112;
+
+      ctx.textAlign = "left";
+      ctx.font = "800 24px Inter, -apple-system, sans-serif";
+      ctx.fillStyle = "#0039A6";
+      ctx.fillText(`${String(run.Date || "TODAY").toUpperCase()} · ${String(run.Workout_Type || "TRAINING RUN").toUpperCase()}`, innerX, cardY + 100);
+
+      ctx.font = "900 56px Inter, -apple-system, sans-serif";
+      ctx.fillStyle = "#111111";
+      ctx.fillText(String(run.Workout_Title || "Training Run").slice(0, 22), innerX, cardY + 178);
+
+      // Big Distance Box
+      drawRoundRect(ctx, innerX, cardY + 230, innerW, 380, 20);
+      ctx.fillStyle = "#111111";
+      ctx.fill();
+
+      ctx.font = "800 24px Inter, -apple-system, sans-serif";
+      ctx.fillStyle = "#FCCC0A";
+      ctx.fillText("DISTANCE COMPLETED", innerX + 44, cardY + 295);
+
+      ctx.font = "900 176px Inter, -apple-system, sans-serif";
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillText(String(run.Distance_Miles || "8.5 mi"), innerX + 44, cardY + 485);
+
+      // Pace & Goal Row
+      const rowY = cardY + 650;
+      const halfW = (innerW - 28) / 2;
+
+      drawRoundRect(ctx, innerX, rowY, halfW, 250, 18);
+      ctx.fillStyle = "#F7F8F9";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(17,17,17,0.16)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.font = "800 22px Inter, -apple-system, sans-serif";
+      ctx.fillStyle = "#697386";
+      ctx.fillText("AVERAGE PACE", innerX + 34, rowY + 56);
+      ctx.font = "900 68px Inter, -apple-system, sans-serif";
+      ctx.fillStyle = "#00933C";
+      ctx.fillText(String(run.Avg_Pace || "9:00 /mi"), innerX + 34, rowY + 148);
+
+      const rightX = innerX + halfW + 28;
+      drawRoundRect(ctx, rightX, rowY, halfW, 250, 18);
+      ctx.fillStyle = "#F7F8F9";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(17,17,17,0.16)";
+      ctx.stroke();
+
+      ctx.font = "800 22px Inter, -apple-system, sans-serif";
+      ctx.fillStyle = "#697386";
+      ctx.fillText("MARATHON TARGET", rightX + 34, rowY + 56);
+      ctx.font = "900 68px Inter, -apple-system, sans-serif";
+      ctx.fillStyle = "#111111";
+      ctx.fillText("3:59:59", rightX + 34, rowY + 148);
+
+      if (run.Notes) {
+        drawRoundRect(ctx, innerX, cardY + 940, innerW, 180, 18);
+        ctx.fillStyle = "#F7F8F9";
+        ctx.fill();
+        ctx.font = "800 20px Inter, -apple-system, sans-serif";
+        ctx.fillStyle = "#697386";
+        ctx.fillText("SESSION NOTES", innerX + 34, cardY + 990);
+        ctx.font = "600 30px Inter, -apple-system, sans-serif";
+        ctx.fillStyle = "#111111";
+        ctx.fillText(`“${String(run.Notes).slice(0, 42)}”`, innerX + 34, cardY + 1048);
+      }
+
+      // Footer Bar
+      drawRoundRect(ctx, pad, 1630, cardW, 96, 18);
+      ctx.fillStyle = "#111111";
+      ctx.fill();
+      ctx.font = "800 28px Inter, -apple-system, sans-serif";
+      ctx.fillStyle = "#FFFFFF";
+      ctx.textAlign = "left";
+      ctx.fillText("Amanda’s Road to Sub-4", pad + 36, 1688);
+      ctx.fillStyle = "#FCCC0A";
+      ctx.textAlign = "right";
+      ctx.fillText("cooltapes.com ›", 1080 - pad - 36, 1688);
+
+      document.getElementById("workoutStoryPreviewImg").src = canvas.toDataURL("image/png");
+      canvas.toBlob((blob) => {
+        workoutStoryBlob = blob;
+      }, "image/png");
+    }
+
+    function closeWorkoutStoryModal() {
+      document.getElementById("workoutStoryModal").classList.add("hidden");
+    }
+
+    async function shareWorkoutStory() {
+      if (!workoutStoryBlob) return;
+      const file = new File([workoutStoryBlob], "train-station-workout.png", { type: "image/png" });
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            files: [file],
+            title: "Train Station — Workout Logged",
+            text: "Logged a run on Amanda’s Road to Sub-4 · cooltapes.com"
+          });
+          showToast("Workout Story card shared!");
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+
+      const url = URL.createObjectURL(workoutStoryBlob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "train-station-workout.png";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast("Workout Story graphic downloaded!");
     }
 
     window.addEventListener("DOMContentLoaded", () => {
       document.getElementById("runDate").value = getTodayIsoDate();
+      const savedPin = sessionStorage.getItem("train_station_runner_pin");
+      if (savedPin) {
+        verifiedPin = savedPin;
+        document.getElementById("pinGateSection").classList.add("hidden");
+        document.getElementById("unlockedLoggerSection").classList.remove("hidden");
+        loadSheetDataIntoLogger();
+      }
     });
   </script>
 </body>

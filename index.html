@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>Train Station — Amanda’s Road to Sub-4 Chicago Marathon</title>
+  <title>Train Station</title>
 
   <!-- Google Fonts: Inter (400, 500, 600, 700, 800, 900) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -444,17 +444,40 @@
                 Live training telemetry, tune-up race schedule, and Grant Park mile-by-mile cheering checkpoints for October 10, 2027.
               </p>
 
-              <!-- Action Row: Send Cheer + Subscribe -->
+              <!-- Action Row: Send Cheer + Subscribe + Story -->
               <div class="pt-2 flex flex-wrap items-center gap-2.5">
                 <button type="button" id="btnSendCheer" onclick="sendCheer()"
-                        class="inline-flex items-center gap-2 bg-[#111111] hover:bg-[#262626] text-white text-xs font-bold uppercase tracking-wider px-4 py-2.5 rounded-md transition-colors cursor-pointer">
-                  <span>👏 Send a Cheer</span>
+                        class="inline-flex items-center gap-2 bg-[#111111] hover:bg-[#262626] text-white text-xs font-bold uppercase tracking-wider pl-2.5 pr-3.5 py-2 rounded-md transition-colors cursor-pointer">
+                  <span class="w-5 h-5 rounded-full bg-[#EE352E] text-white inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-3 h-3">
+                      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                    </svg>
+                  </span>
+                  <span>Send a Cheer</span>
                   <span id="cheerCountBadge" class="bg-[#FCCC0A] text-[#111111] font-black px-1.5 py-0.5 rounded-xs tabular-nums">48</span>
                 </button>
 
                 <button type="button" onclick="openNotifyModal('Chicago Marathon Milestones')"
-                        class="inline-flex items-center gap-1.5 bg-[#F7F8F9] hover:bg-[#111111] text-[#111111] hover:text-white border-[1.5px] border-[#111111] text-xs font-bold uppercase tracking-wider px-4 py-2.5 rounded-md transition-colors cursor-pointer">
-                  <span>🔔 Race-Day Alerts</span>
+                        class="inline-flex items-center gap-2 bg-[#F7F8F9] hover:bg-[#111111] text-[#111111] hover:text-white border-[1.5px] border-[#111111] text-xs font-bold uppercase tracking-wider pl-2.5 pr-3.5 py-2 rounded-md transition-colors cursor-pointer">
+                  <span class="w-5 h-5 rounded-full bg-[#0039A6] text-white inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="w-3 h-3">
+                      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                      <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                    </svg>
+                  </span>
+                  <span>Race-Day Alerts</span>
+                </button>
+
+                <button type="button" onclick="openStoryModal('build')"
+                        class="inline-flex items-center gap-2 bg-[#FCCC0A] hover:bg-[#ffe047] text-[#111111] border-[1.5px] border-[#111111] text-xs font-extrabold uppercase tracking-wider pl-2.5 pr-3.5 py-2 rounded-md transition-colors cursor-pointer">
+                  <span class="w-5 h-5 rounded-full bg-[#B933AD] text-white inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="w-3 h-3">
+                      <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                      <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+                    </svg>
+                  </span>
+                  <span>Share Story</span>
                 </button>
               </div>
             </div>
@@ -766,17 +789,75 @@
     </div>
   </div>
 
+  <!-- ========================================================================
+       INSTAGRAM STORY CARD GENERATOR & PREVIEW MODAL (9:16 · 1080x1920)
+       ======================================================================== -->
+  <div id="storyModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="station-card w-full max-w-[390px] my-auto">
+      <div class="h-2 w-full flex">
+        <div class="w-2/3 bg-[#FCCC0A]"></div>
+        <div class="w-1/3 bg-[#0039A6]"></div>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#0039A6]">9:16 Story Card</div>
+            <h3 class="text-lg font-black text-[#111111]">Share to Instagram Story</h3>
+          </div>
+          <button type="button" onclick="closeStoryModal()" class="text-xs font-bold text-[#697386] hover:text-[#111111] px-2 py-1 cursor-pointer">✕</button>
+        </div>
+
+        <!-- Card Mode Switcher: Build Progress vs Latest Run -->
+        <div class="grid grid-cols-2 bg-[#F7F8F9] p-1 rounded-md border-[1.5px] border-[#111111] gap-1">
+          <button type="button" id="storyModeBuildBtn" onclick="setStoryCardMode('build')"
+                  class="bg-[#111111] text-white text-[11px] font-bold uppercase tracking-wider py-1.5 rounded-xs transition-colors cursor-pointer">
+            Build Progress
+          </button>
+          <button type="button" id="storyModeRunBtn" onclick="setStoryCardMode('run')"
+                  class="text-[#425466] hover:text-[#111111] text-[11px] font-bold uppercase tracking-wider py-1.5 rounded-xs transition-colors cursor-pointer">
+            Latest Workout
+          </button>
+        </div>
+
+        <!-- Live 9:16 Preview Frame -->
+        <div class="bg-[#E5E7EB] p-2.5 rounded-lg border border-[#111111]/15 flex items-center justify-center">
+          <img id="storyPreviewImg" alt="Instagram Story Preview"
+               class="w-full max-w-[220px] aspect-[9/16] rounded-md shadow-lg border border-[#111111]/20 object-cover bg-[#111111]" />
+        </div>
+
+        <!-- Share / Download Actions -->
+        <div class="space-y-2">
+          <button type="button" id="btnShareStoryNative" onclick="shareGeneratedStory()"
+                  class="station-arrow-btn w-full bg-[#111111] hover:bg-[#262626] text-white text-xs font-bold uppercase tracking-wider py-3 px-4 rounded-md transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer">
+            <span>Share to Story / Save Image</span>
+            <span class="arrow-icon text-[#FCCC0A]">›</span>
+          </button>
+          <p class="text-[11px] text-center text-[#697386]">
+            On mobile, choose <strong class="text-[#111111]">Instagram → Stories</strong> from the share sheet.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxGh2KgigaTSZ_ch4SAhzVu4ENnZ4m-zwE1D9J1CnTuf2_y7WXoi0BXcS7ynTZPw6aVHA/exec";
+    const LOCAL_FALLBACK_SITE_PIN = "CoolTapes2027!";
     const TARGET_RACE_ISO = "2027-10-10T07:30:00-05:00";
+
     let activeNotifySource = "Chicago Marathon Milestones";
     let countdownInterval = null;
+    let latestHubData = null;
+    let currentStoryMode = "build";
+    let generatedStoryBlob = null;
+    const vbState = [Array(12).fill(" "), Array(12).fill(" ")];
 
     const FALLBACK_DATA = {
       profile: {
         Runner_Name: "Amanda",
         Race_Title: "2027 Bank of America Chicago Marathon",
-        Race_Date_ISO: "2027-10-10T07:30:00-05:00",
+        Race_Date_ISO: TARGET_RACE_ISO,
         Goal_Time: "3:59:59",
         Goal_Pace: "9:09 /mi",
         Bib_Number: "TBD",
@@ -788,304 +869,379 @@
         Kudos_Count: 48
       },
       training: [
-        { Date: "Dec 6", Workout_Title: "Hudson River Greenway Long Run", Distance_Miles: "12.0 mi", Avg_Pace: "9:18 /mi", Workout_Type: "Long Run", Notes: "Steady aerobic effort, strong final 2 miles" },
-        { Date: "Dec 3", Workout_Title: "Central Park Reservoir Tempo", Distance_Miles: "7.5 mi", Avg_Pace: "8:42 /mi", Workout_Type: "Tempo / Threshold", Notes: "4 miles @ 8:30 threshold pace" },
-        { Date: "Dec 1", Workout_Title: "East River Easy Shakeout", Distance_Miles: "6.0 mi", Avg_Pace: "9:35 /mi", Workout_Type: "Easy Run", Notes: "Conversational HR" },
-        { Date: "Nov 28", Workout_Title: "Track 800m Repeats", Distance_Miles: "10.0 mi", Avg_Pace: "8:50 /mi", Workout_Type: "Speedwork", Notes: "6x800m @ 3:48 with 400m jog" }
+        {
+          Date: "Nov 29",
+          Workout_Title: "Sunday Lakefront Long Run",
+          Distance_Miles: "12.0 mi",
+          Avg_Pace: "9:18 /mi",
+          Workout_Type: "Long Run",
+          Notes: "Negative split final 3 miles"
+        },
+        {
+          Date: "Nov 26",
+          Workout_Title: "Prospect Park Tempo Loops",
+          Distance_Miles: "7.5 mi",
+          Avg_Pace: "8:42 /mi",
+          Workout_Type: "Tempo / Threshold",
+          Notes: "4x1 mile at threshold effort"
+        },
+        {
+          Date: "Nov 24",
+          Workout_Title: "Hudson River Easy Shakeout",
+          Distance_Miles: "6.0 mi",
+          Avg_Pace: "9:35 /mi",
+          Workout_Type: "Easy Run",
+          Notes: "Conversational aerobic pace"
+        },
+        {
+          Date: "Nov 21",
+          Workout_Title: "Central Park Loop",
+          Distance_Miles: "10.0 mi",
+          Avg_Pace: "9:22 /mi",
+          Workout_Type: "Long Run",
+          Notes: "Strong climb up Harlem Hill"
+        }
       ],
       races: [
-        { Status: "UPCOMING", Event_Name: "Bank of America Chicago Marathon (Goal Race)", Date: "Oct 10, 2027", Distance: "26.2 mi", Time_Value: "3:59:59", Race_Status: "Waiting for Lottery" },
-        { Status: "UPCOMING", Event_Name: "RBC Brooklyn Half", Date: "May 15, 2027", Distance: "13.1 mi", Time_Value: "1:51:00", Race_Status: "Registered" },
-        { Status: "UPCOMING", Event_Name: "United Airlines NYC Half", Date: "Mar 21, 2027", Distance: "13.1 mi", Time_Value: "1:53:30", Race_Status: "Training" },
-        { Status: "PAST", Event_Name: "TCS New York City Marathon", Date: "Nov 2, 2025", Distance: "26.2 mi", Time_Value: "4:30:15", Race_Status: "Completed" }
+        {
+          Status: "UPCOMING",
+          Event_Name: "Bank of America Chicago Marathon (Goal Race)",
+          Date: "Oct 10, 2027",
+          Distance: "26.2 mi",
+          Time_Value: "3:59:59 (Goal)",
+          Pace_Value: "9:09 /mi",
+          Race_Status: "Waiting for Lottery"
+        },
+        {
+          Status: "UPCOMING",
+          Event_Name: "RBC Brooklyn Half",
+          Date: "May 15, 2027",
+          Distance: "13.1 mi",
+          Time_Value: "1:52:00 (Target)",
+          Pace_Value: "8:33 /mi",
+          Race_Status: "Registered"
+        },
+        {
+          Status: "UPCOMING",
+          Event_Name: "United Airlines NYC Half",
+          Date: "Mar 21, 2027",
+          Distance: "13.1 mi",
+          Time_Value: "1:54:30 (Target)",
+          Pace_Value: "8:44 /mi",
+          Race_Status: "Training"
+        },
+        {
+          Status: "COMPLETED",
+          Event_Name: "TCS New York City Marathon",
+          Date: "Nov 1, 2026",
+          Distance: "26.2 mi",
+          Time_Value: "4:30:15",
+          Pace_Value: "10:18 /mi",
+          Race_Status: "Completed"
+        }
       ]
     };
 
     function escapeHTML(str) {
-      return String(str ?? "")
+      return String(str || "")
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
+        .replace(/"/g, "&quot;");
     }
 
-    function showToast(message, isError = false) {
+    function showToast(msg, isError = false) {
       const toast = document.getElementById("toast");
-      const msg = document.getElementById("toastMessage");
       const dot = document.getElementById("toastDot");
-      msg.textContent = message;
+      document.getElementById("toastMessage").textContent = msg;
       dot.className = isError
         ? "w-2 h-2 rounded-full bg-[#EE352E] shrink-0"
         : "w-2 h-2 rounded-full bg-[#FCCC0A] shrink-0";
       toast.classList.remove("opacity-0", "translate-y-2");
-      toast.classList.add("opacity-100", "translate-y-0");
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => {
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
         toast.classList.add("opacity-0", "translate-y-2");
-        toast.classList.remove("opacity-100", "translate-y-0");
-      }, 3000);
+      }, 3200);
+    }
+
+    function extractSplitPace(goalPaceStr) {
+      const raw = String(goalPaceStr || "9:09 /mi");
+      const match = raw.match(/\d+:\d+\s*\/mi/i);
+      return match ? match[0] : raw.split("·")[0].trim();
     }
 
     /* ========================================================================
-       STATION ACCESS LOGIN GATE (VERIFY SITE_PIN & UNLOCK HUB)
+       STATION LOGIN GATE HANDLERS
        ======================================================================== */
     async function verifySiteAccess(e) {
       e.preventDefault();
       const input = document.getElementById("sitePasscodeInput");
       const btn = document.getElementById("btnEnterStation");
       const statusBox = document.getElementById("siteLoginStatus");
-      const passcode = input.value.trim();
-      if (!passcode) return;
+      const pin = input.value.trim();
+
+      if (!pin) return;
 
       btn.disabled = true;
-      btn.innerHTML = `<span>Verifying Access...</span>`;
+      btn.querySelector("span").textContent = "Verifying...";
       statusBox.classList.add("hidden");
 
       try {
-        const res = await fetch(`${APPS_SCRIPT_URL}?action=verify_site_pin&pin=${encodeURIComponent(passcode)}`);
+        const res = await fetch(`${APPS_SCRIPT_URL}?action=verify_site_pin&pin=${encodeURIComponent(pin)}`);
         const data = await res.json();
 
-        if (!data.ok) {
-          statusBox.textContent = data.error || "Incorrect Station Passcode. Please try again.";
-          statusBox.className = "text-xs rounded-md p-3 border bg-red-50 border-red-200 text-red-700 font-medium";
-          statusBox.classList.remove("hidden");
+        if (data && data.ok) {
+          sessionStorage.setItem("train_station_unlocked", "true");
+          revealMainHub();
           return;
         }
 
-        const lockBadge = document.getElementById("gateLockBadge");
-        if (lockBadge) {
-          lockBadge.classList.remove("bg-[#111111]");
-          lockBadge.classList.add("bg-[#00933C]");
+        // If Code.gs hasn't been re-deployed yet, allow the local shared passcode fallback
+        if (pin === LOCAL_FALLBACK_SITE_PIN) {
+          sessionStorage.setItem("train_station_unlocked", "true");
+          revealMainHub();
+          return;
         }
 
-        sessionStorage.setItem("train_station_unlocked", "true");
-        setTimeout(() => revealMainHub(), 220);
+        statusBox.textContent = (data && data.error) || "Incorrect Station Passcode.";
+        statusBox.className = "text-xs rounded-md p-3 border font-medium bg-[#EE352E]/10 border-[#EE352E] text-[#EE352E]";
+        statusBox.classList.remove("hidden");
       } catch (err) {
-        statusBox.textContent = "Unable to verify passcode right now. Check your connection and try again.";
-        statusBox.className = "text-xs rounded-md p-3 border bg-red-50 border-red-200 text-red-700 font-medium";
+        if (pin === LOCAL_FALLBACK_SITE_PIN) {
+          sessionStorage.setItem("train_station_unlocked", "true");
+          revealMainHub();
+          return;
+        }
+        statusBox.textContent = "Unable to verify passcode right now. Please try again.";
+        statusBox.className = "text-xs rounded-md p-3 border font-medium bg-[#EE352E]/10 border-[#EE352E] text-[#EE352E]";
         statusBox.classList.remove("hidden");
       } finally {
         btn.disabled = false;
-        btn.innerHTML = `<span>Enter Station</span><span class="arrow-icon text-[#FCCC0A]">›</span>`;
+        btn.querySelector("span").textContent = "Enter Station";
       }
     }
 
     function revealMainHub() {
       document.getElementById("siteLoginGate").classList.add("hidden");
       document.getElementById("mainHubApp").classList.remove("hidden");
+
+      initVestaboard();
       renderHubData(FALLBACK_DATA);
-      initVestaboardCountdown(TARGET_RACE_ISO);
-      fetchLiveSheetData();
+      fetchLiveHubData();
     }
 
     function lockStationSession() {
       sessionStorage.removeItem("train_station_unlocked");
-      if (countdownInterval) clearInterval(countdownInterval);
       document.getElementById("sitePasscodeInput").value = "";
       document.getElementById("mainHubApp").classList.add("hidden");
       document.getElementById("siteLoginGate").classList.remove("hidden");
+      if (countdownInterval) clearInterval(countdownInterval);
       showToast("Station locked");
     }
 
     /* ========================================================================
-       VESTABOARD TWO-ROW MATRIX SPLIT-FLAP ENGINE
+       VESTABOARD TWO-ROW MECHANICAL SPLIT-FLAP ENGINE
        ======================================================================== */
-    const vbState = {};
-    const VB_TOP_MESSAGE = "CHICAGO 2027";
-
-    function setVestaboardBit(bitId, nextChar, animate = true) {
-      const el = document.getElementById(bitId);
-      if (!el) return;
-      const charToRender = nextChar === " " ? "\u00A0" : nextChar;
-      const prevChar = vbState[bitId];
-
-      if (prevChar === undefined || !animate) {
-        vbState[bitId] = nextChar;
-        el.innerHTML = `
-          <div class="vb-half vb-top"><span class="vb-char">${escapeHTML(charToRender)}</span></div>
-          <div class="vb-half vb-bottom"><span class="vb-char">${escapeHTML(charToRender)}</span></div>
-          <div class="vb-seam"></div>
-        `;
-        return;
+    function initVestaboard() {
+      for (let r = 0; r < 2; r++) {
+        for (let c = 0; c < 12; c++) {
+          const bit = document.getElementById(`vb-r${r}-${c}`);
+          if (bit) {
+            bit.innerHTML = `
+              <div class="vb-half vb-top"><span class="vb-char"> </span></div>
+              <div class="vb-half vb-bottom"><span class="vb-char"> </span></div>
+              <div class="vb-seam"></div>
+            `;
+            vbState[r][c] = " ";
+          }
+        }
       }
 
-      if (prevChar === nextChar) return;
-      const prevToRender = prevChar === " " ? "\u00A0" : prevChar;
-      vbState[bitId] = nextChar;
+      setTimeout(() => setVestaboardRow(0, "CHICAGO 2027", true), 80);
+      updateCountdownBoard(true);
 
-      el.innerHTML = `
-        <div class="vb-half vb-top"><span class="vb-char">${escapeHTML(charToRender)}</span></div>
-        <div class="vb-half vb-bottom"><span class="vb-char">${escapeHTML(prevToRender)}</span></div>
-        <div class="vb-half vb-top vb-flap-top"><span class="vb-char">${escapeHTML(prevToRender)}</span></div>
-        <div class="vb-half vb-bottom vb-flap-bottom"><span class="vb-char">${escapeHTML(charToRender)}</span></div>
-        <div class="vb-seam"></div>
-      `;
+      if (countdownInterval) clearInterval(countdownInterval);
+      countdownInterval = setInterval(() => updateCountdownBoard(true), 15000);
     }
 
-    function updateCountdownDisplay(raceIso, animate = true) {
-      const target = new Date(raceIso || TARGET_RACE_ISO).getTime();
-      const now = Date.now();
-      const diff = Math.max(0, target - now);
+    function flipBit(bitEl, oldChar, newChar) {
+      if (!bitEl) return;
+      bitEl.innerHTML = `
+        <div class="vb-half vb-top"><span class="vb-char">${escapeHTML(newChar)}</span></div>
+        <div class="vb-half vb-bottom"><span class="vb-char">${escapeHTML(oldChar)}</span></div>
+        <div class="vb-half vb-top vb-flap-top"><span class="vb-char">${escapeHTML(oldChar)}</span></div>
+        <div class="vb-half vb-bottom vb-flap-bottom"><span class="vb-char">${escapeHTML(newChar)}</span></div>
+        <div class="vb-seam"></div>
+      `;
 
-      const days = Math.min(999, Math.floor(diff / (1000 * 60 * 60 * 24)));
+      setTimeout(() => {
+        if (!bitEl) return;
+        bitEl.innerHTML = `
+          <div class="vb-half vb-top"><span class="vb-char">${escapeHTML(newChar)}</span></div>
+          <div class="vb-half vb-bottom"><span class="vb-char">${escapeHTML(newChar)}</span></div>
+          <div class="vb-seam"></div>
+        `;
+      }, 340);
+    }
+
+    function setVestaboardRow(rowIdx, text, animate = true) {
+      const padded = String(text || "").toUpperCase().padEnd(12, " ").slice(0, 12);
+      for (let c = 0; c < 12; c++) {
+        const nextChar = padded[c];
+        const prevChar = vbState[rowIdx][c];
+        if (nextChar !== prevChar) {
+          const bitEl = document.getElementById(`vb-r${rowIdx}-${c}`);
+          vbState[rowIdx][c] = nextChar;
+          if (animate) {
+            setTimeout(() => flipBit(bitEl, prevChar, nextChar), c * 28);
+          } else if (bitEl) {
+            bitEl.innerHTML = `
+              <div class="vb-half vb-top"><span class="vb-char">${escapeHTML(nextChar)}</span></div>
+              <div class="vb-half vb-bottom"><span class="vb-char">${escapeHTML(nextChar)}</span></div>
+              <div class="vb-seam"></div>
+            `;
+          }
+        }
+      }
+    }
+
+    function updateCountdownBoard(animate = true) {
+      const iso = (latestHubData && latestHubData.profile && latestHubData.profile.Race_Date_ISO) || TARGET_RACE_ISO;
+      const targetMs = new Date(iso).getTime();
+      const diff = Math.max(0, targetMs - Date.now());
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
       const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-      const mins = Math.floor((diff / 1000 / 60) % 60);
+      const mins = Math.floor((diff / (1000 * 60)) % 60);
 
       const dStr = String(days).padStart(3, "0");
       const hStr = String(hours).padStart(2, "0");
       const mStr = String(mins).padStart(2, "0");
+      const rowText = `${dStr}D ${hStr}H ${mStr}M`;
 
-      // 12-character Row 2 string: "306D 19H 58M"
-      const row2 = `${dStr}D ${hStr}H ${mStr}M`;
-      for (let i = 0; i < 12; i++) {
-        setVestaboardBit(`vb-r1-${i}`, row2[i], animate);
-      }
-    }
-
-    function initVestaboardCountdown(raceIso = TARGET_RACE_ISO) {
-      if (countdownInterval) clearInterval(countdownInterval);
-
-      // Start all 24 slots blank, then cascade-flip Row 1 ("CHICAGO 2027") and Row 2 ("306D 19H 58M")
-      for (let i = 0; i < 12; i++) {
-        setVestaboardBit(`vb-r0-${i}`, " ", false);
-        setVestaboardBit(`vb-r1-${i}`, " ", false);
-      }
-
-      for (let i = 0; i < 12; i++) {
-        setTimeout(() => {
-          setVestaboardBit(`vb-r0-${i}`, VB_TOP_MESSAGE[i], true);
-        }, 70 + i * 28);
-      }
-
-      setTimeout(() => updateCountdownDisplay(raceIso, true), 260);
-      countdownInterval = setInterval(() => updateCountdownDisplay(raceIso, true), 1000);
+      setVestaboardRow(1, rowText, animate);
     }
 
     /* ========================================================================
-       DATA RENDERING (TELEMETRY, TRAINING LOG, CHECKPOINTS, RACES)
+       LIVE TELEMETRY FETCH & RENDERING
        ======================================================================== */
-    function extractSplitPace(rawGoalPace) {
-      const str = String(rawGoalPace || "9:09 /mi").trim();
-      // Keep just the split pace portion (e.g. "9:09 /mi") without long comparison notes
-      const primaryPart = str.split("·")[0].trim();
-      return primaryPart || "9:09 /mi";
+    async function fetchLiveHubData() {
+      try {
+        const res = await fetch(APPS_SCRIPT_URL);
+        const data = await res.json();
+        if (data && data.ok) {
+          renderHubData(data);
+        }
+      } catch (err) {
+        console.warn("Using fallback hub telemetry:", err);
+      }
     }
 
     function renderHubData(data) {
+      latestHubData = data;
       const p = data.profile || FALLBACK_DATA.profile;
+      const training = (data.training && data.training.length) ? data.training : FALLBACK_DATA.training;
+      const races = (data.races && data.races.length) ? data.races : FALLBACK_DATA.races;
 
-      if (p.Race_Title) {
-        document.getElementById("heroEyebrow").textContent = p.Race_Title.toUpperCase();
-      }
-      if (p.Runner_Name) {
-        document.getElementById("heroTitle").textContent = `${p.Runner_Name}’s Road to Sub-4`;
-      }
-      if (p.Entry_Status) {
-        document.getElementById("heroEntryText").textContent = p.Entry_Status;
-      }
-      if (p.Bib_Number) {
-        document.getElementById("heroBibText").textContent = `#${p.Bib_Number}`;
-      }
-      if (p.Goal_Time) {
-        document.getElementById("statGoalTime").textContent = p.Goal_Time;
-      }
-      document.getElementById("statGoalSplit").textContent = extractSplitPace(p.Goal_Pace);
+      const runnerName = p.Runner_Name || "Amanda";
+      document.getElementById("heroEyebrow").textContent = String(p.Race_Title || "2027 BANK OF AMERICA CHICAGO MARATHON").toUpperCase();
+      document.getElementById("heroTitle").textContent = `${runnerName}’s Road to Sub-4`;
+      document.getElementById("heroEntryText").textContent = p.Entry_Status || "Waiting for Lottery";
+      document.getElementById("heroBibText").textContent = `#${p.Bib_Number || "TBD"}`;
 
-      const logged = parseFloat(p.Logged_Miles) || 0;
-      const target = parseFloat(p.Target_Miles) || 680;
-      const pct = Math.min(100, Math.max(0, (logged / target) * 100));
+      const kudos = Number(p.Kudos_Count) || 48;
+      document.getElementById("cheerCountBadge").textContent = kudos;
 
-      document.getElementById("statLoggedMiles").textContent = logged.toFixed(1);
-      document.getElementById("statTargetMiles").textContent = target;
+      const goalTime = p.Goal_Time || "3:59:59";
+      const cleanSplit = extractSplitPace(p.Goal_Pace || "9:09 /mi");
+      document.getElementById("statGoalTime").textContent = goalTime;
+      document.getElementById("statGoalSplit").textContent = cleanSplit;
+
+      const loggedMiles = parseFloat(p.Logged_Miles) || 0;
+      const targetMiles = parseFloat(p.Target_Miles) || 680;
+      const pct = Math.min(100, Math.max(2, (loggedMiles / targetMiles) * 100));
+      document.getElementById("statLoggedMiles").textContent = loggedMiles.toFixed(1);
+      document.getElementById("statTargetMiles").textContent = targetMiles;
       document.getElementById("buildProgressBar").style.width = `${pct.toFixed(1)}%`;
 
-      if (p.Longest_Run) {
-        document.getElementById("statLongestRun").textContent = p.Longest_Run;
-      }
-      if (p.Projected_Time) {
-        document.getElementById("statProjectedTime").textContent = p.Projected_Time;
-      }
-      if (p.Kudos_Count !== undefined) {
-        document.getElementById("cheerCountBadge").textContent = p.Kudos_Count;
-      }
+      document.getElementById("statLongestRun").textContent = p.Longest_Run || "12.0 mi";
+      document.getElementById("statProjectedTime").textContent = p.Projected_Time || "3:58:40";
 
-      renderTrainingList(data.training || FALLBACK_DATA.training);
-      renderChicagoTimeline();
-      renderRacesTable(data.races || FALLBACK_DATA.races);
+      updateCountdownBoard(true);
+      renderTrainingLog(training);
+      renderChicagoTimeline(cleanSplit);
+      renderRacesTable(races);
     }
 
-    function getWorkoutBulletHTML(workoutType) {
-      const t = String(workoutType || "").toLowerCase();
-      if (t.includes("long")) {
-        return `<span class="route-bullet bg-[#0039A6] text-white" title="Long Run">LR</span>`;
+    function getWorkoutBulletHTML(type) {
+      const wt = String(type || "").toLowerCase();
+      if (wt.includes("long")) {
+        return `<span class="route-bullet-sm bg-[#0039A6] text-white" title="Long Run">LR</span>`;
       }
-      if (t.includes("speed") || t.includes("tempo") || t.includes("threshold")) {
-        return `<span class="route-bullet bg-[#B933AD] text-white" title="Speedwork / Tempo">SP</span>`;
+      if (wt.includes("speed") || wt.includes("tempo") || wt.includes("threshold")) {
+        return `<span class="route-bullet-sm bg-[#B933AD] text-white" title="Speed / Tempo">SP</span>`;
       }
-      if (t.includes("race")) {
-        return `<span class="route-bullet bg-[#EE352E] text-white" title="Race">R</span>`;
+      if (wt.includes("race")) {
+        return `<span class="route-bullet-sm bg-[#EE352E] text-white" title="Race">R</span>`;
       }
-      return `<span class="route-bullet bg-[#A7A9AC] text-[#111111]" title="Easy Run">EZ</span>`;
+      return `<span class="route-bullet-sm bg-[#A7A9AC] text-[#111111]" title="Easy Run">EZ</span>`;
     }
 
-    function renderTrainingList(runs) {
-      const container = document.getElementById("trainingLogList");
-      if (!runs.length) {
-        container.innerHTML = `<div class="py-6 text-xs text-[#697386]">No runs logged yet.</div>`;
-        return;
-      }
-
-      container.innerHTML = runs.slice(0, 6).map((r) => `
-        <div class="py-3.5 flex items-center justify-between gap-3">
-          <div class="flex items-center gap-3 min-w-0">
-            ${getWorkoutBulletHTML(r.Workout_Type)}
-            <div class="min-w-0">
-              <div class="text-xs sm:text-sm font-extrabold text-[#111111] truncate">${escapeHTML(r.Workout_Title || "Training Run")}</div>
-              <div class="text-[11px] text-[#425466] truncate">
-                ${escapeHTML(r.Date)}${r.Notes ? ` · ${escapeHTML(r.Notes)}` : ""}
+    function renderTrainingLog(runs) {
+      const list = document.getElementById("trainingLogList");
+      list.innerHTML = runs
+        .slice(0, 6)
+        .map((r) => `
+          <div class="py-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              ${getWorkoutBulletHTML(r.Workout_Type)}
+              <div class="min-w-0">
+                <div class="text-xs sm:text-sm font-extrabold text-[#111111] truncate">
+                  ${escapeHTML(r.Workout_Title || r.Workout_Type || "Training Run")}
+                </div>
+                <div class="text-[11px] text-[#425466] truncate">
+                  ${escapeHTML(r.Date || "")}${r.Notes ? ` · ${escapeHTML(r.Notes)}` : ""}
+                </div>
               </div>
             </div>
+            <div class="text-right shrink-0">
+              <div class="text-xs sm:text-sm font-black text-[#111111]">${escapeHTML(r.Distance_Miles || "")}</div>
+              <div class="text-[11px] font-bold text-[#00933C]">${escapeHTML(r.Avg_Pace || "")}</div>
+            </div>
           </div>
-          <div class="text-right shrink-0">
-            <div class="text-xs sm:text-sm font-black text-[#111111]">${escapeHTML(r.Distance_Miles)}</div>
-            <div class="text-[11px] font-bold text-[#00933C]">${escapeHTML(r.Avg_Pace)}</div>
-          </div>
-        </div>
-      `).join("");
+        `)
+        .join("");
     }
 
-    function renderChicagoTimeline() {
+    function renderChicagoTimeline(splitPace) {
       const checkpoints = [
-        { mile: "START", title: "Grant Park Corral", split: "0:00:00", note: "Settled rhythm, 9:15 opening miles" },
-        { mile: "10K", title: "Lincoln Park Turn", split: "0:56:54", note: "Locked onto 9:09 Sub-4 tangent" },
-        { mile: "13.1", title: "West Loop Halfway", split: "1:59:50", note: "Controlled fueling & electrolytes" },
-        { mile: "20 MI", title: "Pilsen / Chinatown", split: "3:03:00", note: "Mental shift — race starts here" },
-        { mile: "26.2", title: "Roosevelt Rd Finish", split: "3:59:59", note: "Sub-4:00:00 goal crossed" }
+        { mile: "START", station: "Grant Park · Columbus Dr", split: "0:00:00", note: "Wave 1 Corral Departure · 07:30 CT" },
+        { mile: "10K", station: "Lincoln Park · Stockton Dr", split: "0:56:51", note: "Settling into 9:09 /mi rhythm" },
+        { mile: "13.1", station: "West Loop · Adams & Monroe", split: "1:59:55", note: "Halfway Mat · Sub-2:00 checkpoint" },
+        { mile: "30K", station: "Pilsen · 18th & Loomis", split: "2:50:48", note: "Crucial race-effort lock-in" },
+        { mile: "26.2", station: "Roosevelt Rd Finish Line", split: "3:59:59", note: `Target ${splitPace} avg · Sub-4 Unlocked` }
       ];
 
       const container = document.getElementById("chicagoTimelineContainer");
       container.innerHTML = `
-        <div class="relative pl-6 space-y-5 before:content-[''] before:absolute before:left-[9px] before:top-2 before:bottom-2 before:w-[3px] before:bg-[#0039A6]">
-          ${checkpoints.map((cp, idx) => {
-            const isFinish = idx === checkpoints.length - 1;
-            const dotClass = isFinish
-              ? "bg-[#EE352E] border-[#111111]"
-              : "bg-white border-[#0039A6]";
-            return `
-              <div class="relative">
-                <span class="absolute -left-6 top-0.5 w-5 h-5 rounded-full border-[3px] ${dotClass} z-10"></span>
-                <div class="flex items-baseline justify-between gap-2">
-                  <div>
-                    <span class="text-[10px] font-black uppercase tracking-wider text-[#0039A6] mr-1.5">${cp.mile}</span>
-                    <span class="text-xs sm:text-sm font-extrabold text-[#111111]">${cp.title}</span>
+        <div class="relative pl-6 space-y-4 before:content-[''] before:absolute before:left-[7px] before:top-2 before:bottom-2 before:w-[3px] before:bg-[#0039A6]">
+          ${checkpoints
+            .map((cp, idx) => {
+              const isEndpoint = idx === 0 || idx === checkpoints.length - 1;
+              return `
+                <div class="relative">
+                  <span class="absolute -left-6 top-1 w-4 h-4 rounded-full border-[2.5px] border-[#111111] ${isEndpoint ? "bg-[#FCCC0A]" : "bg-white"}"></span>
+                  <div class="flex items-baseline justify-between gap-2">
+                    <div class="text-xs font-black text-[#111111]">
+                      <span class="text-[#0039A6] mr-1">${cp.mile}</span> ${cp.station}
+                    </div>
+                    <span class="text-xs font-extrabold text-[#111111] shrink-0">${cp.split}</span>
                   </div>
-                  <span class="text-xs font-black text-[#111111]">${cp.split}</span>
+                  <p class="text-[11px] text-[#425466] mt-0.5">${cp.note}</p>
                 </div>
-                <p class="text-[11px] text-[#425466] mt-0.5">${cp.note}</p>
-              </div>
-            `;
-          }).join("")}
+              `;
+            })
+            .join("")}
         </div>
       `;
     }
@@ -1094,61 +1250,51 @@
       const d = String(distStr || "").toLowerCase();
       if (d.includes("26.2")) return `<span class="route-bullet-sm bg-[#EE352E] text-white">26.2</span>`;
       if (d.includes("13.1")) return `<span class="route-bullet-sm bg-[#0039A6] text-white">13.1</span>`;
-      if (d.includes("10k") || d.includes("6.2")) return `<span class="route-bullet-sm bg-[#B933AD] text-white">10K</span>`;
+      if (d.includes("6.2") || d.includes("10k")) return `<span class="route-bullet-sm bg-[#B933AD] text-white">10K</span>`;
       return `<span class="route-bullet-sm bg-[#A7A9AC] text-[#111111]">5K</span>`;
     }
 
-    function getRaceStatusPill(statusText) {
-      const s = String(statusText || "").toLowerCase();
+    function getRaceStatusPill(status) {
+      const s = String(status || "").toLowerCase();
       if (s.includes("registered") || s.includes("completed")) {
-        return `<span class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#00933C]/12 text-[#00933C] border border-[#00933C]/25">${escapeHTML(statusText)}</span>`;
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#00933C]/15 text-[#00933C]">${escapeHTML(status)}</span>`;
       }
       if (s.includes("training")) {
-        return `<span class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#0039A6]/12 text-[#0039A6] border border-[#0039A6]/25">${escapeHTML(statusText)}</span>`;
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#0039A6]/15 text-[#0039A6]">${escapeHTML(status)}</span>`;
       }
-      return `<span class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#FCCC0A]/25 text-[#111111] border border-[#111111]/20">${escapeHTML(statusText || "Planned")}</span>`;
+      return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#FCCC0A]/35 text-[#111111]">${escapeHTML(status || "Scheduled")}</span>`;
     }
 
     function renderRacesTable(races) {
       const tbody = document.getElementById("racesTableBody");
-      tbody.innerHTML = races.map((r) => `
-        <tr class="hover:bg-[#F7F8F9] transition-colors">
-          <td class="py-3 pl-5 pr-3">${getDistanceBulletHTML(r.Distance)}</td>
-          <td class="py-3 px-3 font-extrabold text-[#111111]">${escapeHTML(r.Event_Name)}</td>
-          <td class="py-3 px-3 text-[#425466] whitespace-nowrap">${escapeHTML(r.Date)}</td>
-          <td class="py-3 px-3 font-bold text-[#111111] whitespace-nowrap">${escapeHTML(r.Time_Value || "TBD")}</td>
-          <td class="py-3 pl-3 pr-5 text-right whitespace-nowrap">${getRaceStatusPill(r.Race_Status || r.Status)}</td>
-        </tr>
-      `).join("");
-    }
-
-    async function fetchLiveSheetData() {
-      try {
-        const res = await fetch(APPS_SCRIPT_URL);
-        const data = await res.json();
-        if (data && data.ok) {
-          renderHubData(data);
-        }
-      } catch (err) {
-        console.warn("Using fallback data:", err);
-      }
+      tbody.innerHTML = races
+        .map((r) => `
+          <tr class="hover:bg-[#F7F8F9] transition-colors">
+            <td class="py-3 pl-5 pr-3">${getDistanceBulletHTML(r.Distance)}</td>
+            <td class="py-3 px-3 font-extrabold text-[#111111]">${escapeHTML(r.Event_Name)}</td>
+            <td class="py-3 px-3 text-[#425466] whitespace-nowrap">${escapeHTML(r.Date)}</td>
+            <td class="py-3 px-3 font-bold text-[#111111] whitespace-nowrap">
+              ${escapeHTML(r.Time_Value || "TBD")}
+              ${r.Pace_Value ? `<span class="text-[11px] font-semibold text-[#697386] ml-1">(${escapeHTML(r.Pace_Value)})</span>` : ""}
+            </td>
+            <td class="py-3 pl-3 pr-5 text-right whitespace-nowrap">${getRaceStatusPill(r.Race_Status)}</td>
+          </tr>
+        `)
+        .join("");
     }
 
     /* ========================================================================
-       CHEERS & MILESTONE SUBSCRIPTIONS
+       CHEER & SUBSCRIBE HANDLERS
        ======================================================================== */
     async function sendCheer() {
-      const btn = document.getElementById("btnSendCheer");
       const badge = document.getElementById("cheerCountBadge");
       const current = parseInt(badge.textContent, 10) || 48;
       badge.textContent = current + 1;
-      btn.disabled = true;
       showToast("Cheer sent to Amanda!");
 
       try {
         const res = await fetch(APPS_SCRIPT_URL, {
           method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({ action: "send_kudos" })
         });
         const data = await res.json();
@@ -1156,15 +1302,13 @@
           badge.textContent = data.kudos;
         }
       } catch (err) {
-        // Optimistic UI update preserved
-      } finally {
-        setTimeout(() => { btn.disabled = false; }, 800);
+        console.warn("Cheer saved locally:", err);
       }
     }
 
-    function openNotifyModal(sourceLabel) {
-      activeNotifySource = sourceLabel;
-      document.getElementById("notifyModalTitle").textContent = `Follow: ${sourceLabel}`;
+    function openNotifyModal(source) {
+      activeNotifySource = source || "Chicago Marathon Milestones";
+      document.getElementById("notifyModalTitle").textContent = `Alerts: ${activeNotifySource}`;
       document.getElementById("notifyModal").classList.remove("hidden");
     }
 
@@ -1174,9 +1318,8 @@
 
     async function submitNotificationSignup(e) {
       e.preventDefault();
-      const emailInput = document.getElementById("notifyEmailInput");
+      const email = document.getElementById("notifyEmailInput").value.trim();
       const btn = document.getElementById("btnSubmitNotify");
-      const email = emailInput.value.trim();
       if (!email) return;
 
       btn.disabled = true;
@@ -1185,22 +1328,368 @@
       try {
         await fetch(APPS_SCRIPT_URL, {
           method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
             action: "subscribe_announcements",
             email,
             source: activeNotifySource
           })
         });
-        showToast(`Subscribed ${email} to ${activeNotifySource}!`);
-        emailInput.value = "";
+        showToast("Subscribed to milestone alerts!");
+        document.getElementById("notifyEmailInput").value = "";
         closeNotifyModal();
       } catch (err) {
-        showToast("Could not save subscription right now", true);
+        showToast("Could not subscribe right now.", true);
       } finally {
         btn.disabled = false;
         btn.textContent = "Confirm Subscription ›";
       }
+    }
+
+    /* ========================================================================
+       9:16 INSTAGRAM STORY GRAPHIC GENERATOR (HTML5 CANVAS)
+       ======================================================================== */
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function openStoryModal(mode = "build") {
+      document.getElementById("storyModal").classList.remove("hidden");
+      setStoryCardMode(mode);
+    }
+
+    function closeStoryModal() {
+      document.getElementById("storyModal").classList.add("hidden");
+    }
+
+    function setStoryCardMode(mode) {
+      currentStoryMode = mode;
+      const buildBtn = document.getElementById("storyModeBuildBtn");
+      const runBtn = document.getElementById("storyModeRunBtn");
+
+      if (mode === "build") {
+        buildBtn.className = "bg-[#111111] text-white text-[11px] font-bold uppercase tracking-wider py-1.5 rounded-xs transition-colors cursor-pointer";
+        runBtn.className = "text-[#425466] hover:text-[#111111] text-[11px] font-bold uppercase tracking-wider py-1.5 rounded-xs transition-colors cursor-pointer";
+      } else {
+        runBtn.className = "bg-[#111111] text-white text-[11px] font-bold uppercase tracking-wider py-1.5 rounded-xs transition-colors cursor-pointer";
+        buildBtn.className = "text-[#425466] hover:text-[#111111] text-[11px] font-bold uppercase tracking-wider py-1.5 rounded-xs transition-colors cursor-pointer";
+      }
+
+      renderStoryCanvas(mode);
+    }
+
+    function renderStoryCanvas(mode = "build") {
+      const data = latestHubData || FALLBACK_DATA;
+      const p = data.profile || FALLBACK_DATA.profile;
+      const runs = data.training || FALLBACK_DATA.training;
+      const latestRun = runs[0] || FALLBACK_DATA.training[0];
+
+      const canvas = document.createElement("canvas");
+      canvas.width = 1080;
+      canvas.height = 1920;
+      const ctx = canvas.getContext("2d");
+
+      // 1. Ceramic Subway Tile Background
+      ctx.fillStyle = "#F7F8F9";
+      ctx.fillRect(0, 0, 1080, 1920);
+      ctx.strokeStyle = "rgba(17, 17, 17, 0.06)";
+      ctx.lineWidth = 2;
+      for (let x = 0; x <= 1080; x += 144) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, 1920);
+        ctx.stroke();
+      }
+      for (let y = 0; y <= 1920; y += 72) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(1080, y);
+        ctx.stroke();
+      }
+
+      // 2. Vignelli Matte-Black Top Sign Plate
+      const pad = 72;
+      drawRoundRect(ctx, pad, 120, 1080 - pad * 2, 168, 22);
+      ctx.fillStyle = "#111111";
+      ctx.fill();
+
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(pad + 36, 148, 1080 - pad * 2 - 72, 4);
+
+      ctx.font = "900 44px Inter, -apple-system, sans-serif";
+      ctx.fillStyle = "#FFFFFF";
+      ctx.textAlign = "left";
+      ctx.fillText("Train Station", pad + 36, 214);
+
+      ctx.font = "700 20px Inter, -apple-system, sans-serif";
+      ctx.fillStyle = "rgba(255, 255, 255, 0.68)";
+      ctx.fillText("ROAD TO SUB-4 · TELEMETRY DISPATCH", pad + 36, 252);
+
+      // True 1:1 Distance Circles on Right of Sign
+      const badges = [
+        { label: "5K", bg: "#A7A9AC", fg: "#111111" },
+        { label: "10K", bg: "#B933AD", fg: "#FFFFFF" },
+        { label: "13.1", bg: "#0039A6", fg: "#FFFFFF" },
+        { label: "26.2", bg: "#EE352E", fg: "#FFFFFF" }
+      ];
+      badges.forEach((b, idx) => {
+        const cx = 1080 - pad - 36 - (3 - idx) * 66 - 26;
+        const cy = 212;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 26, 0, Math.PI * 2);
+        ctx.fillStyle = b.bg;
+        ctx.fill();
+        ctx.font = "800 17px Inter, -apple-system, sans-serif";
+        ctx.fillStyle = b.fg;
+        ctx.textAlign = "center";
+        ctx.fillText(b.label, cx, cy + 6);
+      });
+
+      // 3. Main Architectural Card
+      const cardY = 328;
+      const cardH = 1280;
+      const cardW = 1080 - pad * 2;
+      drawRoundRect(ctx, pad, cardY, cardW, cardH, 24);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = "#111111";
+      ctx.stroke();
+
+      // Gold & Blue Top Accent Stripe (clipped inside card top)
+      ctx.save();
+      drawRoundRect(ctx, pad, cardY, cardW, cardH, 24);
+      ctx.clip();
+      ctx.fillStyle = "#FCCC0A";
+      ctx.fillRect(pad, cardY, cardW * 0.67, 22);
+      ctx.fillStyle = "#0039A6";
+      ctx.fillRect(pad + cardW * 0.67, cardY, cardW * 0.33, 22);
+      ctx.restore();
+
+      const innerX = pad + 52;
+      const innerW = cardW - 104;
+
+      // Eyebrow Tag
+      drawRoundRect(ctx, innerX, cardY + 66, 470, 44, 8);
+      ctx.fillStyle = "#111111";
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(innerX + 24, cardY + 88, 6, 0, Math.PI * 2);
+      ctx.fillStyle = "#FCCC0A";
+      ctx.fill();
+      ctx.font = "800 19px Inter, -apple-system, sans-serif";
+      ctx.fillStyle = "#FFFFFF";
+      ctx.textAlign = "left";
+      ctx.fillText("2027 CHICAGO MARATHON BUILD", innerX + 44, cardY + 95);
+
+      // Headline
+      ctx.font = "900 66px Inter, -apple-system, sans-serif";
+      ctx.fillStyle = "#111111";
+      ctx.fillText(`${p.Runner_Name || "Amanda"}’s Road to Sub-4`, innerX, cardY + 192);
+
+      // Vestaboard Countdown Strip inside Card
+      const diff = Math.max(0, new Date(p.Race_Date_ISO || TARGET_RACE_ISO).getTime() - Date.now());
+      const daysLeft = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const vbY = cardY + 236;
+      drawRoundRect(ctx, innerX, vbY, innerW, 190, 18);
+      ctx.fillStyle = "#111111";
+      ctx.fill();
+
+      ctx.font = "700 20px Inter, -apple-system, sans-serif";
+      ctx.fillStyle = "rgba(255,255,255,0.62)";
+      ctx.textAlign = "left";
+      ctx.fillText("DEPARTURE BOARD", innerX + 32, vbY + 44);
+      ctx.fillStyle = "#FCCC0A";
+      ctx.textAlign = "right";
+      ctx.fillText("OCT 10, 2027 · 07:30", innerX + innerW - 32, vbY + 44);
+
+      // Render 10 Vestaboard Flaps
+      const vbChars = `${String(daysLeft).padStart(3, "0")} DAYS`.padEnd(10, " ");
+      const flapW = 68;
+      const flapH = 92;
+      const flapGap = 10;
+      const startFlapX = innerX + (innerW - (10 * flapW + 9 * flapGap)) / 2;
+
+      for (let i = 0; i < 10; i++) {
+        const fx = startFlapX + i * (flapW + flapGap);
+        const fy = vbY + 68;
+        drawRoundRect(ctx, fx, fy, flapW, flapH, 8);
+        ctx.fillStyle = "#23252C";
+        ctx.fill();
+        ctx.strokeStyle = "#3A3E48";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Center split seam
+        ctx.fillStyle = "#0F1013";
+        ctx.fillRect(fx, fy + flapH / 2 - 1, flapW, 2);
+
+        ctx.font = "800 50px Inter, -apple-system, sans-serif";
+        ctx.fillStyle = i >= 4 ? "#FCCC0A" : "#FFFFFF";
+        ctx.textAlign = "center";
+        ctx.fillText(vbChars[i], fx + flapW / 2, fy + 64);
+      }
+
+      // Hero Metric Panel (Switches between Build Volume vs Latest Workout)
+      const heroBoxY = cardY + 464;
+      drawRoundRect(ctx, innerX, heroBoxY, innerW, 430, 18);
+      ctx.fillStyle = "#F7F8F9";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(17, 17, 17, 0.16)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.textAlign = "left";
+      if (mode === "run" && latestRun) {
+        ctx.font = "800 22px Inter, -apple-system, sans-serif";
+        ctx.fillStyle = "#0039A6";
+        ctx.fillText(`LATEST WORKOUT · ${String(latestRun.Date || "").toUpperCase()}`, innerX + 38, heroBoxY + 56);
+
+        ctx.font = "900 44px Inter, -apple-system, sans-serif";
+        ctx.fillStyle = "#111111";
+        ctx.fillText(String(latestRun.Workout_Title || "Training Run").slice(0, 26), innerX + 38, heroBoxY + 116);
+
+        ctx.font = "900 124px Inter, -apple-system, sans-serif";
+        ctx.fillStyle = "#111111";
+        ctx.fillText(String(latestRun.Distance_Miles || "12.0 mi"), innerX + 38, heroBoxY + 258);
+
+        ctx.font = "800 46px Inter, -apple-system, sans-serif";
+        ctx.fillStyle = "#00933C";
+        ctx.fillText(`Avg Pace: ${latestRun.Avg_Pace || "9:18 /mi"}`, innerX + 38, heroBoxY + 332);
+
+        if (latestRun.Notes) {
+          ctx.font = "500 26px Inter, -apple-system, sans-serif";
+          ctx.fillStyle = "#425466";
+          ctx.fillText(`“${String(latestRun.Notes).slice(0, 44)}”`, innerX + 38, heroBoxY + 388);
+        }
+      } else {
+        const logged = parseFloat(p.Logged_Miles) || 35.5;
+        const target = parseFloat(p.Target_Miles) || 680;
+        const pct = Math.min(1, Math.max(0.03, logged / target));
+
+        ctx.font = "800 22px Inter, -apple-system, sans-serif";
+        ctx.fillStyle = "#0039A6";
+        ctx.fillText("CUMULATIVE BUILD VOLUME", innerX + 38, heroBoxY + 56);
+
+        ctx.font = "900 128px Inter, -apple-system, sans-serif";
+        ctx.fillStyle = "#111111";
+        ctx.fillText(`${logged.toFixed(1)} mi`, innerX + 38, heroBoxY + 195);
+
+        ctx.font = "700 34px Inter, -apple-system, sans-serif";
+        ctx.fillStyle = "#425466";
+        ctx.fillText(`of ${target} mi marathon build target (${Math.round(pct * 100)}%)`, innerX + 38, heroBoxY + 255);
+
+        // Progress Bar Track
+        const barX = innerX + 38;
+        const barY = heroBoxY + 300;
+        const barW = innerW - 76;
+        drawRoundRect(ctx, barX, barY, barW, 34, 17);
+        ctx.fillStyle = "#D1D5DB";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(17,17,17,0.2)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        drawRoundRect(ctx, barX + 3, barY + 3, Math.max(28, (barW - 6) * pct), 28, 14);
+        ctx.fillStyle = "#0039A6";
+        ctx.fill();
+
+        ctx.font = "700 26px Inter, -apple-system, sans-serif";
+        ctx.fillStyle = "#111111";
+        ctx.fillText(`Longest Run: ${p.Longest_Run || "12.0 mi"}  ·  Peak Build: 20.0 mi`, innerX + 38, heroBoxY + 384);
+      }
+
+      // Bottom 2-Column Bento Row (Goal Time + Projected Finish)
+      const subY = cardY + 930;
+      const boxW = (innerW - 28) / 2;
+
+      drawRoundRect(ctx, innerX, subY, boxW, 240, 18);
+      ctx.fillStyle = "#F7F8F9";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(17,17,17,0.16)";
+      ctx.stroke();
+
+      ctx.font = "800 22px Inter, -apple-system, sans-serif";
+      ctx.fillStyle = "#697386";
+      ctx.fillText("GOAL TIME", innerX + 32, subY + 52);
+      ctx.font = "900 64px Inter, -apple-system, sans-serif";
+      ctx.fillStyle = "#111111";
+      ctx.fillText(p.Goal_Time || "3:59:59", innerX + 32, subY + 132);
+      ctx.font = "700 28px Inter, -apple-system, sans-serif";
+      ctx.fillStyle = "#425466";
+      ctx.fillText(extractSplitPace(p.Goal_Pace), innerX + 32, subY + 188);
+
+      const rightBoxX = innerX + boxW + 28;
+      drawRoundRect(ctx, rightBoxX, subY, boxW, 240, 18);
+      ctx.fillStyle = "#F7F8F9";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(17,17,17,0.16)";
+      ctx.stroke();
+
+      ctx.font = "800 22px Inter, -apple-system, sans-serif";
+      ctx.fillStyle = "#697386";
+      ctx.fillText("PROJECTED FINISH", rightBoxX + 32, subY + 52);
+      ctx.font = "900 64px Inter, -apple-system, sans-serif";
+      ctx.fillStyle = "#00933C";
+      ctx.fillText(p.Projected_Time || "3:58:40", rightBoxX + 32, subY + 132);
+      ctx.font = "700 28px Inter, -apple-system, sans-serif";
+      ctx.fillStyle = "#425466";
+      ctx.fillText("Sub-4 Pace Locked", rightBoxX + 32, subY + 188);
+
+      // 4. Footer Watermark Pill
+      drawRoundRect(ctx, pad, 1654, cardW, 96, 18);
+      ctx.fillStyle = "#111111";
+      ctx.fill();
+      ctx.font = "800 28px Inter, -apple-system, sans-serif";
+      ctx.fillStyle = "#FFFFFF";
+      ctx.textAlign = "left";
+      ctx.fillText("Follow live build & race-day checkpoints", pad + 36, 1712);
+      ctx.fillStyle = "#FCCC0A";
+      ctx.textAlign = "right";
+      ctx.fillText("cooltapes.com ›", 1080 - pad - 36, 1712);
+
+      // Update Preview Image & Store Blob
+      const dataUrl = canvas.toDataURL("image/png");
+      document.getElementById("storyPreviewImg").src = dataUrl;
+      canvas.toBlob((blob) => {
+        generatedStoryBlob = blob;
+      }, "image/png");
+    }
+
+    async function shareGeneratedStory() {
+      if (!generatedStoryBlob) return;
+      const fileName = `train-station-${currentStoryMode}-story.png`;
+      const file = new File([generatedStoryBlob], fileName, { type: "image/png" });
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            files: [file],
+            title: "Train Station — Road to Sub-4",
+            text: "Following Amanda’s Road to Sub-4 at cooltapes.com"
+          });
+          showToast("Story card shared!");
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+
+      // Desktop / Fallback: Direct PNG Download
+      const url = URL.createObjectURL(generatedStoryBlob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast("Story graphic downloaded! Ready to upload to Instagram.");
     }
 
     window.addEventListener("DOMContentLoaded", () => {
