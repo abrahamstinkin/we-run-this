@@ -507,13 +507,13 @@
             <div class="lg:col-span-6">
               <div class="vestaboard-chassis space-y-2.5">
                 <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.14em] text-white/60 px-0.5">
-                  <span>Departure Board</span>
+                  <span>Arrival Board</span>
                   <span id="vbDateLabel" class="text-[#FCCC0A] tabular-nums">Oct 10, 2027 · 07:30</span>
                 </div>
 
                 <!-- 12-Column x 2-Row Mechanical Flap Grid -->
                 <div class="space-y-1.5 flex flex-col items-center">
-                  <!-- Row 1: CHICAGO 2027 -->
+                  <!-- Row 1: Destination / Event Tag -->
                   <div class="flex items-center justify-center gap-[2px] sm:gap-[3px]" aria-label="Destination">
                     <div class="vb-bit" id="vb-r0-0"><div class="vb-seam"></div></div>
                     <div class="vb-bit" id="vb-r0-1"><div class="vb-seam"></div></div>
@@ -523,10 +523,10 @@
                     <div class="vb-bit" id="vb-r0-5"><div class="vb-seam"></div></div>
                     <div class="vb-bit" id="vb-r0-6"><div class="vb-seam"></div></div>
                     <div class="vb-bit" id="vb-r0-7"><div class="vb-seam"></div></div>
-                    <div class="vb-bit vb-accent" id="vb-r0-8"><div class="vb-seam"></div></div>
-                    <div class="vb-bit vb-accent" id="vb-r0-9"><div class="vb-seam"></div></div>
-                    <div class="vb-bit vb-accent" id="vb-r0-10"><div class="vb-seam"></div></div>
-                    <div class="vb-bit vb-accent" id="vb-r0-11"><div class="vb-seam"></div></div>
+                    <div class="vb-bit" id="vb-r0-8"><div class="vb-seam"></div></div>
+                    <div class="vb-bit" id="vb-r0-9"><div class="vb-seam"></div></div>
+                    <div class="vb-bit" id="vb-r0-10"><div class="vb-seam"></div></div>
+                    <div class="vb-bit" id="vb-r0-11"><div class="vb-seam"></div></div>
                   </div>
 
                   <!-- Row 2: 306D 19H 58M -->
@@ -1261,6 +1261,8 @@
 
       initVestaboard();
       loadRunnerStation(activeRunnerSlug);
+      if (countdownInterval) clearInterval(countdownInterval);
+      countdownInterval = setInterval(() => updateCountdownBoard(true), 15000);
     }
 
     function getCustomRunnersMap() {
@@ -1357,41 +1359,65 @@
           }
         }
       }
-
-      setTimeout(() => setVestaboardRow(0, "CHICAGO 2027", true), 80);
-      updateCountdownBoard(true);
-
-      if (countdownInterval) clearInterval(countdownInterval);
-      countdownInterval = setInterval(() => updateCountdownBoard(true), 15000);
     }
 
-    function flipBit(bitEl, oldChar, newChar) {
+    function flipBit(bitEl, prevChar, nextChar) {
       if (!bitEl) return;
+      const safePrev = escapeHTML(prevChar);
+      const safeNext = escapeHTML(nextChar);
       bitEl.innerHTML = `
-        <div class="vb-half vb-top"><span class="vb-char">${escapeHTML(newChar)}</span></div>
-        <div class="vb-half vb-bottom"><span class="vb-char">${escapeHTML(oldChar)}</span></div>
-        <div class="vb-half vb-top vb-flap-top"><span class="vb-char">${escapeHTML(oldChar)}</span></div>
-        <div class="vb-half vb-bottom vb-flap-bottom"><span class="vb-char">${escapeHTML(newChar)}</span></div>
+        <div class="vb-half vb-top"><span class="vb-char">${safeNext}</span></div>
+        <div class="vb-half vb-bottom"><span class="vb-char">${safePrev}</span></div>
+        <div class="vb-half vb-top vb-flap-top"><span class="vb-char">${safePrev}</span></div>
+        <div class="vb-half vb-bottom vb-flap-bottom"><span class="vb-char">${safeNext}</span></div>
         <div class="vb-seam"></div>
       `;
-
       setTimeout(() => {
-        if (!bitEl) return;
-        bitEl.innerHTML = `
-          <div class="vb-half vb-top"><span class="vb-char">${escapeHTML(newChar)}</span></div>
-          <div class="vb-half vb-bottom"><span class="vb-char">${escapeHTML(newChar)}</span></div>
-          <div class="vb-seam"></div>
-        `;
+        if (bitEl) {
+          bitEl.innerHTML = `
+            <div class="vb-half vb-top"><span class="vb-char">${safeNext}</span></div>
+            <div class="vb-half vb-bottom"><span class="vb-char">${safeNext}</span></div>
+            <div class="vb-seam"></div>
+          `;
+        }
       }, 340);
+    }
+
+    function getRow0AccentMask(paddedText) {
+      const mask = Array(12).fill(false);
+      // Highlight standalone 4-digit year tags (e.g., "CHICAGO 2027")
+      const yearMatch = paddedText.match(/(?:^|\s)(\d{4})(?:\s|$)/);
+      if (yearMatch) {
+        const start = paddedText.indexOf(yearMatch[1]);
+        for (let i = start; i < start + 4; i++) mask[i] = true;
+      }
+      // Keep numeric distance metrics white (e.g., "10", "5") and highlight static unit letters ("K", "M", "MI")
+      const unitRegex = /\b\d+(?:\.\d+)?(K|MI|M)\b/g;
+      let m;
+      while ((m = unitRegex.exec(paddedText)) !== null) {
+        const unitStr = m[1];
+        const unitStart = m.index + m[0].length - unitStr.length;
+        for (let i = unitStart; i < unitStart + unitStr.length; i++) {
+          mask[i] = true;
+        }
+      }
+      return mask;
     }
 
     function setVestaboardRow(rowIdx, text, animate = true) {
       const padded = String(text || "").toUpperCase().padEnd(12, " ").slice(0, 12);
+      const row0Accents = rowIdx === 0 ? getRow0AccentMask(padded) : null;
+
       for (let c = 0; c < 12; c++) {
         const nextChar = padded[c];
         const prevChar = vbState[rowIdx][c];
+        const bitEl = document.getElementById(`vb-r${rowIdx}-${c}`);
+
+        if (bitEl && row0Accents) {
+          bitEl.classList.toggle("vb-accent", row0Accents[c]);
+        }
+
         if (nextChar !== prevChar) {
-          const bitEl = document.getElementById(`vb-r${rowIdx}-${c}`);
           vbState[rowIdx][c] = nextChar;
           if (animate) {
             setTimeout(() => flipBit(bitEl, prevChar, nextChar), c * 28);
@@ -2055,7 +2081,7 @@
       ctx.font = "700 20px Inter, -apple-system, sans-serif";
       ctx.fillStyle = "rgba(255,255,255,0.62)";
       ctx.textAlign = "left";
-      ctx.fillText("DEPARTURE BOARD", innerX + 32, vbY + 44);
+      ctx.fillText("ARRIVAL BOARD", innerX + 32, vbY + 44);
       ctx.fillStyle = "#FCCC0A";
       ctx.textAlign = "right";
       ctx.fillText("OCT 10, 2027 · 07:30", innerX + innerW - 32, vbY + 44);
