@@ -130,8 +130,8 @@
 
     .vb-bit {
       position: relative;
-      width: 28px;
-      height: 44px;
+      width: 24px;
+      height: 40px;
       background: #08080A;
       border-radius: 3px;
       border: 1px solid #26262B;
@@ -146,8 +146,8 @@
 
     @media (min-width: 640px) {
       .vb-bit {
-        width: 34px;
-        height: 54px;
+        width: 30px;
+        height: 48px;
       }
     }
 
@@ -203,12 +203,12 @@
       position: absolute;
       left: 0;
       width: 100%;
-      height: 42px;
-      line-height: 42px;
+      height: 38px;
+      line-height: 38px;
       text-align: center;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       font-weight: 500;
-      font-size: 24px;
+      font-size: 21px;
       letter-spacing: -0.02em;
       color: #F4F4F6;
       user-select: none;
@@ -216,9 +216,9 @@
 
     @media (min-width: 640px) {
       .vb-char {
-        height: 52px;
-        line-height: 52px;
-        font-size: 30px;
+        height: 46px;
+        line-height: 46px;
+        font-size: 26px;
       }
     }
 
@@ -441,7 +441,7 @@
 
           <!-- Hero Title + Description -->
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-            <div class="lg:col-span-7 space-y-2.5">
+            <div class="lg:col-span-6 space-y-2.5">
               <h1 id="heroTitle" class="text-3xl sm:text-4xl font-black tracking-tight text-[#111111] leading-[1.08]">
                 Amanda’s Road to Sub-4
               </h1>
@@ -465,17 +465,17 @@
             </div>
 
             <!-- Right: Vestaboard Single-Character Split-Flap Departure Countdown -->
-            <div class="lg:col-span-5">
+            <div class="lg:col-span-6">
               <div class="vestaboard-chassis space-y-2.5">
                 <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.14em] text-white/60 px-0.5">
                   <span>Departure Countdown</span>
                   <span class="text-[#FCCC0A] tabular-nums">Oct 10, 2027</span>
                 </div>
 
-                <div class="flex items-center justify-between gap-2 sm:gap-2.5">
+                <div class="flex items-center justify-between gap-1.5 sm:gap-2">
                   <!-- DAYS (3 bits) -->
                   <div class="flex flex-col items-center gap-1.5">
-                    <div class="flex items-center gap-1">
+                    <div class="flex items-center gap-[3px]">
                       <div class="vb-bit" id="vb-d0"><div class="vb-seam"></div></div>
                       <div class="vb-bit" id="vb-d1"><div class="vb-seam"></div></div>
                       <div class="vb-bit" id="vb-d2"><div class="vb-seam"></div></div>
@@ -485,7 +485,7 @@
 
                   <!-- HOURS (2 bits) -->
                   <div class="flex flex-col items-center gap-1.5">
-                    <div class="flex items-center gap-1">
+                    <div class="flex items-center gap-[3px]">
                       <div class="vb-bit" id="vb-h0"><div class="vb-seam"></div></div>
                       <div class="vb-bit" id="vb-h1"><div class="vb-seam"></div></div>
                     </div>
@@ -494,7 +494,7 @@
 
                   <!-- MINS (2 bits) -->
                   <div class="flex flex-col items-center gap-1.5">
-                    <div class="flex items-center gap-1">
+                    <div class="flex items-center gap-[3px]">
                       <div class="vb-bit" id="vb-m0"><div class="vb-seam"></div></div>
                       <div class="vb-bit" id="vb-m1"><div class="vb-seam"></div></div>
                     </div>
@@ -503,7 +503,7 @@
 
                   <!-- SECS (2 gold accent bits) -->
                   <div class="flex flex-col items-center gap-1.5">
-                    <div class="flex items-center gap-1">
+                    <div class="flex items-center gap-[3px]">
                       <div class="vb-bit vb-accent" id="vb-s0"><div class="vb-seam"></div></div>
                       <div class="vb-bit vb-accent" id="vb-s1"><div class="vb-seam"></div></div>
                     </div>
