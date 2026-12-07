@@ -116,13 +116,13 @@
     }
 
     /* ==========================================================================
-       VESTABOARD SINGLE-CHARACTER SPLIT-FLAP COUNTDOWN DISPLAY
+       VESTABOARD TWO-ROW MATRIX SPLIT-FLAP DISPLAY
        ========================================================================== */
     .vestaboard-chassis {
-      background: linear-gradient(180deg, #161618 0%, #0D0D0F 100%);
+      background: #111111;
       border: 1.5px solid #111111;
       border-radius: 10px;
-      padding: 14px 12px 12px;
+      padding: 14px 12px 13px;
       box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.08),
         0 12px 24px -14px rgba(0, 0, 0, 0.45);
@@ -130,15 +130,14 @@
 
     .vb-bit {
       position: relative;
-      width: 24px;
-      height: 40px;
-      background: #08080A;
-      border-radius: 3px;
-      border: 1px solid #26262B;
+      width: 22px;
+      height: 36px;
+      background: #191A1E;
+      border-radius: 4px;
+      border: 1px solid #32353D;
       box-shadow:
-        inset 0 3px 5px rgba(0, 0, 0, 0.85),
-        inset 0 -3px 5px rgba(0, 0, 0, 0.85),
-        0 1px 0 rgba(255, 255, 255, 0.06);
+        0 2px 4px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
       perspective: 260px;
       overflow: hidden;
       flex-shrink: 0;
@@ -146,56 +145,51 @@
 
     @media (min-width: 640px) {
       .vb-bit {
-        width: 30px;
-        height: 48px;
+        width: 29px;
+        height: 46px;
       }
     }
 
-    /* Stacked flap-deck edge lines at top & bottom of each recessed slot */
+    /* Subtle stacked flap-deck edge lines at top & bottom of each card */
     .vb-bit::before,
     .vb-bit::after {
       content: "";
       position: absolute;
       left: 2px;
       right: 2px;
-      height: 2px;
+      height: 1px;
       z-index: 6;
       pointer-events: none;
     }
     .vb-bit::before {
       top: 1px;
-      border-top: 1px solid rgba(255, 255, 255, 0.14);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.14);
     }
     .vb-bit::after {
       bottom: 1px;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(0, 0, 0, 0.5);
     }
 
     .vb-half {
       position: absolute;
-      left: 1px;
-      right: 1px;
-      height: calc(50% - 1px);
+      left: 0;
+      right: 0;
+      height: 50%;
       overflow: hidden;
-      background: #121215;
       backface-visibility: hidden;
     }
 
     .vb-top {
-      top: 1px;
-      border-radius: 2px 2px 0 0;
-      background: linear-gradient(180deg, #1A1A1E 0%, #121215 100%);
-      border-bottom: 0.5px solid rgba(0, 0, 0, 0.9);
+      top: 0;
+      border-radius: 3px 3px 0 0;
+      background: linear-gradient(180deg, #2B2E36 0%, #22242B 100%);
       transform-origin: 50% 100%;
     }
 
     .vb-bottom {
-      bottom: 1px;
-      border-radius: 0 0 2px 2px;
-      background: linear-gradient(180deg, #0E0E11 0%, #16161A 100%);
-      border-top: 0.5px solid rgba(255, 255, 255, 0.07);
+      bottom: 0;
+      border-radius: 0 0 3px 3px;
+      background: linear-gradient(180deg, #1D1F25 0%, #262930 100%);
       transform-origin: 50% 0%;
     }
 
@@ -203,22 +197,22 @@
       position: absolute;
       left: 0;
       width: 100%;
-      height: 38px;
-      line-height: 38px;
+      height: 34px;
+      line-height: 34px;
       text-align: center;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      font-weight: 500;
-      font-size: 21px;
+      font-weight: 700;
+      font-size: 18px;
       letter-spacing: -0.02em;
-      color: #F4F4F6;
+      color: #FFFFFF;
       user-select: none;
     }
 
     @media (min-width: 640px) {
       .vb-char {
-        height: 46px;
-        line-height: 46px;
-        font-size: 26px;
+        height: 44px;
+        line-height: 44px;
+        font-size: 23px;
       }
     }
 
@@ -234,15 +228,16 @@
       color: #FCCC0A;
     }
 
-    /* Razor-thin mechanical split seam */
+    /* Hairline mechanical hinge seam (won't slice out letter crossbars) */
     .vb-seam {
       position: absolute;
       left: 0;
       right: 0;
       top: 50%;
-      height: 1.5px;
-      margin-top: -0.75px;
-      background: #040405;
+      height: 1px;
+      margin-top: -0.5px;
+      background: rgba(10, 10, 12, 0.72);
+      box-shadow: 0 0.5px 0 rgba(255, 255, 255, 0.08);
       z-index: 8;
       pointer-events: none;
     }
@@ -464,50 +459,46 @@
               </div>
             </div>
 
-            <!-- Right: Vestaboard Single-Character Split-Flap Departure Countdown -->
+            <!-- Right: Two-Row Vestaboard Split-Flap Matrix -->
             <div class="lg:col-span-6">
               <div class="vestaboard-chassis space-y-2.5">
                 <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.14em] text-white/60 px-0.5">
-                  <span>Departure Countdown</span>
-                  <span class="text-[#FCCC0A] tabular-nums">Oct 10, 2027</span>
+                  <span>Departure Board</span>
+                  <span class="text-[#FCCC0A] tabular-nums">Oct 10, 2027 · 07:30</span>
                 </div>
 
-                <div class="flex items-center justify-between gap-1.5 sm:gap-2">
-                  <!-- DAYS (3 bits) -->
-                  <div class="flex flex-col items-center gap-1.5">
-                    <div class="flex items-center gap-[3px]">
-                      <div class="vb-bit" id="vb-d0"><div class="vb-seam"></div></div>
-                      <div class="vb-bit" id="vb-d1"><div class="vb-seam"></div></div>
-                      <div class="vb-bit" id="vb-d2"><div class="vb-seam"></div></div>
-                    </div>
-                    <span class="text-[9px] font-bold uppercase tracking-[0.14em] text-white/50">Days</span>
+                <!-- 12-Column x 2-Row Mechanical Flap Grid -->
+                <div class="space-y-1.5 flex flex-col items-center">
+                  <!-- Row 1: CHICAGO 2027 -->
+                  <div class="flex items-center justify-center gap-[2px] sm:gap-[3px]" aria-label="CHICAGO 2027">
+                    <div class="vb-bit" id="vb-r0-0"><div class="vb-seam"></div></div>
+                    <div class="vb-bit" id="vb-r0-1"><div class="vb-seam"></div></div>
+                    <div class="vb-bit" id="vb-r0-2"><div class="vb-seam"></div></div>
+                    <div class="vb-bit" id="vb-r0-3"><div class="vb-seam"></div></div>
+                    <div class="vb-bit" id="vb-r0-4"><div class="vb-seam"></div></div>
+                    <div class="vb-bit" id="vb-r0-5"><div class="vb-seam"></div></div>
+                    <div class="vb-bit" id="vb-r0-6"><div class="vb-seam"></div></div>
+                    <div class="vb-bit" id="vb-r0-7"><div class="vb-seam"></div></div>
+                    <div class="vb-bit vb-accent" id="vb-r0-8"><div class="vb-seam"></div></div>
+                    <div class="vb-bit vb-accent" id="vb-r0-9"><div class="vb-seam"></div></div>
+                    <div class="vb-bit vb-accent" id="vb-r0-10"><div class="vb-seam"></div></div>
+                    <div class="vb-bit vb-accent" id="vb-r0-11"><div class="vb-seam"></div></div>
                   </div>
 
-                  <!-- HOURS (2 bits) -->
-                  <div class="flex flex-col items-center gap-1.5">
-                    <div class="flex items-center gap-[3px]">
-                      <div class="vb-bit" id="vb-h0"><div class="vb-seam"></div></div>
-                      <div class="vb-bit" id="vb-h1"><div class="vb-seam"></div></div>
-                    </div>
-                    <span class="text-[9px] font-bold uppercase tracking-[0.14em] text-white/50">Hrs</span>
-                  </div>
-
-                  <!-- MINS (2 bits) -->
-                  <div class="flex flex-col items-center gap-1.5">
-                    <div class="flex items-center gap-[3px]">
-                      <div class="vb-bit" id="vb-m0"><div class="vb-seam"></div></div>
-                      <div class="vb-bit" id="vb-m1"><div class="vb-seam"></div></div>
-                    </div>
-                    <span class="text-[9px] font-bold uppercase tracking-[0.14em] text-white/50">Mins</span>
-                  </div>
-
-                  <!-- SECS (2 gold accent bits) -->
-                  <div class="flex flex-col items-center gap-1.5">
-                    <div class="flex items-center gap-[3px]">
-                      <div class="vb-bit vb-accent" id="vb-s0"><div class="vb-seam"></div></div>
-                      <div class="vb-bit vb-accent" id="vb-s1"><div class="vb-seam"></div></div>
-                    </div>
-                    <span class="text-[9px] font-bold uppercase tracking-[0.14em] text-[#FCCC0A]/80">Secs</span>
+                  <!-- Row 2: 306D 19H 58M -->
+                  <div class="flex items-center justify-center gap-[2px] sm:gap-[3px]" id="vbRowCountdown">
+                    <div class="vb-bit" id="vb-r1-0"><div class="vb-seam"></div></div>
+                    <div class="vb-bit" id="vb-r1-1"><div class="vb-seam"></div></div>
+                    <div class="vb-bit" id="vb-r1-2"><div class="vb-seam"></div></div>
+                    <div class="vb-bit vb-accent" id="vb-r1-3"><div class="vb-seam"></div></div>
+                    <div class="vb-bit" id="vb-r1-4"><div class="vb-seam"></div></div>
+                    <div class="vb-bit" id="vb-r1-5"><div class="vb-seam"></div></div>
+                    <div class="vb-bit" id="vb-r1-6"><div class="vb-seam"></div></div>
+                    <div class="vb-bit vb-accent" id="vb-r1-7"><div class="vb-seam"></div></div>
+                    <div class="vb-bit" id="vb-r1-8"><div class="vb-seam"></div></div>
+                    <div class="vb-bit" id="vb-r1-9"><div class="vb-seam"></div></div>
+                    <div class="vb-bit" id="vb-r1-10"><div class="vb-seam"></div></div>
+                    <div class="vb-bit vb-accent" id="vb-r1-11"><div class="vb-seam"></div></div>
                   </div>
                 </div>
               </div>
@@ -837,91 +828,97 @@
     }
 
     /* ========================================================================
-       STATION PASSCODE GATE
+       STATION ACCESS LOGIN GATE (VERIFY SITE_PIN & UNLOCK HUB)
        ======================================================================== */
     async function verifySiteAccess(e) {
       e.preventDefault();
       const input = document.getElementById("sitePasscodeInput");
       const btn = document.getElementById("btnEnterStation");
-      const status = document.getElementById("siteLoginStatus");
+      const statusBox = document.getElementById("siteLoginStatus");
       const passcode = input.value.trim();
       if (!passcode) return;
 
       btn.disabled = true;
-      btn.textContent = "Verifying...";
-      status.classList.add("hidden");
+      btn.innerHTML = `<span>Verifying Access...</span>`;
+      statusBox.classList.add("hidden");
 
       try {
         const res = await fetch(`${APPS_SCRIPT_URL}?action=verify_site_pin&pin=${encodeURIComponent(passcode)}`);
         const data = await res.json();
+
         if (!data.ok) {
-          status.textContent = data.error || "Incorrect station passcode.";
-          status.className = "text-xs rounded-md p-3 border bg-red-50 border-red-200 text-red-700 font-medium";
-          status.classList.remove("hidden");
+          statusBox.textContent = data.error || "Incorrect Station Passcode. Please try again.";
+          statusBox.className = "text-xs rounded-md p-3 border bg-red-50 border-red-200 text-red-700 font-medium";
+          statusBox.classList.remove("hidden");
           return;
         }
 
-        sessionStorage.setItem("train_station_unlocked", "true");
-        const badge = document.getElementById("gateLockBadge");
-        badge.classList.remove("bg-[#111111]");
-        badge.classList.add("bg-[#00933C]");
+        const lockBadge = document.getElementById("gateLockBadge");
+        if (lockBadge) {
+          lockBadge.classList.remove("bg-[#111111]");
+          lockBadge.classList.add("bg-[#00933C]");
+        }
 
-        setTimeout(() => {
-          revealMainHub();
-        }, 180);
+        sessionStorage.setItem("train_station_unlocked", "true");
+        setTimeout(() => revealMainHub(), 220);
       } catch (err) {
-        status.textContent = "Unable to verify passcode right now. Check connection and retry.";
-        status.className = "text-xs rounded-md p-3 border bg-red-50 border-red-200 text-red-700 font-medium";
-        status.classList.remove("hidden");
+        statusBox.textContent = "Unable to verify passcode right now. Check your connection and try again.";
+        statusBox.className = "text-xs rounded-md p-3 border bg-red-50 border-red-200 text-red-700 font-medium";
+        statusBox.classList.remove("hidden");
       } finally {
         btn.disabled = false;
         btn.innerHTML = `<span>Enter Station</span><span class="arrow-icon text-[#FCCC0A]">›</span>`;
       }
     }
 
-    function lockStationSession() {
-      sessionStorage.removeItem("train_station_unlocked");
-      document.getElementById("sitePasscodeInput").value = "";
-      document.getElementById("mainHubApp").classList.add("hidden");
-      document.getElementById("siteLoginGate").classList.remove("hidden");
-    }
-
     function revealMainHub() {
       document.getElementById("siteLoginGate").classList.add("hidden");
       document.getElementById("mainHubApp").classList.remove("hidden");
-      initVestaboardCountdown();
       renderHubData(FALLBACK_DATA);
+      initVestaboardCountdown(TARGET_RACE_ISO);
       fetchLiveSheetData();
     }
 
+    function lockStationSession() {
+      sessionStorage.removeItem("train_station_unlocked");
+      if (countdownInterval) clearInterval(countdownInterval);
+      document.getElementById("sitePasscodeInput").value = "";
+      document.getElementById("mainHubApp").classList.add("hidden");
+      document.getElementById("siteLoginGate").classList.remove("hidden");
+      showToast("Station locked");
+    }
+
     /* ========================================================================
-       VESTABOARD SINGLE-CHARACTER SPLIT-FLAP ENGINE
+       VESTABOARD TWO-ROW MATRIX SPLIT-FLAP ENGINE
        ======================================================================== */
     const vbState = {};
+    const VB_TOP_MESSAGE = "CHICAGO 2027";
 
     function setVestaboardBit(bitId, nextChar, animate = true) {
       const el = document.getElementById(bitId);
       if (!el) return;
+      const charToRender = nextChar === " " ? "\u00A0" : nextChar;
       const prevChar = vbState[bitId];
 
       if (prevChar === undefined || !animate) {
         vbState[bitId] = nextChar;
         el.innerHTML = `
-          <div class="vb-half vb-top"><span class="vb-char">${escapeHTML(nextChar)}</span></div>
-          <div class="vb-half vb-bottom"><span class="vb-char">${escapeHTML(nextChar)}</span></div>
+          <div class="vb-half vb-top"><span class="vb-char">${escapeHTML(charToRender)}</span></div>
+          <div class="vb-half vb-bottom"><span class="vb-char">${escapeHTML(charToRender)}</span></div>
           <div class="vb-seam"></div>
         `;
         return;
       }
 
       if (prevChar === nextChar) return;
+      const prevToRender = prevChar === " " ? "\u00A0" : prevChar;
       vbState[bitId] = nextChar;
 
       el.innerHTML = `
-        <div class="vb-half vb-top"><span class="vb-char">${escapeHTML(nextChar)}</span></div>
-        <div class="vb-half vb-bottom"><span class="vb-char">${escapeHTML(prevChar)}</span></div>
-        <div class="vb-half vb-top vb-flap-top"><span class="vb-char">${escapeHTML(prevChar)}</span></div>
-        <div class="vb-half vb-bottom vb-flap-bottom"><span class="vb-char">${escapeHTML(nextChar)}</span></div>
+        <div class="vb-half vb-top"><span class="vb-char">${escapeHTML(charToRender)}</span></div>
+        <div class="vb-half vb-bottom"><span class="vb-char">${escapeHTML(prevToRender)}</span></div>
+        <div class="vb-half vb-top vb-flap-top"><span class="vb-char">${escapeHTML(prevToRender)}</span></div>
+        <div class="vb-half vb-bottom vb-flap-bottom"><span class="vb-char">${escapeHTML(charToRender)}</span></div>
         <div class="vb-seam"></div>
       `;
     }
@@ -934,31 +931,34 @@
       const days = Math.min(999, Math.floor(diff / (1000 * 60 * 60 * 24)));
       const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
       const mins = Math.floor((diff / 1000 / 60) % 60);
-      const secs = Math.floor((diff / 1000) % 60);
 
       const dStr = String(days).padStart(3, "0");
       const hStr = String(hours).padStart(2, "0");
       const mStr = String(mins).padStart(2, "0");
-      const sStr = String(secs).padStart(2, "0");
 
-      setVestaboardBit("vb-d0", dStr[0], animate);
-      setVestaboardBit("vb-d1", dStr[1], animate);
-      setVestaboardBit("vb-d2", dStr[2], animate);
-      setVestaboardBit("vb-h0", hStr[0], animate);
-      setVestaboardBit("vb-h1", hStr[1], animate);
-      setVestaboardBit("vb-m0", mStr[0], animate);
-      setVestaboardBit("vb-m1", mStr[1], animate);
-      setVestaboardBit("vb-s0", sStr[0], animate);
-      setVestaboardBit("vb-s1", sStr[1], animate);
+      // 12-character Row 2 string: "306D 19H 58M"
+      const row2 = `${dStr}D ${hStr}H ${mStr}M`;
+      for (let i = 0; i < 12; i++) {
+        setVestaboardBit(`vb-r1-${i}`, row2[i], animate);
+      }
     }
 
     function initVestaboardCountdown(raceIso = TARGET_RACE_ISO) {
       if (countdownInterval) clearInterval(countdownInterval);
-      // Initialize blank then cascade flip into current numbers
-      ["vb-d0", "vb-d1", "vb-d2", "vb-h0", "vb-h1", "vb-m0", "vb-m1", "vb-s0", "vb-s1"].forEach((id) => {
-        setVestaboardBit(id, "-", false);
-      });
-      setTimeout(() => updateCountdownDisplay(raceIso, true), 120);
+
+      // Start all 24 slots blank, then cascade-flip Row 1 ("CHICAGO 2027") and Row 2 ("306D 19H 58M")
+      for (let i = 0; i < 12; i++) {
+        setVestaboardBit(`vb-r0-${i}`, " ", false);
+        setVestaboardBit(`vb-r1-${i}`, " ", false);
+      }
+
+      for (let i = 0; i < 12; i++) {
+        setTimeout(() => {
+          setVestaboardBit(`vb-r0-${i}`, VB_TOP_MESSAGE[i], true);
+        }, 70 + i * 28);
+      }
+
+      setTimeout(() => updateCountdownDisplay(raceIso, true), 260);
       countdownInterval = setInterval(() => updateCountdownDisplay(raceIso, true), 1000);
     }
 
