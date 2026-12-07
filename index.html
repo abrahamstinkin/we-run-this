@@ -1229,6 +1229,33 @@
       return `<span class="route-bullet-sm bg-[#009B3A] text-white">EZ</span>`;
     }
 
+    function parseRunDateTimestamp(dateStr) {
+      if (!dateStr) return 0;
+      const clean = String(dateStr).trim();
+      if (/^\d{4}-\d{2}-\d{2}/.test(clean)) {
+        const ts = Date.parse(clean);
+        return isNaN(ts) ? 0 : ts;
+      }
+      const now = new Date();
+      const parsed = Date.parse(`${clean}, ${now.getFullYear()}`);
+      if (isNaN(parsed)) return 0;
+      const twoMonthsAhead = now.getTime() + 60 * 24 * 60 * 60 * 1000;
+      if (parsed > twoMonthsAhead) {
+        return Date.parse(`${clean}, ${now.getFullYear() - 1}`);
+      }
+      return parsed;
+    }
+
+    function sortRunsNewestFirst(runs) {
+      return [...runs].sort((a, b) => {
+        const diff = parseRunDateTimestamp(b.Date) - parseRunDateTimestamp(a.Date);
+        if (diff !== 0) return diff;
+        const idA = Number(a.id) || 0;
+        const idB = Number(b.id) || 0;
+        return idB - idA;
+      });
+    }
+
     async function verifySiteAccess(e) {
       e.preventDefault();
       const pin = document.getElementById("sitePasscodeInput").value.trim();
@@ -1486,7 +1513,8 @@
 
     async function fetchLiveHubData(slug = activeRunnerSlug) {
       if (!sb) return;
-      const requestId = ++window._latestHubReqId || (window._latestHubReqId = 1);
+      window._latestHubReqId = (window._latestHubReqId || 0) + 1;
+      const requestId = window._latestHubReqId;
 
       try {
         const [allProfilesRes, profileRes, workoutsRes, racesRes] = await Promise.all([
@@ -1515,7 +1543,7 @@
         if (profileRes.data) {
           const mappedBundle = {
             profile: mapSupabaseProfileToHub(profileRes.data),
-            training: (workoutsRes.data || []).map((w) => ({
+            training: sortRunsNewestFirst((workoutsRes.data || []).map((w) => ({
               id: w.id,
               Date: w.run_date,
               Workout_Title: w.workout_title,
@@ -1523,7 +1551,7 @@
               Avg_Pace: w.avg_pace,
               Workout_Type: w.workout_type,
               Notes: w.notes
-            })),
+            }))),
             races: (racesRes.data || []).map((r) => ({
               id: r.id,
               Status: r.status,

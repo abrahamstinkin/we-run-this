@@ -506,12 +506,18 @@
 
   <!-- Footer -->
   <footer class="border-t border-[#111111]/12 bg-white py-6 px-4 sm:px-6">
-    <div class="max-w-[680px] mx-auto flex items-center justify-between gap-3 text-xs text-[#697386]">
-      <div class="flex items-center gap-2 font-bold text-[#111111]">
-        <span class="w-2 h-2 rounded-full bg-[#00933C]"></span>
-        <span>Train Station · Live Telemetry Hub</span>
+    <div class="max-w-[680px] mx-auto space-y-3 text-xs text-[#697386]">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2 font-bold text-[#111111]">
+          <span class="w-2 h-2 rounded-full bg-[#00933C]"></span>
+          <span>Train Station · Live Telemetry Hub</span>
+        </div>
+        <a id="footerMainStationLink" href="index.html" class="font-bold text-[#111111] hover:text-[#0039A6] no-underline">Main Station ›</a>
       </div>
-      <a id="footerMainStationLink" href="index.html" class="font-bold text-[#111111] hover:text-[#0039A6] no-underline">Main Station ›</a>
+      <div class="pt-3 border-t border-[#111111]/10 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#697386]">
+        <span>&copy; 2026 Train Station &middot; cooltapes. All Rights Reserved.</span>
+        <span>Proprietary concept, design system, and software architecture.</span>
+      </div>
     </div>
   </footer>
 
@@ -643,6 +649,34 @@
       if (parts.length !== 3) return isoStr;
       const dateObj = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
       return dateObj.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    }
+
+    function parseRunDateTimestamp(dateStr) {
+      if (!dateStr) return 0;
+      const clean = String(dateStr).trim();
+      if (/^\d{4}-\d{2}-\d{2}/.test(clean)) {
+        const ts = Date.parse(clean);
+        return isNaN(ts) ? 0 : ts;
+      }
+      const now = new Date();
+      const parsed = Date.parse(`${clean}, ${now.getFullYear()}`);
+      if (isNaN(parsed)) return 0;
+      // If a month/day without year appears > 2 months in the future, treat it as previous year
+      const twoMonthsAhead = now.getTime() + 60 * 24 * 60 * 60 * 1000;
+      if (parsed > twoMonthsAhead) {
+        return Date.parse(`${clean}, ${now.getFullYear() - 1}`);
+      }
+      return parsed;
+    }
+
+    function sortRunsNewestFirst(runs) {
+      return [...runs].sort((a, b) => {
+        const diff = parseRunDateTimestamp(b.Date) - parseRunDateTimestamp(a.Date);
+        if (diff !== 0) return diff;
+        const idA = Number(a._rowIndex) || 0;
+        const idB = Number(b._rowIndex) || 0;
+        return idB - idA;
+      });
     }
 
     /* ========================================================================
@@ -824,7 +858,7 @@
         ] : []);
 
       if (!sb) {
-        loadedTrainingRuns = localFallbackRuns;
+        loadedTrainingRuns = sortRunsNewestFirst(localFallbackRuns);
         renderPastRunsManageList();
         return;
       }
@@ -838,13 +872,13 @@
 
         if (workoutsRes.error) {
           console.warn("Supabase workouts query error:", workoutsRes.error.message);
-          loadedTrainingRuns = localFallbackRuns;
+          loadedTrainingRuns = sortRunsNewestFirst(localFallbackRuns);
           renderPastRunsManageList();
           showToast("Database table not found yet — run supabase_schema.sql in Supabase SQL Editor.", true);
           return;
         }
 
-        loadedTrainingRuns = (workoutsRes.data || []).map((w) => ({
+        loadedTrainingRuns = sortRunsNewestFirst((workoutsRes.data || []).map((w) => ({
           _rowIndex: w.id,
           Date: w.run_date,
           Workout_Title: w.workout_title,
@@ -852,7 +886,7 @@
           Avg_Pace: w.avg_pace,
           Workout_Type: w.workout_type,
           Notes: w.notes
-        }));
+        })));
         renderPastRunsManageList();
 
         if (racesRes.data && racesRes.data.length) {
@@ -872,7 +906,7 @@
         }
       } catch (err) {
         console.warn("Could not pre-populate Supabase data:", err);
-        loadedTrainingRuns = localFallbackRuns;
+        loadedTrainingRuns = sortRunsNewestFirst(localFallbackRuns);
         renderPastRunsManageList();
       }
     }
