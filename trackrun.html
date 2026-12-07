@@ -115,24 +115,24 @@
       <div class="h-[2px] w-full bg-white mb-2.5"></div>
 
       <div class="flex items-center justify-between gap-3">
-        <!-- Left: Brand Wordmark & 4 Race-Distance Color Dots -->
+        <!-- Left: Brand Wordmark & 4 Race-Distance Color Dots (Chicago "L" Palette) -->
         <div class="flex items-center gap-2.5">
           <a href="index.html" class="text-white no-underline flex items-center gap-2.5">
-            <span class="font-extrabold text-base sm:text-lg tracking-tight">
+            <span class="font-black text-base sm:text-lg tracking-tight">
               Train Station
             </span>
           </a>
           <div class="flex items-center gap-1.5" aria-hidden="true">
-            <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#A7A9AC] shrink-0" title="5K"></span>
-            <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#B933AD] shrink-0" title="10K"></span>
-            <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#0039A6] shrink-0" title="13.1"></span>
-            <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#EE352E] shrink-0" title="26.2"></span>
+            <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#009B3A] shrink-0" title="5K"></span>
+            <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#00A1DE] shrink-0" title="10K"></span>
+            <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#F9461C] shrink-0" title="13.1"></span>
+            <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#C60C30] shrink-0" title="26.2"></span>
           </div>
         </div>
 
         <!-- Right: Back to Hub Button -->
         <a href="index.html"
-           class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#111111] bg-[#FCCC0A] hover:bg-[#ffe047] px-3.5 py-1.5 rounded-md no-underline transition-colors">
+           class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#111111] bg-[#FCCC0A] hover:bg-[#ffe047] px-3.5 py-1.5 rounded-md no-underline transition-colors">
           <span>‹ Back to Hub</span>
         </a>
       </div>
@@ -142,15 +142,15 @@
   <!-- ========================================================================
        2. MAIN LOGGER CONTAINER
        ======================================================================== -->
-  <main class="relative z-10 max-w-[680px] mx-auto px-4 sm:px-6 pt-7 sm:pt-10 space-y-6">
+  <main class="relative z-10 max-w-[680px] mx-auto px-4 sm:px-6 pt-7 sm:pt-10 pb-12 space-y-6">
     <!-- Page Title Header -->
     <div class="space-y-1.5">
       <div class="inline-flex items-center gap-2 bg-[#111111] text-white text-[10px] font-extrabold uppercase tracking-[0.12em] px-2.5 py-1 rounded-xs">
         <span class="w-1.5 h-1.5 rounded-full bg-[#FCCC0A]"></span>
-        <span>Telemetry &amp; Schedule Control</span>
+        <span>Amanda · Chicago Sub-4</span>
       </div>
       <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-[#111111]">
-        Log Run &amp; Race Updates
+        Log Progress
       </h1>
       <p class="text-xs sm:text-sm text-[#425466]">
         Record workouts, update race registration statuses, and manage Chicago Marathon bib details.
@@ -501,6 +501,17 @@
     </div>
   </main>
 
+  <!-- Footer -->
+  <footer class="border-t border-[#111111]/12 bg-white py-6 px-4 sm:px-6">
+    <div class="max-w-[680px] mx-auto flex items-center justify-between gap-3 text-xs text-[#697386]">
+      <div class="flex items-center gap-2 font-bold text-[#111111]">
+        <span class="w-2 h-2 rounded-full bg-[#00933C]"></span>
+        <span>Train Station · Live Telemetry Hub</span>
+      </div>
+      <a href="index.html" class="font-bold text-[#111111] hover:text-[#0039A6] no-underline">Main Station ›</a>
+    </div>
+  </footer>
+
   <!-- ========================================================================
        WORKOUT INSTAGRAM STORY PREVIEW MODAL (9:16 · 1080x1920)
        ======================================================================== -->
@@ -733,10 +744,10 @@
        ======================================================================== */
     function getWorkoutBullet(type) {
       const wt = String(type || "").toLowerCase();
-      if (wt.includes("long")) return `<span class="route-bullet-sm bg-[#0039A6] text-white">LR</span>`;
-      if (wt.includes("speed") || wt.includes("tempo") || wt.includes("threshold")) return `<span class="route-bullet-sm bg-[#B933AD] text-white">SP</span>`;
-      if (wt.includes("race")) return `<span class="route-bullet-sm bg-[#EE352E] text-white">R</span>`;
-      return `<span class="route-bullet-sm bg-[#A7A9AC] text-[#111111]">EZ</span>`;
+      if (wt.includes("long")) return `<span class="route-bullet-sm bg-[#F9461C] text-white">LR</span>`;
+      if (wt.includes("speed") || wt.includes("tempo") || wt.includes("threshold")) return `<span class="route-bullet-sm bg-[#00A1DE] text-white">SP</span>`;
+      if (wt.includes("race")) return `<span class="route-bullet-sm bg-[#C60C30] text-white">R</span>`;
+      return `<span class="route-bullet-sm bg-[#009B3A] text-white">EZ</span>`;
     }
 
     async function loadSheetDataIntoLogger() {
@@ -1086,9 +1097,58 @@
       }
     }
 
-    /* ========================================================================
-       9:16 WORKOUT INSTAGRAM STORY GENERATOR
-       ======================================================================== */
+    function startEditRun(idx) {
+      const run = loadedTrainingRuns[idx];
+      if (!run || !run._rowIndex) return;
+
+      editingRunRowIndex = run._rowIndex;
+      confirmDeletePending = false;
+      document.getElementById("btnDeleteRun").textContent = "Delete";
+
+      document.getElementById("editRunBanner").classList.remove("hidden");
+      document.getElementById("editRunBanner").classList.add("flex");
+      document.getElementById("editRunBannerText").textContent = `Editing: ${run.Workout_Title || run.Date}`;
+
+      const distNum = parseFloat(String(run.Distance_Miles || "").replace(/[^0-9.]/g, ""));
+      if (!isNaN(distNum)) document.getElementById("runDistance").value = distNum;
+
+      const cleanPace = String(run.Avg_Pace || "").replace(/\/mi/i, "").trim();
+      document.getElementById("runPace").value = cleanPace;
+      document.getElementById("runDuration").value = "";
+      if (distNum > 0 && cleanPace) {
+        handleMetricInput("pace");
+      }
+
+      document.getElementById("runTitle").value = run.Workout_Title || "";
+      document.getElementById("runNotes").value = run.Notes || "";
+
+      const typeSelect = document.getElementById("runType");
+      const matchedOpt = Array.from(typeSelect.options).find(
+        (opt) => opt.value.toLowerCase() === String(run.Workout_Type || "").toLowerCase()
+      );
+      if (matchedOpt) typeSelect.value = matchedOpt.value;
+
+      document.getElementById("btnSubmitRun").querySelector("span").textContent = "Update Run in Training Log";
+      renderPastRunsManageList();
+      document.getElementById("panelRun").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function cancelEditRun() {
+      editingRunRowIndex = null;
+      confirmDeletePending = false;
+      document.getElementById("btnDeleteRun").textContent = "Delete";
+      document.getElementById("editRunBanner").classList.add("hidden");
+      document.getElementById("editRunBanner").classList.remove("flex");
+      document.getElementById("runDate").value = getTodayIsoDate();
+      document.getElementById("runDistance").value = "";
+      document.getElementById("runDuration").value = "";
+      document.getElementById("runPace").value = "";
+      document.getElementById("runTitle").value = "";
+      document.getElementById("runNotes").value = "";
+      document.getElementById("btnSubmitRun").querySelector("span").textContent = "Save Run to Training Log";
+      renderPastRunsManageList();
+    }
+
     function drawRoundRect(ctx, x, y, w, h, r) {
       ctx.beginPath();
       ctx.moveTo(x + r, y);
@@ -1148,16 +1208,16 @@
 
       ctx.font = "700 20px Inter, -apple-system, sans-serif";
       ctx.fillStyle = "rgba(255, 255, 255, 0.68)";
-      ctx.fillText("WORKOUT LOGGED · CHICAGO SUB-4 BUILD", pad + 36, 272);
+      ctx.fillText("AMANDA · CHICAGO SUB-4", pad + 36, 272);
 
-      // Workout Type Circular Bullet
+      // Workout Type Circular Bullet (Chicago "L" Palette)
       const wt = String(run.Workout_Type || "").toLowerCase();
       let bulletCode = "EZ";
-      let bulletBg = "#A7A9AC";
-      let bulletFg = "#111111";
-      if (wt.includes("long")) { bulletCode = "LR"; bulletBg = "#0039A6"; bulletFg = "#FFFFFF"; }
-      else if (wt.includes("speed") || wt.includes("tempo") || wt.includes("threshold")) { bulletCode = "SP"; bulletBg = "#B933AD"; bulletFg = "#FFFFFF"; }
-      else if (wt.includes("race")) { bulletCode = "R"; bulletBg = "#EE352E"; bulletFg = "#FFFFFF"; }
+      let bulletBg = "#009B3A";
+      let bulletFg = "#FFFFFF";
+      if (wt.includes("long")) { bulletCode = "LR"; bulletBg = "#F9461C"; bulletFg = "#FFFFFF"; }
+      else if (wt.includes("speed") || wt.includes("tempo") || wt.includes("threshold")) { bulletCode = "SP"; bulletBg = "#00A1DE"; bulletFg = "#FFFFFF"; }
+      else if (wt.includes("race")) { bulletCode = "R"; bulletBg = "#C60C30"; bulletFg = "#FFFFFF"; }
 
       ctx.beginPath();
       ctx.arc(1080 - pad - 74, 232, 38, 0, Math.PI * 2);
@@ -1263,7 +1323,7 @@
       ctx.font = "800 28px Inter, -apple-system, sans-serif";
       ctx.fillStyle = "#FFFFFF";
       ctx.textAlign = "left";
-      ctx.fillText("Amanda’s Road to Sub-4", pad + 36, 1688);
+      ctx.fillText("Amanda · Chicago Sub-4", pad + 36, 1688);
       ctx.fillStyle = "#FCCC0A";
       ctx.textAlign = "right";
       ctx.fillText("cooltapes.com ›", 1080 - pad - 36, 1688);
