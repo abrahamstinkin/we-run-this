@@ -365,6 +365,10 @@
           </div>
         </form>
       </div>
+
+      <p class="text-center text-[11px] font-medium text-[#697386]">
+        &copy; 2026 Train Station &middot; cooltapes. All Rights Reserved.
+      </p>
     </div>
   </div>
 
@@ -766,42 +770,49 @@
 
     <!-- Footer -->
     <footer class="border-t border-[#111111]/12 bg-white py-6 px-4 sm:px-6">
-      <div class="max-w-[960px] mx-auto flex flex-wrap items-center justify-between gap-4 text-xs text-[#697386]">
-        <div class="flex flex-wrap items-center gap-3">
-          <div class="flex items-center gap-2 font-bold text-[#111111]">
-            <span class="w-2 h-2 rounded-full bg-[#00933C]"></span>
-            <span>Train Station · Live Telemetry Hub</span>
+      <div class="max-w-[960px] mx-auto space-y-4 text-xs text-[#697386]">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="flex items-center gap-2 font-bold text-[#111111]">
+              <span class="w-2 h-2 rounded-full bg-[#00933C]"></span>
+              <span>Train Station · Live Telemetry Hub</span>
+            </div>
+
+            <!-- Active Station / Persona Switcher (Amanda / Joy / + New) -->
+            <div class="flex items-center bg-[#111111] p-1 rounded-md border border-[#111111]" id="runnerSwitcherBar">
+              <button type="button" id="switchBtn-amanda" onclick="switchActiveRunner('amanda')"
+                      class="px-2.5 py-1 rounded-xs text-[11px] font-extrabold uppercase tracking-wider bg-[#FCCC0A] text-[#111111] transition-colors cursor-pointer">
+                Amanda
+              </button>
+              <button type="button" id="switchBtn-joy" onclick="switchActiveRunner('joy')"
+                      class="px-2.5 py-1 rounded-xs text-[11px] font-bold uppercase tracking-wider text-white/75 hover:text-white transition-colors cursor-pointer">
+                Joy
+              </button>
+              <button type="button" onclick="openOnboardingModal(false)" title="Create New Runner Station"
+                      class="px-2.5 py-1 rounded-xs text-[11px] font-extrabold uppercase tracking-wider text-[#FCCC0A] hover:bg-white/10 transition-colors cursor-pointer">
+                + New
+              </button>
+            </div>
           </div>
 
-          <!-- Active Station / Persona Switcher (Amanda / Joy / + New) -->
-          <div class="flex items-center bg-[#111111] p-1 rounded-md border border-[#111111]" id="runnerSwitcherBar">
-            <button type="button" id="switchBtn-amanda" onclick="switchActiveRunner('amanda')"
-                    class="px-2.5 py-1 rounded-xs text-[11px] font-extrabold uppercase tracking-wider bg-[#FCCC0A] text-[#111111] transition-colors cursor-pointer">
-              Amanda
+          <div class="flex items-center gap-4">
+            <button type="button" onclick="openNotifyModal('Product Updates')" class="font-bold text-[#0039A6] hover:underline cursor-pointer">
+              Product Updates
             </button>
-            <button type="button" id="switchBtn-joy" onclick="switchActiveRunner('joy')"
-                    class="px-2.5 py-1 rounded-xs text-[11px] font-bold uppercase tracking-wider text-white/75 hover:text-white transition-colors cursor-pointer">
-              Joy
-            </button>
-            <button type="button" onclick="openOnboardingModal(false)" title="Create New Runner Station"
-                    class="px-2.5 py-1 rounded-xs text-[11px] font-extrabold uppercase tracking-wider text-[#FCCC0A] hover:bg-white/10 transition-colors cursor-pointer">
-              + New
+            <a id="footerLoggerLink" href="trackrun.html" class="font-bold text-[#111111] hover:text-[#0039A6] no-underline">Logger Portal</a>
+            <button type="button" onclick="lockStationSession()"
+                    title="Lock Station" aria-label="Lock Station"
+                    class="w-8 h-8 rounded-full bg-[#F7F8F9] hover:bg-[#111111] text-[#111111] hover:text-white border border-[#111111]/20 inline-flex items-center justify-center transition-colors cursor-pointer">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4" aria-hidden="true">
+                <path d="M14.5 1A4.5 4.5 0 0010 5.5V9H3a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2h-1.5V5.5a3 3 0 116 0v2.75a.75.75 0 001.5 0V5.5A4.5 4.5 0 0014.5 1z" />
+              </svg>
             </button>
           </div>
         </div>
 
-        <div class="flex items-center gap-4">
-          <button type="button" onclick="openNotifyModal('Product Updates')" class="font-bold text-[#0039A6] hover:underline cursor-pointer">
-            Product Updates
-          </button>
-          <a id="footerLoggerLink" href="trackrun.html" class="font-bold text-[#111111] hover:text-[#0039A6] no-underline">Logger Portal</a>
-          <button type="button" onclick="lockStationSession()"
-                  title="Lock Station" aria-label="Lock Station"
-                  class="w-8 h-8 rounded-full bg-[#F7F8F9] hover:bg-[#111111] text-[#111111] hover:text-white border border-[#111111]/20 inline-flex items-center justify-center transition-colors cursor-pointer">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4" aria-hidden="true">
-              <path d="M14.5 1A4.5 4.5 0 0010 5.5V9H3a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2h-1.5V5.5a3 3 0 116 0v2.75a.75.75 0 001.5 0V5.5A4.5 4.5 0 0014.5 1z" />
-            </svg>
-          </button>
+        <div class="pt-3 border-t border-[#111111]/10 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#697386]">
+          <span>&copy; 2026 Train Station &middot; cooltapes. All Rights Reserved.</span>
+          <span>Proprietary concept, design system, and software architecture.</span>
         </div>
       </div>
     </footer>
