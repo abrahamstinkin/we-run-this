@@ -357,166 +357,220 @@
           <!-- ====================================================================
                PANEL 2: UPDATE RACE STATUS OR ADD NEW RACE
                ==================================================================== -->
-          <form id="panelRace" onsubmit="submitRaceUpdate(event)" class="hidden space-y-4">
-            <div class="flex items-center gap-2 text-xs">
-              <button type="button" id="raceModeUpdateBtn" onclick="setRaceMode('update')"
-                      class="font-bold uppercase tracking-wider text-[11px] text-[#111111] bg-[#FCCC0A] border border-[#111111] px-3 py-1.5 rounded-xs cursor-pointer">
-                Update Existing Race
-              </button>
-              <button type="button" id="raceModeAddBtn" onclick="setRaceMode('add')"
-                      class="font-bold uppercase tracking-wider text-[11px] text-[#425466] hover:text-[#111111] bg-[#F7F8F9] border border-[#111111]/20 px-3 py-1.5 rounded-xs cursor-pointer">
-                + Add New Race
-              </button>
-            </div>
+          <div id="panelRace" class="hidden space-y-6">
+            <form onsubmit="submitRaceUpdate(event)" class="space-y-4">
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-2">
+                  <button type="button" id="raceModeAddBtn" onclick="setRaceMode('add')"
+                          class="font-bold uppercase tracking-wider text-[11px] text-[#111111] bg-[#FCCC0A] border border-[#111111] px-3 py-1.5 rounded-xs cursor-pointer">
+                    + Add New Race
+                  </button>
+                  <button type="button" id="raceModeUpdateBtn" onclick="setRaceMode('update')"
+                          class="font-bold uppercase tracking-wider text-[11px] text-[#425466] hover:text-[#111111] bg-[#F7F8F9] border border-[#111111]/20 px-3 py-1.5 rounded-xs cursor-pointer">
+                    Edit Existing Race
+                  </button>
+                </div>
+              </div>
 
-            <!-- Mode A: Existing Race Dropdown + Editable Details -->
-            <div id="existingRaceFields" class="space-y-4">
-              <div class="flex items-end justify-between gap-2">
-                <div class="flex-1 min-w-0">
+              <!-- Active Edit Race Banner -->
+              <div id="editRaceBanner" class="hidden items-center justify-between gap-2 bg-[#FCCC0A]/25 border-[1.5px] border-[#111111] text-[#111111] px-3.5 py-2.5 rounded-md text-xs">
+                <span class="font-extrabold truncate" id="editRaceBannerText">Editing Race</span>
+                <button type="button" onclick="setRaceMode('add')"
+                        class="font-bold underline hover:text-[#0039A6] shrink-0 cursor-pointer">
+                  Cancel
+                </button>
+              </div>
+
+              <!-- Mode A: Existing Race Dropdown + Editable Details -->
+              <div id="existingRaceFields" class="hidden space-y-4">
+                <div>
                   <label for="existingRaceSelect" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Select Race to Edit</label>
                   <select id="existingRaceSelect" onchange="populateExistingRaceForm()"
                           class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2.5 text-base sm:text-sm font-semibold text-[#111111] focus:outline-none focus:bg-white focus:border-[#111111]">
                     <option value="0">Bank of America Chicago Marathon (Goal Race)</option>
                   </select>
                 </div>
-                <button type="button" id="btnDeleteRace" onclick="handleDeleteRaceClick()"
-                        class="shrink-0 bg-white hover:bg-[#EE352E] text-[#EE352E] hover:text-white border-[1.5px] border-[#EE352E] text-[11px] font-bold uppercase tracking-wider px-3 py-2.5 rounded-md transition-colors cursor-pointer">
-                  Delete
-                </button>
-              </div>
 
-              <div>
-                <label for="editRaceName" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Race Event Name</label>
-                <input type="text" id="editRaceName" placeholder="e.g. runDisney Springtime Surprise 10K"
-                       class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2.5 text-base sm:text-sm font-semibold text-[#111111] focus:outline-none focus:bg-white focus:border-[#111111]" />
-              </div>
-
-              <div class="grid grid-cols-2 gap-3">
                 <div>
-                  <label for="editRaceDate" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Race Date</label>
-                  <input type="text" id="editRaceDate" placeholder="e.g. Apr 10, 2027"
+                  <label for="editRaceName" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Race Event Name</label>
+                  <input type="text" id="editRaceName" placeholder="e.g. runDisney Springtime Surprise 10K"
+                         class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2.5 text-base sm:text-sm font-semibold text-[#111111] focus:outline-none focus:bg-white focus:border-[#111111]" />
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label for="editRaceDate" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Race Date</label>
+                    <input type="text" id="editRaceDate" placeholder="e.g. Apr 10, 2027"
+                           class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2.5 text-base sm:text-sm text-[#111111] focus:outline-none focus:bg-white focus:border-[#111111]" />
+                  </div>
+
+                  <div>
+                    <label for="editRaceDistance" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Distance</label>
+                    <select id="editRaceDistance" onchange="toggleCustomRaceDistance('edit')"
+                            class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2.5 text-base sm:text-sm font-semibold text-[#111111] focus:outline-none focus:bg-white focus:border-[#111111]">
+                      <option value="26.2 mi">Marathon (26.2 mi)</option>
+                      <option value="13.1 mi">Half Marathon (13.1 mi)</option>
+                      <option value="10 mi">10 Mile (10 mi)</option>
+                      <option value="6.2 mi">10K (6.2 mi)</option>
+                      <option value="3.1 mi">5K (3.1 mi)</option>
+                      <option value="Other">Other / Run Club</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div id="editCustomDistanceWrap" class="hidden">
+                  <label for="editCustomDistanceInput" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">
+                    Custom Distance / Event Tag <span class="text-[#697386] font-normal lowercase">(opt)</span>
+                  </label>
+                  <input type="text" id="editCustomDistanceInput" placeholder="e.g. 8K, 15K, or Run Club Time Trial"
+                         class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2.5 text-base sm:text-sm text-[#111111] focus:outline-none focus:bg-white focus:border-[#111111]" />
+                </div>
+              </div>
+
+              <!-- Mode B: Add New Race -->
+              <div id="newRaceFields" class="space-y-3.5">
+                <div>
+                  <label for="newRaceName" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Race Event Name</label>
+                  <input type="text" id="newRaceName" placeholder="e.g. NYRR Bronx 10 Mile"
                          class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2.5 text-base sm:text-sm text-[#111111] focus:outline-none focus:bg-white focus:border-[#111111]" />
                 </div>
 
-                <div>
-                  <label for="editRaceDistance" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Distance</label>
-                  <select id="editRaceDistance"
-                          class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2.5 text-base sm:text-sm font-semibold text-[#111111] focus:outline-none focus:bg-white focus:border-[#111111]">
-                    <option value="26.2 mi">Marathon (26.2 mi)</option>
-                    <option value="13.1 mi">Half Marathon (13.1 mi)</option>
-                    <option value="10 mi">10 Mile (10 mi)</option>
-                    <option value="6.2 mi">10K (6.2 mi)</option>
-                    <option value="3.1 mi">5K (3.1 mi)</option>
-                  </select>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label for="newRaceDate" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Race Date</label>
+                    <input type="text" id="newRaceDate" placeholder="e.g. Sep 19, 2027"
+                           class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2.5 text-base sm:text-sm text-[#111111] focus:outline-none focus:bg-white focus:border-[#111111]" />
+                  </div>
+
+                  <div>
+                    <label for="newRaceDistance" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Distance</label>
+                    <select id="newRaceDistance" onchange="toggleCustomRaceDistance('new')"
+                            class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2.5 text-base sm:text-sm font-semibold text-[#111111] focus:outline-none focus:bg-white focus:border-[#111111]">
+                      <option value="26.2 mi">Marathon (26.2 mi)</option>
+                      <option value="13.1 mi">Half Marathon (13.1 mi)</option>
+                      <option value="10 mi">10 Mile (10 mi)</option>
+                      <option value="6.2 mi">10K (6.2 mi)</option>
+                      <option value="3.1 mi">5K (3.1 mi)</option>
+                      <option value="Other">Other / Run Club</option>
+                    </select>
+                  </div>
                 </div>
-              </div>
-            </div>
 
-            <!-- Mode B: Add New Race -->
-            <div id="newRaceFields" class="hidden space-y-3.5">
-              <div>
-                <label for="newRaceName" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Race Event Name</label>
-                <input type="text" id="newRaceName" placeholder="e.g. NYRR Bronx 10 Mile"
-                       class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2.5 text-base sm:text-sm text-[#111111] focus:outline-none focus:bg-white focus:border-[#111111]" />
-              </div>
-
-              <div class="grid grid-cols-2 gap-3">
-                <div>
-                  <label for="newRaceDate" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Race Date</label>
-                  <input type="text" id="newRaceDate" placeholder="e.g. Sep 19, 2027"
+                <div id="newCustomDistanceWrap" class="hidden">
+                  <label for="newCustomDistanceInput" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">
+                    Custom Distance / Event Tag <span class="text-[#697386] font-normal lowercase">(opt)</span>
+                  </label>
+                  <input type="text" id="newCustomDistanceInput" placeholder="e.g. 8K, 15K, or Run Club Time Trial"
                          class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2.5 text-base sm:text-sm text-[#111111] focus:outline-none focus:bg-white focus:border-[#111111]" />
                 </div>
+              </div>
 
+              <!-- Shared Race Status Dropdown & Goal/Result Time -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label for="newRaceDistance" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Distance</label>
-                  <select id="newRaceDistance"
-                          class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2.5 text-base sm:text-sm font-semibold text-[#111111] focus:outline-none focus:bg-white focus:border-[#111111]">
-                    <option value="26.2 mi">Marathon (26.2 mi)</option>
-                    <option value="13.1 mi">Half Marathon (13.1 mi)</option>
-                    <option value="10 mi">10 Mile (10 mi)</option>
-                    <option value="6.2 mi">10K (6.2 mi)</option>
-                    <option value="3.1 mi">5K (3.1 mi)</option>
+                  <label for="raceStatusSelect" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Service / Entry Status</label>
+                  <select id="raceStatusSelect"
+                          class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2.5 text-base sm:text-sm font-bold text-[#111111] focus:outline-none focus:bg-white focus:border-[#111111]">
+                    <option value="Registered">Registered</option>
+                    <option value="Run Club / RSVP'd">Run Club / RSVP'd</option>
+                    <option value="Training">Training</option>
+                    <option value="Waiting for Lottery">Waiting for Lottery</option>
+                    <option value="Not Yet Signed Up">Not Yet Signed Up</option>
+                    <option value="Completed">Completed (Move to Past PRs)</option>
                   </select>
                 </div>
+
+                <div>
+                  <label for="raceGoalTime" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">
+                    Goal / Official Time <span class="text-[#697386] font-normal lowercase">(opt)</span>
+                  </label>
+                  <input type="text" id="raceGoalTime" placeholder="e.g. 1:48:30"
+                         class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2.5 text-base sm:text-sm font-bold text-[#111111] tabular-nums focus:outline-none focus:bg-white focus:border-[#111111]" />
+                </div>
+              </div>
+
+              <button type="submit" id="btnSubmitRace"
+                      class="station-arrow-btn w-full bg-[#111111] hover:bg-[#262626] text-white text-xs sm:text-sm font-bold uppercase tracking-wider py-3.5 px-4 rounded-md shadow-xs transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer">
+                <span>Add Race to Schedule</span>
+                <span class="arrow-icon text-[#FCCC0A]">›</span>
+              </button>
+            </form>
+
+            <!-- Scheduled & Past Races List (Tap Edit or Delete Any Race) -->
+            <div class="pt-5 border-t border-[#111111]/12 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#111111]">
+                  Scheduled &amp; Past Races
+                </span>
+                <span class="text-[11px] font-semibold text-[#697386]">Edit or delete</span>
+              </div>
+              <div id="racesManageList" class="divide-y divide-[#111111]/10 border-t border-b border-[#111111]/12 tabular-nums">
+                <div class="py-3 text-xs text-[#697386]">Loading races...</div>
               </div>
             </div>
-
-            <!-- Shared Race Status Dropdown & Goal/Result Time -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <div>
-                <label for="raceStatusSelect" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Service / Entry Status</label>
-                <select id="raceStatusSelect"
-                        class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2.5 text-base sm:text-sm font-bold text-[#111111] focus:outline-none focus:bg-white focus:border-[#111111]">
-                  <option value="Registered">Registered</option>
-                  <option value="Training">Training</option>
-                  <option value="Waiting for Lottery">Waiting for Lottery</option>
-                  <option value="Not Yet Signed Up">Not Yet Signed Up</option>
-                  <option value="Completed">Completed (Move to Past PRs)</option>
-                </select>
-              </div>
-
-              <div>
-                <label for="raceGoalTime" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">
-                  Goal / Official Time <span class="text-[#697386] font-normal lowercase">(opt)</span>
-                </label>
-                <input type="text" id="raceGoalTime" placeholder="e.g. 1:48:30"
-                       class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2.5 text-base sm:text-sm font-bold text-[#111111] tabular-nums focus:outline-none focus:bg-white focus:border-[#111111]" />
-              </div>
-            </div>
-
-            <button type="submit" id="btnSubmitRace"
-                    class="station-arrow-btn w-full bg-[#111111] hover:bg-[#262626] text-white text-xs sm:text-sm font-bold uppercase tracking-wider py-3.5 px-4 rounded-md shadow-xs transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer">
-              <span>Save Race Update</span>
-              <span class="arrow-icon text-[#FCCC0A]">›</span>
-            </button>
-          </form>
+          </div>
 
           <!-- ====================================================================
-               PANEL 3: UPDATE CHICAGO BIB, LOTTERY & BUILD TARGET
+               PANEL 3: UPDATE GOAL, BIB, LOTTERY & BUILD TARGET
                ==================================================================== -->
-          <form id="panelGoal" onsubmit="submitGoalUpdate(event)" class="hidden space-y-4">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <div>
-                <label for="goalEntryStatus" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Chicago Entry Status</label>
-                <select id="goalEntryStatus"
-                        class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2.5 text-base sm:text-sm font-semibold text-[#111111] focus:outline-none focus:bg-white focus:border-[#111111]">
-                  <option value="Waiting for Lottery">Waiting for Lottery</option>
-                  <option value="Registered · Confirmed">Registered · Confirmed</option>
-                  <option value="Charity Entry Confirmed">Charity Entry Confirmed</option>
-                  <option value="Time Qualifier Confirmed">Time Qualifier Confirmed</option>
-                </select>
+          <div id="panelGoal" class="hidden space-y-6">
+            <form onsubmit="submitGoalUpdate(event)" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label for="goalEntryStatus" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Entry Status</label>
+                  <select id="goalEntryStatus"
+                          class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2.5 text-base sm:text-sm font-semibold text-[#111111] focus:outline-none focus:bg-white focus:border-[#111111]">
+                    <option value="Waiting for Lottery">Waiting for Lottery</option>
+                    <option value="Registered · Confirmed">Registered · Confirmed</option>
+                    <option value="Charity Entry Confirmed">Charity Entry Confirmed</option>
+                    <option value="Time Qualifier Confirmed">Time Qualifier Confirmed</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="goalBibNumber" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Bib Number</label>
+                  <input type="text" id="goalBibNumber" placeholder="e.g. 24819 or TBD"
+                         class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2.5 text-base sm:text-sm font-bold text-[#111111] tabular-nums focus:outline-none focus:bg-white focus:border-[#111111]" />
+                </div>
               </div>
 
-              <div>
-                <label for="goalBibNumber" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Chicago Bib Number</label>
-                <input type="text" id="goalBibNumber" placeholder="e.g. 24819 or TBD"
-                       class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2.5 text-base sm:text-sm font-bold text-[#111111] tabular-nums focus:outline-none focus:bg-white focus:border-[#111111]" />
+              <div class="grid grid-cols-2 gap-3.5">
+                <div>
+                  <label for="goalProjectedTime" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Projected Finish</label>
+                  <input type="text" id="goalProjectedTime" placeholder="e.g. 3:57:30"
+                         class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2.5 text-base sm:text-sm font-bold text-[#111111] tabular-nums focus:outline-none focus:bg-white focus:border-[#111111]" />
+                </div>
+
+                <div>
+                  <label for="goalTargetMiles" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Build Target (mi)</label>
+                  <input type="number" id="goalTargetMiles" placeholder="e.g. 680"
+                         class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2.5 text-base sm:text-sm font-bold text-[#111111] tabular-nums focus:outline-none focus:bg-white focus:border-[#111111]" />
+                </div>
+              </div>
+
+              <button type="submit" id="btnSubmitGoal"
+                      class="station-arrow-btn w-full bg-[#111111] hover:bg-[#262626] text-white text-xs sm:text-sm font-bold uppercase tracking-wider py-3.5 px-4 rounded-md shadow-xs transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer">
+                <span>Update Goal &amp; Bib</span>
+                <span class="arrow-icon text-[#FCCC0A]">›</span>
+              </button>
+            </form>
+
+            <!-- Current Goal & Bib Summary List -->
+            <div class="pt-5 border-t border-[#111111]/12 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#111111]">
+                  Current Goal &amp; Bib Profile
+                </span>
+                <span class="text-[11px] font-semibold text-[#697386]">Live telemetry</span>
+              </div>
+              <div id="goalSummaryList" class="divide-y divide-[#111111]/10 border-t border-b border-[#111111]/12 tabular-nums">
+                <div class="py-3 text-xs text-[#697386]">Loading goal &amp; bib details...</div>
               </div>
             </div>
-
-            <div class="grid grid-cols-2 gap-3.5">
-              <div>
-                <label for="goalProjectedTime" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Projected Finish</label>
-                <input type="text" id="goalProjectedTime" placeholder="e.g. 3:57:30"
-                       class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2.5 text-base sm:text-sm font-bold text-[#111111] tabular-nums focus:outline-none focus:bg-white focus:border-[#111111]" />
-              </div>
-
-              <div>
-                <label for="goalTargetMiles" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Build Target (mi)</label>
-                <input type="number" id="goalTargetMiles" placeholder="e.g. 680"
-                       class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2.5 text-base sm:text-sm font-bold text-[#111111] tabular-nums focus:outline-none focus:bg-white focus:border-[#111111]" />
-              </div>
-            </div>
-
-            <button type="submit" id="btnSubmitGoal"
-                    class="station-arrow-btn w-full bg-[#111111] hover:bg-[#262626] text-white text-xs sm:text-sm font-bold uppercase tracking-wider py-3.5 px-4 rounded-md shadow-xs transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer">
-              <span>Update Chicago Goal &amp; Bib</span>
-              <span class="arrow-icon text-[#FCCC0A]">›</span>
-            </button>
-          </form>
+          </div>
 
           <!-- Recent Submissions Feed (Session Confirmation) -->
-          <div id="recentSubmissionsCard" class="hidden pt-4 border-t border-[#111111]/12 space-y-2">
+          <div id="recentSubmissionsCard" class="hidden pt-4 border-t border-[#111111]/12 space-y-2 transition-opacity duration-300">
             <div class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#00933C]">
               <span class="w-4 h-4 rounded-full bg-[#00933C] text-white inline-flex items-center justify-center shrink-0" aria-hidden="true">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="w-2.5 h-2.5">
@@ -594,14 +648,16 @@
     const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null;
 
     let activeRunnerSlug = "amanda";
-    let currentRaceMode = "update";
+    let currentRaceMode = "add";
     let verifiedPin = "";
     let loadedTrainingRuns = [];
     let loadedRacesList = [];
+    let loadedProfileData = null;
     let editingRunRowIndex = null;
+    let editingRaceId = null;
     let confirmDeletePending = false;
-    let confirmRaceDeletePending = false;
     let pendingDeleteRowIdx = null;
+    let pendingDeleteRaceId = null;
     let lastEditedMetric = "pace";
     let workoutStoryBlob = null;
 
@@ -691,7 +747,6 @@
       const now = new Date();
       const parsed = Date.parse(`${clean}, ${now.getFullYear()}`);
       if (isNaN(parsed)) return 0;
-      // If a month/day without year appears > 2 months in the future, treat it as previous year
       const twoMonthsAhead = now.getTime() + 60 * 24 * 60 * 60 * 1000;
       if (parsed > twoMonthsAhead) {
         return Date.parse(`${clean}, ${now.getFullYear() - 1}`);
@@ -789,6 +844,18 @@
       document.getElementById("existingRaceFields").classList.toggle("hidden", !isUpdate);
       document.getElementById("newRaceFields").classList.toggle("hidden", isUpdate);
 
+      const banner = document.getElementById("editRaceBanner");
+      if (isUpdate) {
+        banner.classList.remove("hidden");
+        banner.classList.add("flex");
+      } else {
+        editingRaceId = null;
+        banner.classList.add("hidden");
+        banner.classList.remove("flex");
+        document.getElementById("raceStatusSelect").value = "Registered";
+        document.getElementById("raceGoalTime").value = "";
+      }
+
       document.getElementById("raceModeUpdateBtn").className = isUpdate
         ? "font-bold uppercase tracking-wider text-[11px] text-[#111111] bg-[#FCCC0A] border border-[#111111] px-3 py-1.5 rounded-xs cursor-pointer"
         : "font-bold uppercase tracking-wider text-[11px] text-[#425466] hover:text-[#111111] bg-[#F7F8F9] border border-[#111111]/20 px-3 py-1.5 rounded-xs cursor-pointer";
@@ -796,6 +863,15 @@
       document.getElementById("raceModeAddBtn").className = !isUpdate
         ? "font-bold uppercase tracking-wider text-[11px] text-[#111111] bg-[#FCCC0A] border border-[#111111] px-3 py-1.5 rounded-xs cursor-pointer"
         : "font-bold uppercase tracking-wider text-[11px] text-[#425466] hover:text-[#111111] bg-[#F7F8F9] border border-[#111111]/20 px-3 py-1.5 rounded-xs cursor-pointer";
+
+      document.getElementById("btnSubmitRace").querySelector("span").textContent = isUpdate
+        ? "Save Race Update"
+        : "Add Race to Schedule";
+
+      if (isUpdate) {
+        populateExistingRaceForm();
+      }
+      renderRacesManageList();
     }
 
     function parseDurationToSeconds(str) {
@@ -889,7 +965,10 @@
 
       if (!sb) {
         loadedTrainingRuns = sortRunsNewestFirst(localFallbackRuns);
+        loadedProfileData = getActiveRunnerMeta();
         renderPastRunsManageList();
+        renderRacesManageList();
+        renderGoalSummaryList();
         return;
       }
 
@@ -904,6 +983,7 @@
           console.warn("Supabase workouts query error:", workoutsRes.error.message);
           loadedTrainingRuns = sortRunsNewestFirst(localFallbackRuns);
           renderPastRunsManageList();
+          renderRacesManageList();
           showToast("Database table not found yet — run supabase_schema.sql in Supabase SQL Editor.", true);
           return;
         }
@@ -920,31 +1000,243 @@
         renderPastRunsManageList();
 
         if (racesRes.data && racesRes.data.length) {
-          loadedRacesList = racesRes.data;
+          loadedRacesList = [...racesRes.data].sort((a, b) => {
+            const diff = parseRunDateTimestamp(b.race_date) - parseRunDateTimestamp(a.race_date);
+            if (diff !== 0) return diff;
+            return (Number(b.id) || 0) - (Number(a.id) || 0);
+          });
           const raceSelect = document.getElementById("existingRaceSelect");
-          raceSelect.innerHTML = racesRes.data
+          raceSelect.innerHTML = loadedRacesList
             .map((r, idx) => `<option value="${idx}">${escapeHTML(r.event_name)}</option>`)
             .join("");
-          populateExistingRaceForm();
+          if (currentRaceMode === "update") {
+            populateExistingRaceForm();
+          }
+        } else {
+          loadedRacesList = [];
         }
+        renderRacesManageList();
 
         if (profileRes.data) {
           const p = profileRes.data;
+          loadedProfileData = p;
           if (p.entry_status) document.getElementById("goalEntryStatus").value = p.entry_status;
           if (p.bib_number) document.getElementById("goalBibNumber").value = p.bib_number;
           if (p.projected_time) document.getElementById("goalProjectedTime").value = p.projected_time;
           if (p.target_miles) document.getElementById("goalTargetMiles").value = p.target_miles;
+        } else {
+          loadedProfileData = getActiveRunnerMeta();
         }
+        renderGoalSummaryList();
       } catch (err) {
         console.warn("Could not pre-populate Supabase data:", err);
         loadedTrainingRuns = sortRunsNewestFirst(localFallbackRuns);
+        loadedProfileData = getActiveRunnerMeta();
         renderPastRunsManageList();
+        renderRacesManageList();
+        renderGoalSummaryList();
       }
     }
 
+    function renderGoalSummaryList() {
+      const list = document.getElementById("goalSummaryList");
+      if (!list) return;
+      const meta = getActiveRunnerMeta();
+      const p = loadedProfileData || {};
+
+      const raceName = p.route_badge || meta.Route_Badge || "Goal Race";
+      const entryStatus = p.entry_status || document.getElementById("goalEntryStatus").value || "Waiting for Lottery";
+      const bibNumber = p.bib_number || document.getElementById("goalBibNumber").value || "TBD";
+      const projectedTime = p.projected_time || document.getElementById("goalProjectedTime").value || meta.Goal_Time || "TBD";
+      const targetMiles = p.target_miles || document.getElementById("goalTargetMiles").value || "680";
+      const loggedMiles = p.logged_miles != null ? Number(p.logged_miles).toFixed(1) : "0.0";
+
+      const items = [
+        {
+          badge: "BIB",
+          badgeClass: "bg-[#FCCC0A] text-[#111111]",
+          title: `Bib #${bibNumber} · ${raceName}`,
+          sub: entryStatus,
+          subClass: getRaceStatusColorClass(entryStatus),
+          focusId: "goalBibNumber"
+        },
+        {
+          badge: "GOAL",
+          badgeClass: "bg-[#0039A6] text-white",
+          title: `Projected Finish: ${projectedTime}`,
+          sub: `Build Volume: ${loggedMiles} / ${targetMiles} mi target`,
+          subClass: "text-[#425466]",
+          focusId: "goalProjectedTime"
+        }
+      ];
+
+      list.innerHTML = items
+        .map((item) => `
+          <div class="py-2.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="route-bullet-sm ${item.badgeClass}">${item.badge}</span>
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold text-[#111111] truncate">${escapeHTML(item.title)}</div>
+                <div class="text-[11px] font-bold ${item.subClass} truncate">${escapeHTML(item.sub)}</div>
+              </div>
+            </div>
+            <button type="button" onclick="focusGoalField('${item.focusId}')"
+                    title="Edit ${escapeHTML(item.badge)}"
+                    aria-label="Edit ${escapeHTML(item.badge)}"
+                    class="w-7 h-7 rounded-full bg-[#0039A6] hover:bg-[#002d85] text-white inline-flex items-center justify-center transition-colors shrink-0 cursor-pointer">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5" aria-hidden="true">
+                <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" />
+              </svg>
+            </button>
+          </div>
+        `)
+        .join("");
+    }
+
+    function focusGoalField(fieldId) {
+      const el = document.getElementById(fieldId);
+      if (!el) return;
+      document.getElementById("panelGoal").scrollIntoView({ behavior: "smooth", block: "start" });
+      setTimeout(() => {
+        el.focus();
+        if (el.select) el.select();
+      }, 200);
+    }
+
     /* ========================================================================
-       PAST RUNS LIST & EDIT/DELETE CONTROLS
+       PAST RUNS & RACES LIST CONTROLS
        ======================================================================== */
+    function toggleCustomRaceDistance(mode) {
+      const selectEl = document.getElementById(mode === "edit" ? "editRaceDistance" : "newRaceDistance");
+      const wrapEl = document.getElementById(mode === "edit" ? "editCustomDistanceWrap" : "newCustomDistanceWrap");
+      if (!selectEl || !wrapEl) return;
+      wrapEl.classList.toggle("hidden", selectEl.value !== "Other");
+    }
+
+    function getRaceDistanceBullet(distStr) {
+      const d = String(distStr || "").trim().toLowerCase();
+      if (d.includes("26.2")) return `<span class="route-bullet-sm bg-[#C60C30] text-white">26.2</span>`;
+      if (d.includes("13.1")) return `<span class="route-bullet-sm bg-[#F9461C] text-white">13.1</span>`;
+      if (d.includes("10 mi")) return `<span class="route-bullet-sm bg-[#F9461C] text-white">10M</span>`;
+      if (d.includes("6.2") || d.includes("10k")) return `<span class="route-bullet-sm bg-[#00A1DE] text-white">10K</span>`;
+      if (d.includes("3.1") || d === "5k") return `<span class="route-bullet-sm bg-[#009B3A] text-white">5K</span>`;
+      const shortTag = (distStr && distStr !== "Other")
+        ? escapeHTML(String(distStr).trim().toUpperCase().slice(0, 4))
+        : "CLUB";
+      return `<span class="route-bullet-sm bg-[#B933AD] text-white">${shortTag}</span>`;
+    }
+
+    function getRaceStatusColorClass(status) {
+      const s = String(status || "").toLowerCase();
+      if (s.includes("registered") || s.includes("completed") || s.includes("rsvp")) return "text-[#00933C]";
+      if (s.includes("training") || s.includes("run club")) return "text-[#0039A6]";
+      return "text-[#B45309]";
+    }
+
+    function renderRacesManageList() {
+      const list = document.getElementById("racesManageList");
+      if (!list) return;
+      if (!loadedRacesList.length) {
+        list.innerHTML = `<div class="py-3 text-xs text-[#697386]">No races added yet.</div>`;
+        return;
+      }
+
+      list.innerHTML = loadedRacesList
+        .map((race, idx) => {
+          const isBeingEdited = currentRaceMode === "update" && editingRaceId === race.id;
+          const isPendingDelete = pendingDeleteRaceId === race.id;
+          const rowBgClass = isBeingEdited ? "bg-[#FCCC0A]/20 px-2 rounded-xs" : "";
+          const editBtnClass = isBeingEdited
+            ? "w-7 h-7 rounded-full bg-[#FCCC0A] text-[#111111] inline-flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+            : "w-7 h-7 rounded-full bg-[#0039A6] hover:bg-[#002d85] text-white inline-flex items-center justify-center transition-colors shrink-0 cursor-pointer";
+          const editBtnLabel = isBeingEdited ? "Editing Race" : "Edit Race";
+
+          const deleteBtnClass = isPendingDelete
+            ? "w-7 h-7 rounded-full bg-[#111111] text-[#FCCC0A] ring-2 ring-[#EE352E] inline-flex items-center justify-center transition-all shrink-0 cursor-pointer"
+            : "w-7 h-7 rounded-full bg-[#EE352E] hover:bg-[#c92822] text-white inline-flex items-center justify-center transition-colors shrink-0 cursor-pointer";
+          const deleteBtnLabel = isPendingDelete ? "Tap again to confirm delete" : "Delete Race";
+
+          const timeTag = race.time_value && race.time_value !== "TBD" ? ` · <span class="font-bold text-[#111111]">${escapeHTML(race.time_value)}</span>` : "";
+
+          return `
+            <div class="py-2.5 flex items-center justify-between gap-3 transition-colors ${rowBgClass}">
+              <div class="flex items-center gap-2.5 min-w-0">
+                ${getRaceDistanceBullet(race.distance)}
+                <div class="min-w-0">
+                  <div class="text-xs font-extrabold text-[#111111] truncate">${escapeHTML(race.event_name || "Race")}</div>
+                  <div class="text-[11px] text-[#425466] truncate">
+                    ${escapeHTML(race.race_date || "Date TBD")}${timeTag} · <span class="${getRaceStatusColorClass(race.race_status)} font-bold">${escapeHTML(race.race_status || "Scheduled")}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="startEditRace(${idx})"
+                        title="${editBtnLabel}"
+                        aria-label="${editBtnLabel}"
+                        class="${editBtnClass}">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5" aria-hidden="true">
+                    <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" />
+                  </svg>
+                </button>
+                <button type="button" onclick="deleteRaceRow(${idx})"
+                        title="${deleteBtnLabel}"
+                        aria-label="${deleteBtnLabel}"
+                        class="${deleteBtnClass}">
+                  ${isPendingDelete
+                    ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>`
+                    : `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5" aria-hidden="true"><polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /><path d="M10 11v6" /><path d="M14 11v6" /><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" /></svg>`
+                  }
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function startEditRace(idx) {
+      if (!loadedRacesList[idx]) return;
+      document.getElementById("existingRaceSelect").value = String(idx);
+      setRaceMode("update");
+      document.getElementById("panelRace").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    async function deleteRaceRow(idx) {
+      const race = loadedRacesList[idx];
+      if (!race || !race.id) return;
+
+      if (pendingDeleteRaceId !== race.id) {
+        pendingDeleteRaceId = race.id;
+        renderRacesManageList();
+        showToast("Tap the checkmark button again to confirm delete.");
+        clearTimeout(window._raceRowDeleteTimer);
+        window._raceRowDeleteTimer = setTimeout(() => {
+          pendingDeleteRaceId = null;
+          renderRacesManageList();
+        }, 4000);
+        return;
+      }
+
+      clearTimeout(window._raceRowDeleteTimer);
+      pendingDeleteRaceId = null;
+      showToast("Deleting race...");
+
+      try {
+        if (sb) {
+          const { error } = await sb.from("races").delete().eq("id", race.id);
+          if (error) throw error;
+        }
+        if (editingRaceId === race.id) {
+          setRaceMode("add");
+        }
+        showToast(`Deleted ${race.event_name}`);
+        loadSheetDataIntoLogger();
+      } catch (err) {
+        showToast("Error deleting race.", true);
+        renderRacesManageList();
+      }
+    }
+
     function getWorkoutBullet(type) {
       const wt = String(type || "").toLowerCase();
       if (wt.includes("long")) return `<span class="route-bullet-sm bg-[#F9461C] text-white">LR</span>`;
@@ -1020,6 +1312,7 @@
         })
         .join("");
     }
+
     async function deleteRunRow(idx) {
       const run = loadedTrainingRuns[idx];
       if (!run || !run._rowIndex) return;
@@ -1048,6 +1341,7 @@
         }
         if (editingRunRowIndex === run._rowIndex) cancelEditRun();
         showToast("Run deleted from training log.");
+        appendRecentConfirmation(`Deleted: ${run.Date || ""} · ${run.Workout_Title || "Run"}`);
         loadSheetDataIntoLogger();
       } catch (err) {
         showToast("Error deleting run.", true);
@@ -1058,6 +1352,7 @@
     async function handleDeleteRunClick() {
       if (!editingRunRowIndex) return;
       const btn = document.getElementById("btnDeleteRun");
+      const deletedLabel = document.getElementById("editRunBannerText").textContent.replace(/^Editing:\s*/i, "");
 
       if (!confirmDeletePending) {
         confirmDeletePending = true;
@@ -1074,6 +1369,7 @@
           await recalculateSupabaseStats();
         }
         showToast("Run deleted from training log.");
+        appendRecentConfirmation(`Deleted: ${deletedLabel || "Run"}`);
         cancelEditRun();
         loadSheetDataIntoLogger();
       } catch (err) {
@@ -1091,10 +1387,20 @@
     function appendRecentConfirmation(text) {
       const card = document.getElementById("recentSubmissionsCard");
       const list = document.getElementById("recentSubmissionsList");
-      card.classList.remove("hidden");
+      card.classList.remove("hidden", "opacity-0");
       const li = document.createElement("li");
       li.textContent = `• ${text}`;
       list.prepend(li);
+
+      clearTimeout(window._recentSyncDismissTimer);
+      window._recentSyncDismissTimer = setTimeout(() => {
+        card.classList.add("opacity-0");
+        setTimeout(() => {
+          card.classList.add("hidden");
+          card.classList.remove("opacity-0");
+          list.innerHTML = "";
+        }, 300);
+      }, 15000);
     }
 
     async function submitRunLog(e) {
@@ -1172,22 +1478,30 @@
     }
 
     function populateExistingRaceForm() {
-      confirmRaceDeletePending = false;
-      const delBtn = document.getElementById("btnDeleteRace");
-      if (delBtn) delBtn.textContent = "Delete";
-
       const idx = parseInt(document.getElementById("existingRaceSelect").value, 10);
       const race = loadedRacesList[idx];
       if (!race) return;
 
+      editingRaceId = race.id || null;
+      document.getElementById("editRaceBannerText").textContent = `Editing: ${race.event_name || "Race"}`;
       document.getElementById("editRaceName").value = race.event_name || "";
       document.getElementById("editRaceDate").value = race.race_date || "";
 
       const distSelect = document.getElementById("editRaceDistance");
+      const customWrap = document.getElementById("editCustomDistanceWrap");
+      const customInput = document.getElementById("editCustomDistanceInput");
       const matchedDist = Array.from(distSelect.options).find(
-        (opt) => opt.value.toLowerCase() === String(race.distance || "").toLowerCase()
+        (opt) => opt.value !== "Other" && opt.value.toLowerCase() === String(race.distance || "").toLowerCase()
       );
-      if (matchedDist) distSelect.value = matchedDist.value;
+      if (matchedDist) {
+        distSelect.value = matchedDist.value;
+        customWrap.classList.add("hidden");
+        customInput.value = "";
+      } else {
+        distSelect.value = "Other";
+        customWrap.classList.remove("hidden");
+        customInput.value = (race.distance && race.distance !== "Other") ? race.distance : "";
+      }
 
       const statusSelect = document.getElementById("raceStatusSelect");
       const matchedStatus = Array.from(statusSelect.options).find(
@@ -1195,42 +1509,8 @@
       );
       if (matchedStatus) statusSelect.value = matchedStatus.value;
 
-      document.getElementById("raceGoalTime").value = race.time_value || "";
-    }
-
-    async function handleDeleteRaceClick() {
-      const idx = parseInt(document.getElementById("existingRaceSelect").value, 10);
-      const race = loadedRacesList[idx];
-      if (!race || !race.id) return;
-
-      const btn = document.getElementById("btnDeleteRace");
-      if (!confirmRaceDeletePending) {
-        confirmRaceDeletePending = true;
-        btn.textContent = "Confirm?";
-        clearTimeout(window._raceDeleteResetTimer);
-        window._raceDeleteResetTimer = setTimeout(() => {
-          confirmRaceDeletePending = false;
-          btn.textContent = "Delete";
-        }, 4000);
-        return;
-      }
-
-      btn.disabled = true;
-      btn.textContent = "...";
-      try {
-        if (sb) {
-          const { error } = await sb.from("races").delete().eq("id", race.id);
-          if (error) throw error;
-        }
-        showToast(`Deleted ${race.event_name}`);
-        loadSheetDataIntoLogger();
-      } catch (err) {
-        showToast("Error deleting race.", true);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Delete";
-        confirmRaceDeletePending = false;
-      }
+      document.getElementById("raceGoalTime").value = (race.time_value && race.time_value !== "TBD") ? race.time_value : "";
+      renderRacesManageList();
     }
 
     async function submitRaceUpdate(e) {
@@ -1247,7 +1527,9 @@
           const selectedRace = loadedRacesList[idx];
           const updatedName = document.getElementById("editRaceName").value.trim() || (selectedRace && selectedRace.event_name) || "";
           const updatedDate = document.getElementById("editRaceDate").value.trim();
-          const updatedDist = document.getElementById("editRaceDistance").value;
+          const rawEditDist = document.getElementById("editRaceDistance").value;
+          const customEditDist = document.getElementById("editCustomDistanceInput").value.trim();
+          const updatedDist = rawEditDist === "Other" ? (customEditDist || "Other") : rawEditDist;
 
           const updates = {
             event_name: updatedName,
@@ -1275,10 +1557,13 @@
 
           showToast(`Saved ${updatedName} (${statusVal})!`);
           appendRecentConfirmation(`Race: ${updatedName} → ${statusVal}`);
+          setRaceMode("add");
         } else {
           const eventName = document.getElementById("newRaceName").value.trim();
           const raceDate = document.getElementById("newRaceDate").value.trim();
-          const distance = document.getElementById("newRaceDistance").value;
+          const rawNewDist = document.getElementById("newRaceDistance").value;
+          const customNewDist = document.getElementById("newCustomDistanceInput").value.trim();
+          const distance = rawNewDist === "Other" ? (customNewDist || "Other") : rawNewDist;
           if (!eventName) return;
 
           const { error } = await sb.from("races").insert({
@@ -1296,13 +1581,17 @@
           appendRecentConfirmation(`Race: ${eventName} → ${statusVal}`);
           document.getElementById("newRaceName").value = "";
           document.getElementById("newRaceDate").value = "";
+          document.getElementById("newCustomDistanceInput").value = "";
+          document.getElementById("newCustomDistanceWrap").classList.add("hidden");
+          document.getElementById("raceGoalTime").value = "";
         }
-        loadSheetDataIntoLogger();
+
+        await loadSheetDataIntoLogger();
       } catch (err) {
         showToast("Error updating race.", true);
       } finally {
         btn.disabled = false;
-        btn.querySelector("span").textContent = "Save Race Update";
+        btn.querySelector("span").textContent = currentRaceMode === "update" ? "Save Race Update" : "Add Race to Schedule";
       }
     }
 
@@ -1322,19 +1611,22 @@
         if (projectedTime) updates.projected_time = projectedTime;
         if (targetMiles) updates.target_miles = Number(targetMiles);
 
-        const { error } = await sb
-          .from("profiles")
-          .update(updates)
-          .eq("runner_slug", activeRunnerSlug);
-        if (error) throw error;
+        if (sb) {
+          const { error } = await sb
+            .from("profiles")
+            .update(updates)
+            .eq("runner_slug", activeRunnerSlug);
+          if (error) throw error;
+        }
 
-        showToast("Goal & Bib updated!");
+        showToast("Goal & Bib details updated!");
         appendRecentConfirmation(`Profile: ${entryStatus}${bibNumber ? ` · Bib #${bibNumber}` : ""}`);
+        await loadSheetDataIntoLogger();
       } catch (err) {
-        showToast("Error updating goal.", true);
+        showToast("Error updating Goal & Bib.", true);
       } finally {
         btn.disabled = false;
-        btn.querySelector("span").textContent = "Update Chicago Goal & Bib";
+        btn.querySelector("span").textContent = "Update Goal & Bib";
       }
     }
 
