@@ -439,14 +439,17 @@
             </div>
 
             <div class="flex items-center gap-2">
+              <!-- Vignelli Service Status Stamp -->
               <span id="heroEntryBadge"
-                    class="inline-flex items-center gap-1.5 bg-[#FCCC0A]/25 border border-[#111111]/20 text-[#111111] text-[11px] font-bold px-2.5 py-1 rounded-full">
-                <span class="w-1.5 h-1.5 rounded-full bg-[#FCCC0A] border border-[#111111]"></span>
+                    class="inline-flex items-center gap-1.5 bg-[#F7F8F9] border-[1.5px] border-[#111111] text-[#111111] text-[10px] font-extrabold uppercase tracking-[0.08em] px-2.5 py-1 rounded-xs">
+                <span id="heroEntryDot" class="w-2 h-2 rounded-full bg-[#FCCC0A] border border-[#111111] shrink-0"></span>
                 <span id="heroEntryText">Waiting for Lottery</span>
               </span>
-              <span id="heroBibText"
-                    class="bg-[#F7F8F9] border border-[#111111]/20 text-[#111111] text-[11px] font-extrabold px-2.5 py-1 rounded-full tabular-nums">
-                #TBD
+
+              <!-- Split Transit Bib Plate -->
+              <span class="inline-flex items-stretch border-[1.5px] border-[#111111] rounded-xs overflow-hidden text-[10px] font-extrabold uppercase tracking-[0.08em] tabular-nums">
+                <span class="bg-[#111111] text-white px-2 py-1 flex items-center">BIB</span>
+                <span id="heroBibText" class="bg-white text-[#111111] px-2.5 py-1 flex items-center font-black">#TBD</span>
               </span>
             </div>
           </div>
@@ -1592,8 +1595,23 @@
 
       document.getElementById("heroRouteTitle").textContent = p.Route_Badge || "Chicago Sub-4";
       document.getElementById("heroLocationDate").textContent = p.Location_Date || "Grant Park · Oct 10, 2027";
-      document.getElementById("heroEntryText").textContent = p.Entry_Status || "Waiting for Lottery";
-      document.getElementById("heroBibText").textContent = `#${p.Bib_Number || "TBD"}`;
+
+      const entryStatus = p.Entry_Status || "Waiting for Lottery";
+      document.getElementById("heroEntryText").textContent = entryStatus;
+      const entryDot = document.getElementById("heroEntryDot");
+      const entryBadge = document.getElementById("heroEntryBadge");
+      const isConfirmed = /registered|confirmed|qualifier/i.test(entryStatus);
+      if (entryDot && entryBadge) {
+        entryDot.className = isConfirmed
+          ? "w-2 h-2 rounded-full bg-[#00933C] shrink-0"
+          : "w-2 h-2 rounded-full bg-[#FCCC0A] border border-[#111111] shrink-0";
+        entryBadge.className = isConfirmed
+          ? "inline-flex items-center gap-1.5 bg-[#00933C]/12 border-[1.5px] border-[#111111] text-[#111111] text-[10px] font-extrabold uppercase tracking-[0.08em] px-2.5 py-1 rounded-xs"
+          : "inline-flex items-center gap-1.5 bg-[#FCCC0A]/25 border-[1.5px] border-[#111111] text-[#111111] text-[10px] font-extrabold uppercase tracking-[0.08em] px-2.5 py-1 rounded-xs";
+      }
+
+      const rawBib = String(p.Bib_Number || "TBD").replace(/^#/, "");
+      document.getElementById("heroBibText").textContent = `#${rawBib}`;
 
       const alertBtn = document.getElementById("btnRaceAlerts");
       if (alertBtn) {
@@ -1770,22 +1788,27 @@
     }
 
     function getDistanceBulletHTML(distStr) {
-      const d = String(distStr || "").toLowerCase();
+      const d = String(distStr || "").trim().toLowerCase();
       if (d.includes("26.2")) return `<span class="route-bullet-sm bg-[#C60C30] text-white">26.2</span>`;
       if (d.includes("13.1")) return `<span class="route-bullet-sm bg-[#F9461C] text-white">13.1</span>`;
+      if (d.includes("10 mi")) return `<span class="route-bullet-sm bg-[#F9461C] text-white">10M</span>`;
       if (d.includes("6.2") || d.includes("10k")) return `<span class="route-bullet-sm bg-[#00A1DE] text-white">10K</span>`;
-      return `<span class="route-bullet-sm bg-[#009B3A] text-white">5K</span>`;
+      if (d.includes("3.1") || d === "5k") return `<span class="route-bullet-sm bg-[#009B3A] text-white">5K</span>`;
+      const shortTag = (distStr && distStr !== "Other")
+        ? escapeHTML(String(distStr).trim().toUpperCase().slice(0, 4))
+        : "CLUB";
+      return `<span class="route-bullet-sm bg-[#B933AD] text-white">${shortTag}</span>`;
     }
 
     function getRaceStatusPill(status) {
       const s = String(status || "").toLowerCase();
-      if (s.includes("registered") || s.includes("completed")) {
-        return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#00933C]/15 text-[#00933C]">${escapeHTML(status)}</span>`;
+      if (s.includes("registered") || s.includes("completed") || s.includes("rsvp")) {
+        return `<span class="inline-flex items-center gap-1.5 bg-[#00933C]/12 border-[1.5px] border-[#111111] text-[#111111] text-[10px] font-extrabold uppercase tracking-[0.06em] px-2 py-0.5 rounded-xs"><span class="w-1.5 h-1.5 rounded-full bg-[#00933C] shrink-0"></span><span>${escapeHTML(status)}</span></span>`;
       }
-      if (s.includes("training")) {
-        return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#0039A6]/15 text-[#0039A6]">${escapeHTML(status)}</span>`;
+      if (s.includes("training") || s.includes("run club")) {
+        return `<span class="inline-flex items-center gap-1.5 bg-[#0039A6]/12 border-[1.5px] border-[#111111] text-[#111111] text-[10px] font-extrabold uppercase tracking-[0.06em] px-2 py-0.5 rounded-xs"><span class="w-1.5 h-1.5 rounded-full bg-[#0039A6] shrink-0"></span><span>${escapeHTML(status)}</span></span>`;
       }
-      return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#FCCC0A]/35 text-[#111111]">${escapeHTML(status || "Scheduled")}</span>`;
+      return `<span class="inline-flex items-center gap-1.5 bg-[#FCCC0A]/25 border-[1.5px] border-[#111111] text-[#111111] text-[10px] font-extrabold uppercase tracking-[0.06em] px-2 py-0.5 rounded-xs"><span class="w-1.5 h-1.5 rounded-full bg-[#FCCC0A] border border-[#111111] shrink-0"></span><span>${escapeHTML(status || "Scheduled")}</span></span>`;
     }
 
     function renderRacesTable(races) {
