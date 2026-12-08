@@ -215,17 +215,16 @@
 
         <!-- STEP 2: UNLOCKED LOGGER (Hidden until valid passcode is entered) -->
         <div id="unlockedLoggerSection" class="hidden space-y-6">
-          <div class="flex items-center justify-between border-b border-[#111111]/12 pb-3.5">
-            <span class="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#00933C]">
-              <span class="w-2 h-2 rounded-full bg-[#00933C]"></span>
-              <span>Active Session · Logger Unlocked</span>
+          <div class="flex items-center justify-between border-b-[1.5px] border-[#111111] pb-3.5">
+            <span class="inline-flex items-center gap-1.5 bg-[#00933C]/12 border-[1.5px] border-[#111111] text-[#111111] text-[10px] font-extrabold uppercase tracking-[0.08em] px-2.5 py-1 rounded-xs">
+              <span class="w-2 h-2 rounded-full bg-[#00933C] shrink-0"></span>
+              <span>Active Session · Unlocked</span>
             </span>
 
-            <!-- Lock Session Button -->
             <!-- Lock Session Button (Icon Only) -->
             <button type="button" onclick="lockLogger()"
                     title="Lock Logger" aria-label="Lock Logger"
-                    class="w-8 h-8 rounded-full bg-[#F7F8F9] hover:bg-[#111111] text-[#111111] hover:text-white border border-[#111111]/20 inline-flex items-center justify-center transition-colors cursor-pointer">
+                    class="w-8 h-8 rounded-full bg-[#F7F8F9] hover:bg-[#111111] text-[#111111] hover:text-white border-[1.5px] border-[#111111] inline-flex items-center justify-center transition-colors cursor-pointer">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4" aria-hidden="true">
                 <path d="M14.5 1A4.5 4.5 0 0010 5.5V9H3a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2h-1.5V5.5a3 3 0 116 0v2.75a.75.75 0 001.5 0V5.5A4.5 4.5 0 0014.5 1z" />
               </svg>
@@ -570,8 +569,8 @@
           </div>
 
           <!-- Recent Submissions Feed (Session Confirmation) -->
-          <div id="recentSubmissionsCard" class="hidden pt-4 border-t border-[#111111]/12 space-y-2 transition-opacity duration-300">
-            <div class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#00933C]">
+          <div id="recentSubmissionsCard" class="hidden bg-[#00933C]/10 border-[1.5px] border-[#111111] rounded-xs p-3.5 space-y-2 transition-opacity duration-300">
+            <div class="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.08em] text-[#111111]">
               <span class="w-4 h-4 rounded-full bg-[#00933C] text-white inline-flex items-center justify-center shrink-0" aria-hidden="true">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="w-2.5 h-2.5">
                   <polyline points="20 6 9 17 4 12" />
@@ -579,7 +578,7 @@
               </span>
               <span>Synced This Session</span>
             </div>
-            <ul id="recentSubmissionsList" class="space-y-1.5 text-xs text-[#425466] tabular-nums"></ul>
+            <ul id="recentSubmissionsList" class="space-y-1 text-xs font-semibold text-[#111111] tabular-nums"></ul>
           </div>
         </div>
 
@@ -1046,51 +1045,50 @@
 
       const raceName = p.route_badge || meta.Route_Badge || "Goal Race";
       const entryStatus = p.entry_status || document.getElementById("goalEntryStatus").value || "Waiting for Lottery";
-      const bibNumber = p.bib_number || document.getElementById("goalBibNumber").value || "TBD";
+      const rawBib = String(p.bib_number || document.getElementById("goalBibNumber").value || "TBD").replace(/^#/, "");
       const projectedTime = p.projected_time || document.getElementById("goalProjectedTime").value || meta.Goal_Time || "TBD";
       const targetMiles = p.target_miles || document.getElementById("goalTargetMiles").value || "680";
       const loggedMiles = p.logged_miles != null ? Number(p.logged_miles).toFixed(1) : "0.0";
 
-      const items = [
-        {
-          badge: "BIB",
-          badgeClass: "bg-[#FCCC0A] text-[#111111]",
-          title: `Bib #${bibNumber} · ${raceName}`,
-          sub: entryStatus,
-          subClass: getRaceStatusColorClass(entryStatus),
-          focusId: "goalBibNumber"
-        },
-        {
-          badge: "GOAL",
-          badgeClass: "bg-[#0039A6] text-white",
-          title: `Projected Finish: ${projectedTime}`,
-          sub: `Build Volume: ${loggedMiles} / ${targetMiles} mi target`,
-          subClass: "text-[#425466]",
-          focusId: "goalProjectedTime"
-        }
-      ];
-
-      list.innerHTML = items
-        .map((item) => `
-          <div class="py-2.5 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <span class="route-bullet-sm ${item.badgeClass}">${item.badge}</span>
-              <div class="min-w-0">
-                <div class="text-xs font-extrabold text-[#111111] truncate">${escapeHTML(item.title)}</div>
-                <div class="text-[11px] font-bold ${item.subClass} truncate">${escapeHTML(item.sub)}</div>
-              </div>
+      list.innerHTML = `
+        <div class="py-3 flex items-center justify-between gap-3">
+          <div class="space-y-1.5 min-w-0">
+            <div class="text-xs font-extrabold text-[#111111] truncate">${escapeHTML(raceName)}</div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${getVignelliStatusStampHTML(entryStatus)}
+              <span class="inline-flex items-stretch border-[1.5px] border-[#111111] rounded-xs overflow-hidden text-[10px] font-extrabold uppercase tracking-[0.08em] tabular-nums">
+                <span class="bg-[#111111] text-white px-1.5 py-0.5 flex items-center">BIB</span>
+                <span class="bg-white text-[#111111] px-2 py-0.5 flex items-center font-black">#${escapeHTML(rawBib)}</span>
+              </span>
             </div>
-            <button type="button" onclick="focusGoalField('${item.focusId}')"
-                    title="Edit ${escapeHTML(item.badge)}"
-                    aria-label="Edit ${escapeHTML(item.badge)}"
-                    class="w-7 h-7 rounded-full bg-[#0039A6] hover:bg-[#002d85] text-white inline-flex items-center justify-center transition-colors shrink-0 cursor-pointer">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5" aria-hidden="true">
-                <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" />
-              </svg>
-            </button>
           </div>
-        `)
-        .join("");
+          <button type="button" onclick="focusGoalField('goalBibNumber')"
+                  title="Edit Bib & Entry Status"
+                  aria-label="Edit Bib & Entry Status"
+                  class="w-7 h-7 rounded-full bg-[#0039A6] hover:bg-[#002d85] text-white inline-flex items-center justify-center transition-colors shrink-0 cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5" aria-hidden="true">
+              <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" />
+            </svg>
+          </button>
+        </div>
+        <div class="py-3 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="route-bullet-sm bg-[#0039A6] text-white">GOAL</span>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-[#111111] truncate">Projected Finish: ${escapeHTML(projectedTime)}</div>
+              <div class="text-[11px] font-semibold text-[#425466] truncate">Build Volume: ${loggedMiles} / ${targetMiles} mi target</div>
+            </div>
+          </div>
+          <button type="button" onclick="focusGoalField('goalProjectedTime')"
+                  title="Edit Projected Finish"
+                  aria-label="Edit Projected Finish"
+                  class="w-7 h-7 rounded-full bg-[#0039A6] hover:bg-[#002d85] text-white inline-flex items-center justify-center transition-colors shrink-0 cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5" aria-hidden="true">
+              <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" />
+            </svg>
+          </button>
+        </div>
+      `;
     }
 
     function focusGoalField(fieldId) {
@@ -1126,11 +1124,15 @@
       return `<span class="route-bullet-sm bg-[#B933AD] text-white">${shortTag}</span>`;
     }
 
-    function getRaceStatusColorClass(status) {
+    function getVignelliStatusStampHTML(status) {
       const s = String(status || "").toLowerCase();
-      if (s.includes("registered") || s.includes("completed") || s.includes("rsvp")) return "text-[#00933C]";
-      if (s.includes("training") || s.includes("run club")) return "text-[#0039A6]";
-      return "text-[#B45309]";
+      if (s.includes("registered") || s.includes("confirmed") || s.includes("qualifier") || s.includes("completed") || s.includes("rsvp")) {
+        return `<span class="inline-flex items-center gap-1.5 bg-[#00933C]/12 border-[1.5px] border-[#111111] text-[#111111] text-[10px] font-extrabold uppercase tracking-[0.06em] px-2 py-0.5 rounded-xs"><span class="w-1.5 h-1.5 rounded-full bg-[#00933C] shrink-0"></span><span>${escapeHTML(status)}</span></span>`;
+      }
+      if (s.includes("training") || s.includes("run club")) {
+        return `<span class="inline-flex items-center gap-1.5 bg-[#0039A6]/12 border-[1.5px] border-[#111111] text-[#111111] text-[10px] font-extrabold uppercase tracking-[0.06em] px-2 py-0.5 rounded-xs"><span class="w-1.5 h-1.5 rounded-full bg-[#0039A6] shrink-0"></span><span>${escapeHTML(status)}</span></span>`;
+      }
+      return `<span class="inline-flex items-center gap-1.5 bg-[#FCCC0A]/25 border-[1.5px] border-[#111111] text-[#111111] text-[10px] font-extrabold uppercase tracking-[0.06em] px-2 py-0.5 rounded-xs"><span class="w-1.5 h-1.5 rounded-full bg-[#FCCC0A] border border-[#111111] shrink-0"></span><span>${escapeHTML(status || "Scheduled")}</span></span>`;
     }
 
     function renderRacesManageList() {
@@ -1159,14 +1161,15 @@
           const timeTag = race.time_value && race.time_value !== "TBD" ? ` · <span class="font-bold text-[#111111]">${escapeHTML(race.time_value)}</span>` : "";
 
           return `
-            <div class="py-2.5 flex items-center justify-between gap-3 transition-colors ${rowBgClass}">
-              <div class="flex items-center gap-2.5 min-w-0">
-                ${getRaceDistanceBullet(race.distance)}
-                <div class="min-w-0">
+            <div class="py-3 flex items-center justify-between gap-3 transition-colors ${rowBgClass}">
+              <div class="flex items-start gap-2.5 min-w-0">
+                <div class="mt-0.5">${getRaceDistanceBullet(race.distance)}</div>
+                <div class="min-w-0 space-y-1">
                   <div class="text-xs font-extrabold text-[#111111] truncate">${escapeHTML(race.event_name || "Race")}</div>
                   <div class="text-[11px] text-[#425466] truncate">
-                    ${escapeHTML(race.race_date || "Date TBD")}${timeTag} · <span class="${getRaceStatusColorClass(race.race_status)} font-bold">${escapeHTML(race.race_status || "Scheduled")}</span>
+                    ${escapeHTML(race.race_date || "Date TBD")}${timeTag}
                   </div>
+                  <div>${getVignelliStatusStampHTML(race.race_status || "Scheduled")}</div>
                 </div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
