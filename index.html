@@ -3,113 +3,145 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="robots" content="noindex, nofollow" />
-  <title>Train Station</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%230039A6'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Inter,Helvetica,Arial,sans-serif' font-weight='900' font-size='26' letter-spacing='-1' fill='%23FFFFFF'%3ETS%3C/text%3E%3C/svg%3E" />
-
-  <!-- Google Fonts: Inter (400, 500, 600, 700, 800, 900) -->
+  <title>Train Station — Marathon & Race Telemetry Hub</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Supabase JS Client -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    /* ==========================================================================
-       TRAIN STATION DESIGN SYSTEM (SWISS TRANSIT GRID + VESTABOARD COUNTDOWN)
-       ========================================================================== */
     :root {
-      --ink: #111111;
-      --slate: #425466;
-      --muted: #697386;
-      --line-blue: #0039A6;
-      --signal-gold: #FCCC0A;
-      --signal-green: #00933C;
-      --signal-red: #EE352E;
-      --signal-purple: #B933AD;
-      --surface-tile: #F7F8F9;
-    }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html {
-      scroll-behavior: smooth;
+      --bg-tile: #F7F8F9;
+      --grout-line: rgba(17, 17, 17, 0.06);
+      --ink-black: #111111;
+      --ink-slate: #425466;
+      --mta-blue: #0039A6;
+      --mta-green: #00933C;
+      --mta-yellow: #FCCC0A;
+      --mta-orange: #FF6319;
+      --mta-red: #EE352E;
+      --mta-purple: #B933AD;
+      --mta-cyan: #00A1DE;
     }
 
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      color: var(--ink);
-      background-color: #F7F8F9;
-      margin: 0;
-      padding: 0;
-      overflow-x: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+      background-color: var(--bg-tile);
+      background-image:
+        linear-gradient(to right, var(--grout-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grout-line) 1px, transparent 1px);
+      background-size: 40px 40px;
+      color: var(--ink-black);
       -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .font-mono-tabular {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
     }
 
     .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
 
-    /* Architectural Ceramic Tile Wall Backdrop */
-    .subway-tile-wall {
-      background-color: #F7F8F9;
-      background-image:
-        linear-gradient(to right, rgba(17, 17, 17, 0.055) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(17, 17, 17, 0.055) 1px, transparent 1px);
-      background-size: 96px 48px;
-    }
-
-    /* Crisp Architectural Station Card */
+    /* 1970 NYCTA Graphics Standards Manual — Modular Sign Plate */
     .station-card {
       background: #FFFFFF;
-      border: 1.5px solid #111111;
-      border-radius: 10px;
-      box-shadow: 0 14px 30px -16px rgba(17, 17, 17, 0.16);
+      border: 2px solid #111111;
+      border-radius: 6px;
+      box-shadow: 0 2px 0 #111111;
       overflow: hidden;
     }
 
-    /* True 1:1 Circular Line / Distance Bullets */
+    .station-card-band {
+      height: 6px;
+      background: #111111;
+      width: 100%;
+    }
+
+    /* Official Color-Coded Line Discs */
     .route-bullet {
-      width: 28px;
-      height: 28px;
-      min-width: 28px;
-      min-height: 28px;
-      aspect-ratio: 1 / 1;
+      width: 34px;
+      height: 34px;
       border-radius: 9999px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 9.5px;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      line-height: 1;
+      font-weight: 900;
+      font-size: 13px;
+      letter-spacing: -0.02em;
       flex-shrink: 0;
     }
 
     .route-bullet-sm {
-      width: 24px;
-      height: 24px;
-      min-width: 24px;
-      min-height: 24px;
-      aspect-ratio: 1 / 1;
+      width: 28px;
+      height: 28px;
       border-radius: 9999px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 8.5px;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      line-height: 1;
+      font-weight: 900;
+      font-size: 10px;
+      letter-spacing: -0.02em;
       flex-shrink: 0;
     }
 
-    /* Arrow Micro-Interaction */
+    /* Architectural Chevron for Select Dropdowns */
+    select {
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23111111' stroke-width='2.8' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.85rem center;
+      background-size: 12px 12px;
+      padding-right: 2.35rem !important;
+    }
+
+    /* Split-Flap Vestaboard Tile Styling */
+    .flap-cell {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #18191B;
+      color: #F8FAFC;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      border-radius: 3px;
+      border: 1px solid #2C2E33;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 1px 2px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+    }
+
+    .flap-cell::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 1px;
+      background: rgba(0, 0, 0, 0.75);
+      pointer-events: none;
+    }
+
+    .flap-cell.flap-gold {
+      color: #FCCC0A;
+    }
+
+    .flap-cell.flap-green {
+      color: #22C55E;
+    }
+
+    @keyframes flapFlip {
+      0% { transform: scaleY(1); }
+      45% { transform: scaleY(0.12); }
+      100% { transform: scaleY(1); }
+    }
+
+    .flap-flipping {
+      animation: flapFlip 0.24s ease-in-out;
+    }
+
     .station-arrow-btn .arrow-icon {
       display: inline-block;
       transition: transform 0.16s ease;
@@ -117,214 +149,47 @@
     .station-arrow-btn:hover .arrow-icon {
       transform: translateX(3px);
     }
-
-    /* ==========================================================================
-       VESTABOARD TWO-ROW MATRIX SPLIT-FLAP DISPLAY
-       ========================================================================== */
-    .vestaboard-chassis {
-      background: #111111;
-      border: 1.5px solid #111111;
-      border-radius: 10px;
-      padding: 14px 12px 13px;
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.08),
-        0 12px 24px -14px rgba(0, 0, 0, 0.45);
-    }
-
-    .vb-bit {
-      position: relative;
-      width: 22px;
-      height: 36px;
-      background: #191A1E;
-      border-radius: 4px;
-      border: 1px solid #32353D;
-      box-shadow:
-        0 2px 4px rgba(0, 0, 0, 0.55),
-        inset 0 1px 0 rgba(255, 255, 255, 0.12);
-      perspective: 260px;
-      overflow: hidden;
-      flex-shrink: 0;
-    }
-
-    @media (min-width: 640px) {
-      .vb-bit {
-        width: 29px;
-        height: 46px;
-      }
-    }
-
-    /* Subtle stacked flap-deck edge lines at top & bottom of each card */
-    .vb-bit::before,
-    .vb-bit::after {
-      content: "";
-      position: absolute;
-      left: 2px;
-      right: 2px;
-      height: 1px;
-      z-index: 6;
-      pointer-events: none;
-    }
-    .vb-bit::before {
-      top: 1px;
-      background: rgba(255, 255, 255, 0.14);
-    }
-    .vb-bit::after {
-      bottom: 1px;
-      background: rgba(0, 0, 0, 0.5);
-    }
-
-    .vb-half {
-      position: absolute;
-      left: 0;
-      right: 0;
-      height: 50%;
-      overflow: hidden;
-      backface-visibility: hidden;
-    }
-
-    .vb-top {
-      top: 0;
-      border-radius: 3px 3px 0 0;
-      background: linear-gradient(180deg, #2B2E36 0%, #22242B 100%);
-      transform-origin: 50% 100%;
-    }
-
-    .vb-bottom {
-      bottom: 0;
-      border-radius: 0 0 3px 3px;
-      background: linear-gradient(180deg, #1D1F25 0%, #262930 100%);
-      transform-origin: 50% 0%;
-    }
-
-    .vb-char {
-      position: absolute;
-      left: 0;
-      width: 100%;
-      height: 34px;
-      line-height: 34px;
-      text-align: center;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      font-weight: 700;
-      font-size: 18px;
-      letter-spacing: -0.02em;
-      color: #FFFFFF;
-      user-select: none;
-    }
-
-    @media (min-width: 640px) {
-      .vb-char {
-        height: 44px;
-        line-height: 44px;
-        font-size: 23px;
-      }
-    }
-
-    .vb-top .vb-char {
-      top: 0;
-    }
-
-    .vb-bottom .vb-char {
-      bottom: 0;
-    }
-
-    .vb-bit.vb-accent .vb-char {
-      color: #FCCC0A;
-    }
-
-    /* Hairline mechanical hinge seam (won't slice out letter crossbars) */
-    .vb-seam {
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: 50%;
-      height: 1px;
-      margin-top: -0.5px;
-      background: rgba(10, 10, 12, 0.72);
-      box-shadow: 0 0.5px 0 rgba(255, 255, 255, 0.08);
-      z-index: 8;
-      pointer-events: none;
-    }
-
-    /* 3D Flap Flip Animations */
-    .vb-flap-top {
-      z-index: 5;
-      animation: vbFoldTop 0.16s ease-in forwards;
-    }
-
-    .vb-flap-bottom {
-      z-index: 5;
-      transform: rotateX(90deg);
-      animation: vbUnfoldBottom 0.16s ease-out 0.16s forwards;
-    }
-
-    @keyframes vbFoldTop {
-      0% { transform: rotateX(0deg); filter: brightness(1); }
-      100% { transform: rotateX(-90deg); filter: brightness(0.45); }
-    }
-
-    @keyframes vbUnfoldBottom {
-      0% { transform: rotateX(90deg); filter: brightness(0.6); }
-      100% { transform: rotateX(0deg); filter: brightness(1); }
-    }
   </style>
 </head>
-<body class="min-h-screen subway-tile-wall text-[#111111] selection:bg-[#FCCC0A]/40 selection:text-[#111111]">
+<body class="min-h-screen flex flex-col">
 
-  <!-- Non-blocking Toast -->
-  <div id="toast" role="status" aria-live="polite"
-       class="fixed bottom-5 right-5 left-5 sm:left-auto z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
-    <div class="bg-[#111111] text-white text-xs font-semibold px-4 py-3 rounded-md shadow-xl flex items-center gap-2.5 border border-white/15">
-      <span id="toastDot" class="w-2 h-2 rounded-full bg-[#FCCC0A] shrink-0"></span>
-      <span id="toastMessage">Updated</span>
-    </div>
-  </div>
-
-  <!-- ========================================================================
-       0. STATION ACCESS LOGIN GATE (SHOWN UNTIL SHARED PASSCODE VERIFIED)
-       ======================================================================== -->
-  <div id="siteLoginGate" class="min-h-screen subway-tile-wall flex items-center justify-center px-4 py-10">
-    <div class="w-full max-w-[420px] space-y-5">
-      <!-- Vignelli Matte-Black Sign Header -->
-      <div class="bg-[#111111] text-white rounded-lg px-5 py-4 shadow-lg border border-black">
-        <div class="h-[2px] w-full bg-white mb-3"></div>
-        <div class="flex items-center justify-between gap-3">
+  <!-- =====================================================================
+       STEP 1: STATION SIGN-IN GATE (Kayanne & Carissa Operator Auth)
+       ===================================================================== -->
+  <div id="siteLoginGate" class="min-h-screen flex items-center justify-center p-4 sm:p-6">
+    <div class="w-full max-w-[440px] station-card">
+      <!-- Vignelli Matte-Black Station Header Plate -->
+      <div class="bg-[#111111] text-white px-5 pt-4 pb-5">
+        <div class="h-[2px] bg-white w-full mb-3"></div>
+        <div class="flex items-center justify-between">
           <div>
-            <div class="font-black text-xl sm:text-2xl tracking-tight leading-none">
-              Train Station
-            </div>
-            <div class="text-[11px] font-semibold uppercase tracking-[0.12em] text-white/70 mt-1.5">
-              Train Station · Private Build
+            <div class="text-xl sm:text-2xl font-black tracking-tight leading-none">Train Station</div>
+            <div class="text-[11px] font-bold uppercase tracking-[0.12em] text-white/75 mt-1.5">
+              NYC Transit Telemetry · Partner Entrance
             </div>
           </div>
-          <!-- 4 Race-Distance Color Dots (5K, 10K, 13.1, 26.2 — Chicago "L" Palette) -->
-          <div class="flex items-center gap-1.5" aria-hidden="true">
-            <span class="w-3 h-3 rounded-full bg-[#009B3A] shrink-0" title="5K"></span>
-            <span class="w-3 h-3 rounded-full bg-[#00A1DE] shrink-0" title="10K"></span>
-            <span class="w-3 h-3 rounded-full bg-[#F9461C] shrink-0" title="13.1"></span>
-            <span class="w-3 h-3 rounded-full bg-[#C60C30] shrink-0" title="26.2"></span>
-          </div>
+          <span class="route-bullet bg-[#FCCC0A] text-[#111111]">TS</span>
         </div>
       </div>
 
-      <!-- Access Card -->
-      <div class="station-card">
-        <!-- Gold & Blue Accent Bar -->
-        <div class="h-2.5 w-full flex" aria-hidden="true">
-          <div class="w-2/3 bg-[#FCCC0A]"></div>
-          <div class="w-1/3 bg-[#0039A6]"></div>
-        </div>
+      <!-- MetroCard Gold & MTA Blue Accent Rule -->
+      <div class="h-1.5 flex w-full">
+        <div class="w-2/3 bg-[#FCCC0A]"></div>
+        <div class="w-1/3 bg-[#0039A6]"></div>
+      </div>
 
-        <form onsubmit="verifySiteAccess(event)" class="p-6 sm:p-7 space-y-5">
+      <div class="p-5 sm:p-6">
+        <form id="siteLoginForm" onsubmit="verifySiteAccess(event)" class="space-y-5">
           <div class="flex items-start justify-between gap-3">
             <div class="space-y-1">
               <div class="text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#0039A6]">
                 Authorized Personnel Only
               </div>
               <h1 class="text-xl sm:text-2xl font-black tracking-tight text-[#111111]">
-                Unlock Access
+                Station Sign In
               </h1>
               <p class="text-xs text-[#425466] leading-relaxed">
-                Enter the shared station passcode to view Amanda’s Chicago Sub-4 training hub and live telemetry.
+                Sign in with your operator email and password to access the station hub and switch between runner personas.
               </p>
             </div>
 
@@ -339,78 +204,69 @@
             </div>
           </div>
 
-          <div>
-            <label for="sitePasscodeInput" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1.5">
-              Station Passcode
-            </label>
-            <input type="password" id="sitePasscodeInput" required placeholder="Enter shared passcode"
-                   class="w-full bg-[#F7F8F9] border-2 border-[#111111]/20 rounded-md px-3.5 py-2.5 text-base sm:text-sm font-medium text-[#111111] tracking-wider focus:outline-none focus:bg-white focus:border-[#111111]" />
+          <div class="space-y-3">
+            <div>
+              <label for="siteEmailInput" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1.5">
+                Operator Email
+              </label>
+              <input type="email" id="siteEmailInput" required autocomplete="email" placeholder="kayanne@cooltapes.com"
+                     class="w-full bg-[#F7F8F9] border-2 border-[#111111]/20 rounded-md px-3.5 py-2.5 text-base sm:text-sm font-medium text-[#111111] focus:outline-none focus:bg-white focus:border-[#111111]" />
+            </div>
+
+            <div>
+              <label for="sitePasscodeInput" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1.5">
+                Password
+              </label>
+              <input type="password" id="sitePasscodeInput" required autocomplete="current-password" placeholder="Enter password"
+                     class="w-full bg-[#F7F8F9] border-2 border-[#111111]/20 rounded-md px-3.5 py-2.5 text-base sm:text-sm font-medium text-[#111111] tracking-wider focus:outline-none focus:bg-white focus:border-[#111111]" />
+            </div>
           </div>
 
           <button type="submit" id="btnEnterStation"
                   class="station-arrow-btn w-full bg-[#111111] hover:bg-[#262626] text-white text-xs sm:text-sm font-bold uppercase tracking-wider py-3.5 px-4 rounded-md shadow-xs transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer">
-            <span>Enter Station</span>
+            <span>Sign In to Station</span>
             <span class="arrow-icon text-[#FCCC0A]">›</span>
           </button>
 
           <div id="siteLoginStatus" class="hidden text-xs rounded-md p-3 border font-medium"></div>
-
-          <!-- Net-New Runner Access Trigger -->
-          <div class="pt-3 border-t border-[#111111]/12 flex items-center justify-between gap-2 text-xs">
-            <span class="text-[#425466] font-medium">New runner with invite access?</span>
-            <button type="button" onclick="openOnboardingModal(true)"
-                    class="font-extrabold text-[#0039A6] hover:underline cursor-pointer">
-              + Log Journey ›
-            </button>
-          </div>
         </form>
       </div>
-
-      <p class="text-center text-[11px] font-medium text-[#697386]">
-        &copy; 2026 Train Station &middot; cooltapes. All Rights Reserved.
-      </p>
     </div>
   </div>
 
-  <!-- ========================================================================
-       1. MAIN HUB APPLICATION (HIDDEN UNTIL UNLOCKED)
-       ======================================================================== -->
-  <div id="mainHubApp" class="hidden">
+  <!-- =====================================================================
+       STEP 2: MAIN TELEMETRY HUB (Revealed after Kayanne / Carissa Auth)
+       ===================================================================== -->
+  <div id="mainHubApp" class="hidden min-h-screen flex flex-col">
 
-    <!-- Vignelli Matte-Black Sticky Top Header -->
-    <header class="sticky top-0 z-30 bg-[#111111] text-white border-b border-white/10">
-      <div class="max-w-[960px] mx-auto px-4 sm:px-6 pt-2.5 pb-3">
-        <!-- Crisp White Top Rule -->
-        <div class="h-[2px] w-full bg-white mb-2.5"></div>
-
-        <div class="flex items-center justify-between gap-3">
-          <!-- Brand + 4 Race-Distance Color Dots (Chicago "L" Palette) -->
-          <div class="flex items-center gap-2.5">
-            <a href="#" class="text-white no-underline flex items-center gap-2.5">
-              <span class="font-black text-base sm:text-lg tracking-tight">
-                Train Station
-              </span>
-            </a>
-            <div class="flex items-center gap-1.5" aria-hidden="true">
-              <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#009B3A] shrink-0" title="5K"></span>
-              <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#00A1DE] shrink-0" title="10K"></span>
-              <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#F9461C] shrink-0" title="13.1"></span>
-              <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#C60C30] shrink-0" title="26.2"></span>
+    <!-- Vignelli Matte-Black Station Header -->
+    <header class="bg-[#111111] text-white border-b-2 border-[#111111]">
+      <div class="max-w-[960px] mx-auto px-4 sm:px-6 pt-3 pb-4">
+        <div class="h-[2px] bg-white w-full mb-3"></div>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span id="headerLineBullet" class="route-bullet bg-[#0039A6] text-white">26.2</span>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-lg sm:text-xl font-black tracking-tight leading-none">Train Station</span>
+                <span class="text-[10px] font-extrabold uppercase tracking-[0.12em] bg-white/15 text-[#FCCC0A] px-2 py-0.5 rounded-xs">
+                  Express Telemetry
+                </span>
+              </div>
+              <div id="headerSubLocation" class="text-[11px] font-semibold text-white/75 mt-1">
+                Grant Park · Oct 10, 2027
+              </div>
             </div>
           </div>
 
-          <!-- Navigation Links & + Log Run CTA -->
-          <div class="flex items-center gap-3 sm:gap-5">
-            <nav class="hidden md:flex items-center gap-4 text-xs font-bold uppercase tracking-wider text-white/75">
-              <a href="#progress" class="hover:text-white transition-colors">Telemetry</a>
-              <a href="#races" class="hover:text-white transition-colors">Schedule</a>
-              <a href="#course" class="hover:text-white transition-colors">Checkpoints</a>
-              <a href="#crew" class="hover:text-white transition-colors">Crew</a>
-            </nav>
-
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="openOnboardingModal()"
+                    class="bg-white/10 hover:bg-white hover:text-[#111111] text-white text-[11px] font-bold uppercase tracking-wider px-3 py-2 rounded-xs border border-white/25 transition-colors cursor-pointer">
+              + Add Runner
+            </button>
             <a id="headerLogRunLink" href="trackrun.html"
-               class="station-arrow-btn inline-flex items-center gap-1 text-xs font-extrabold uppercase tracking-wider text-[#111111] bg-[#FCCC0A] hover:bg-[#ffe047] px-3 sm:px-3.5 py-1.5 rounded-md no-underline transition-colors">
-              <span>+ Log Run</span>
+               class="station-arrow-btn bg-[#FCCC0A] hover:bg-[#e5b800] text-[#111111] text-[11px] font-black uppercase tracking-wider px-3.5 py-2 rounded-xs transition-colors inline-flex items-center gap-1 no-underline">
+              <span>Log Progress</span>
               <span class="arrow-icon">›</span>
             </a>
           </div>
@@ -418,362 +274,249 @@
       </div>
     </header>
 
-    <!-- ======================================================================
-         2. HERO & VESTABOARD DEPARTURE COUNTDOWN
-         ====================================================================== -->
-    <main class="max-w-[960px] mx-auto px-4 sm:px-6 pt-6 sm:pt-8 pb-16 space-y-6">
+    <!-- MetroCard Gold & MTA Blue Accent Rule -->
+    <div class="h-1.5 flex w-full">
+      <div class="w-2/3 bg-[#FCCC0A]"></div>
+      <div class="w-1/3 bg-[#0039A6]"></div>
+    </div>
 
+    <!-- Main Station Concourse -->
+    <main class="flex-1 max-w-[960px] w-full mx-auto px-4 sm:px-6 py-7 space-y-6">
+
+      <!-- 1. HERO IDENTIFICATION & VESTABOARD COUNTDOWN MODULE -->
       <section class="station-card">
-        <!-- Gold & Blue Accent Stripe -->
-        <div class="h-2.5 w-full flex" aria-hidden="true">
-          <div class="w-2/3 bg-[#FCCC0A]"></div>
-          <div class="w-1/3 bg-[#0039A6]"></div>
-        </div>
-
-        <div class="p-5 sm:p-8 space-y-6">
-          <!-- Top Eyebrow & Entry Status Pill -->
-          <div class="flex flex-wrap items-center justify-between gap-2.5">
-            <div class="inline-flex items-center gap-2 bg-[#111111] text-white text-[10px] font-extrabold uppercase tracking-[0.12em] px-2.5 py-1 rounded-xs">
-              <span class="w-1.5 h-1.5 rounded-full bg-[#FCCC0A]"></span>
-              <span id="heroEyebrow">2027 BANK OF AMERICA CHICAGO MARATHON</span>
-            </div>
-
-            <div class="flex items-center gap-2">
-              <!-- Vignelli Service Status Stamp -->
-              <span id="heroEntryBadge"
-                    class="inline-flex items-center gap-1.5 bg-[#F7F8F9] border-[1.5px] border-[#111111] text-[#111111] text-[10px] font-extrabold uppercase tracking-[0.08em] px-2.5 py-1 rounded-xs">
-                <span id="heroEntryDot" class="w-2 h-2 rounded-full bg-[#FCCC0A] border border-[#111111] shrink-0"></span>
-                <span id="heroEntryText">Waiting for Lottery</span>
-              </span>
-
-              <!-- Split Transit Bib Plate -->
-              <span class="inline-flex items-stretch border-[1.5px] border-[#111111] rounded-xs overflow-hidden text-[10px] font-extrabold uppercase tracking-[0.08em] tabular-nums">
-                <span class="bg-[#111111] text-white px-2 py-1 flex items-center">BIB</span>
-                <span id="heroBibText" class="bg-white text-[#111111] px-2.5 py-1 flex items-center font-black">#TBD</span>
-              </span>
-            </div>
-          </div>
-
-          <!-- Hero Runner ID & Route Destination + Vestaboard -->
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-            <div class="lg:col-span-6 space-y-3">
-              <div class="space-y-2">
-                <h1 id="heroTitle" class="text-3xl sm:text-4xl font-black tracking-tight text-[#111111] leading-none">
-                  Amanda
-                </h1>
-
-                <div class="flex flex-wrap items-center gap-2 pt-0.5">
-                  <span id="heroDistanceBullet" class="route-bullet-sm bg-[#C60C30] text-white" aria-hidden="true">26.2</span>
-                  <span id="heroRouteTitle" class="text-xs sm:text-sm font-black uppercase tracking-[0.08em] text-[#111111]">
-                    Chicago Sub-4
-                  </span>
-                </div>
+        <div class="station-card-band"></div>
+        <div class="p-5 sm:p-6 space-y-5">
+          <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+            <div class="space-y-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="heroRouteTag"
+                      class="inline-flex items-center gap-1.5 bg-[#111111] text-white text-[10px] font-extrabold uppercase tracking-[0.12em] px-2.5 py-1 rounded-xs">
+                  <span class="w-1.5 h-1.5 rounded-full bg-[#FCCC0A]"></span>
+                  <span id="heroRouteTagText">Chicago Sub-4</span>
+                </span>
+                <span id="heroLiveSyncBadge"
+                      class="inline-flex items-center gap-1.5 bg-[#00933C]/12 border border-[#111111] text-[#111111] text-[10px] font-extrabold uppercase tracking-[0.08em] px-2.5 py-1 rounded-xs">
+                  <span class="w-1.5 h-1.5 rounded-full bg-[#00933C]"></span>
+                  <span>Live Telemetry</span>
+                </span>
               </div>
 
-              <p id="heroLocationDate" class="text-xs sm:text-sm font-semibold text-[#425466]">
-                Grant Park · Oct 10, 2027
+              <h1 id="heroTitle" class="text-2xl sm:text-3xl font-black tracking-tight text-[#111111] leading-tight">
+                Amanda’s Road to Chicago
+              </h1>
+              <p id="heroRaceSubtitle" class="text-xs sm:text-sm font-medium text-[#425466]">
+                2027 Bank of America Chicago Marathon · Goal: 3:59:59 (9:09 /mi)
               </p>
 
-              <!-- Action Row: Send Cheer + Subscribe + Story -->
-              <div class="pt-1.5 flex flex-wrap items-center gap-2.5">
-                <button type="button" id="btnSendCheer" onclick="sendCheer()"
-                        class="inline-flex items-center gap-2 bg-[#111111] hover:bg-[#262626] text-white text-xs font-bold uppercase tracking-wider pl-2.5 pr-3.5 py-2 rounded-md transition-colors cursor-pointer">
-                  <span class="w-5 h-5 rounded-full bg-[#EE352E] text-white inline-flex items-center justify-center shrink-0" aria-hidden="true">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-3 h-3">
-                      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
-                    </svg>
-                  </span>
-                  <span>Send a Cheer</span>
-                  <span id="cheerCountBadge" class="bg-[#FCCC0A] text-[#111111] font-black px-1.5 py-0.5 rounded-xs tabular-nums">48</span>
-                </button>
+              <!-- NYCTA Architectural Status Stamp & Split Bib Plate -->
+              <div class="pt-1 flex flex-wrap items-center gap-2.5">
+                <div id="heroEntryStatusStamp"
+                     class="inline-flex items-center gap-2 bg-[#FCCC0A]/25 border-[1.5px] border-[#111111] text-[#111111] text-[11px] font-extrabold uppercase tracking-[0.08em] px-3 py-1.5 rounded-xs">
+                  <span id="heroEntryDot" class="w-2 h-2 rounded-full bg-[#FCCC0A] border border-[#111111]"></span>
+                  <span id="heroEntryStatusText">Waiting for Lottery</span>
+                </div>
 
-                <button type="button" id="btnRaceAlerts" onclick="openNotifyModal('Chicago Marathon Milestones')"
-                        class="inline-flex items-center gap-2 bg-[#F7F8F9] hover:bg-[#111111] text-[#111111] hover:text-white border-[1.5px] border-[#111111] text-xs font-bold uppercase tracking-wider pl-2.5 pr-3.5 py-2 rounded-md transition-colors cursor-pointer">
-                  <span class="w-5 h-5 rounded-full bg-[#0039A6] text-white inline-flex items-center justify-center shrink-0" aria-hidden="true">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="w-3 h-3">
-                      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-                      <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-                    </svg>
-                  </span>
-                  <span>Race-Day Alerts</span>
-                </button>
-
-                <button type="button" onclick="openStoryModal('build')"
-                        class="inline-flex items-center gap-2 bg-[#FCCC0A] hover:bg-[#ffe047] text-[#111111] border-[1.5px] border-[#111111] text-xs font-extrabold uppercase tracking-wider pl-2.5 pr-3.5 py-2 rounded-md transition-colors cursor-pointer">
-                  <span class="w-5 h-5 rounded-full bg-[#B933AD] text-white inline-flex items-center justify-center shrink-0" aria-hidden="true">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="w-3 h-3">
-                      <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
-                      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-                      <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
-                    </svg>
-                  </span>
-                  <span>Share Story</span>
-                </button>
+                <div class="inline-flex items-stretch border-[1.5px] border-[#111111] rounded-xs overflow-hidden text-[11px] font-extrabold uppercase tracking-[0.08em]">
+                  <span class="bg-[#111111] text-white px-2.5 py-1.5">BIB</span>
+                  <span id="heroBibText" class="bg-white text-[#111111] px-3 py-1.5 font-mono-tabular">#TBD</span>
+                </div>
               </div>
             </div>
 
-            <!-- Right: Two-Row Vestaboard Split-Flap Matrix -->
-            <div class="lg:col-span-6">
-              <div class="vestaboard-chassis space-y-2.5">
-                <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.14em] text-white/60 px-0.5">
-                  <span>Arrival Board</span>
-                  <span id="vbDateLabel" class="text-[#FCCC0A] tabular-nums">Oct 10, 2027 · 07:30</span>
-                </div>
+            <!-- Cheer / Kudos & Share Story Action Bar -->
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
+              <button type="button" onclick="sendKudosCheer()" id="btnSendKudos"
+                      class="bg-[#111111] hover:bg-[#0039A6] text-white text-xs font-extrabold uppercase tracking-wider px-4 py-2.5 rounded-xs transition-colors inline-flex items-center gap-2 cursor-pointer">
+                <span>👏 Cheer</span>
+                <span id="kudosCountBadge" class="bg-[#FCCC0A] text-[#111111] font-mono-tabular px-1.5 py-0.5 rounded-xs text-[11px]">48</span>
+              </button>
 
-                <!-- 12-Column x 2-Row Mechanical Flap Grid -->
-                <div class="space-y-1.5 flex flex-col items-center">
-                  <!-- Row 1: Destination / Event Tag -->
-                  <div class="flex items-center justify-center gap-[2px] sm:gap-[3px]" aria-label="Destination">
-                    <div class="vb-bit" id="vb-r0-0"><div class="vb-seam"></div></div>
-                    <div class="vb-bit" id="vb-r0-1"><div class="vb-seam"></div></div>
-                    <div class="vb-bit" id="vb-r0-2"><div class="vb-seam"></div></div>
-                    <div class="vb-bit" id="vb-r0-3"><div class="vb-seam"></div></div>
-                    <div class="vb-bit" id="vb-r0-4"><div class="vb-seam"></div></div>
-                    <div class="vb-bit" id="vb-r0-5"><div class="vb-seam"></div></div>
-                    <div class="vb-bit" id="vb-r0-6"><div class="vb-seam"></div></div>
-                    <div class="vb-bit" id="vb-r0-7"><div class="vb-seam"></div></div>
-                    <div class="vb-bit" id="vb-r0-8"><div class="vb-seam"></div></div>
-                    <div class="vb-bit" id="vb-r0-9"><div class="vb-seam"></div></div>
-                    <div class="vb-bit" id="vb-r0-10"><div class="vb-seam"></div></div>
-                    <div class="vb-bit" id="vb-r0-11"><div class="vb-seam"></div></div>
-                  </div>
-
-                  <!-- Row 2: 306D 19H 58M -->
-                  <div class="flex items-center justify-center gap-[2px] sm:gap-[3px]" id="vbRowCountdown">
-                    <div class="vb-bit" id="vb-r1-0"><div class="vb-seam"></div></div>
-                    <div class="vb-bit" id="vb-r1-1"><div class="vb-seam"></div></div>
-                    <div class="vb-bit" id="vb-r1-2"><div class="vb-seam"></div></div>
-                    <div class="vb-bit vb-accent" id="vb-r1-3"><div class="vb-seam"></div></div>
-                    <div class="vb-bit" id="vb-r1-4"><div class="vb-seam"></div></div>
-                    <div class="vb-bit" id="vb-r1-5"><div class="vb-seam"></div></div>
-                    <div class="vb-bit" id="vb-r1-6"><div class="vb-seam"></div></div>
-                    <div class="vb-bit vb-accent" id="vb-r1-7"><div class="vb-seam"></div></div>
-                    <div class="vb-bit" id="vb-r1-8"><div class="vb-seam"></div></div>
-                    <div class="vb-bit" id="vb-r1-9"><div class="vb-seam"></div></div>
-                    <div class="vb-bit" id="vb-r1-10"><div class="vb-seam"></div></div>
-                    <div class="vb-bit vb-accent" id="vb-r1-11"><div class="vb-seam"></div></div>
-                  </div>
-                </div>
-              </div>
+              <button type="button" onclick="openStoryCardModal('summary')"
+                      class="bg-white hover:bg-[#F7F8F9] text-[#111111] border-[1.5px] border-[#111111] text-xs font-extrabold uppercase tracking-wider px-3.5 py-2.5 rounded-xs transition-colors cursor-pointer">
+                Share Card
+              </button>
             </div>
           </div>
 
-          <!-- 4-Column Telemetry Bento Grid -->
-          <div id="progress" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 pt-2 border-t border-[#111111]/12 tabular-nums">
-            <!-- BENTO 1: GOAL TIME (Main Metric + Clean Split Sub-Metric) -->
-            <div class="bg-[#F7F8F9] border border-[#111111]/15 rounded-lg p-3.5 sm:p-4 space-y-1">
-              <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#697386]">
-                Goal Time
-              </div>
-              <div id="statGoalTime" class="text-2xl sm:text-[26px] font-black tracking-tight text-[#111111] leading-tight">
-                3:59:59
-              </div>
-              <div id="statGoalSplit" class="text-xs font-semibold text-[#425466]">
-                9:09 /mi
-              </div>
+          <!-- Split-Flap Vestaboard Departure Board -->
+          <div class="bg-[#0F1012] border-2 border-[#111111] rounded-md p-3.5 sm:p-4 space-y-2.5">
+            <div class="flex items-center justify-between text-[10px] font-extrabold uppercase tracking-[0.14em] text-white/60">
+              <span>Departure Board · Next Destination</span>
+              <span id="boardDateCaption" class="font-mono-tabular text-[#FCCC0A]">Oct 10, 2027 · 07:30</span>
             </div>
-
-            <!-- BENTO 2: BUILD VOLUME (Darker Negative Space Track Bar) -->
-            <div class="bg-[#F7F8F9] border border-[#111111]/15 rounded-lg p-3.5 sm:p-4 space-y-1.5">
-              <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#697386]">
-                Build Volume
-              </div>
-              <div class="flex items-baseline gap-1.5">
-                <span id="statLoggedMiles" class="text-2xl sm:text-[26px] font-black tracking-tight text-[#111111] leading-tight">35.5</span>
-                <span class="text-xs sm:text-sm font-semibold text-[#697386]">/ <span id="statTargetMiles">680</span> mi</span>
-              </div>
-              <!-- High-Contrast Negative Space Progress Track -->
-              <div class="w-full h-2.5 bg-[#D1D5DB] border border-[#111111]/20 rounded-full overflow-hidden p-[1px]" role="progressbar" aria-label="Build Volume Progress">
-                <div id="buildProgressBar" class="h-full bg-[#0039A6] rounded-full transition-all duration-500" style="width: 5.2%;"></div>
-              </div>
-            </div>
-
-            <!-- BENTO 3: LONGEST RUN -->
-            <div class="bg-[#F7F8F9] border border-[#111111]/15 rounded-lg p-3.5 sm:p-4 space-y-1">
-              <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#697386]">
-                Longest Run
-              </div>
-              <div id="statLongestRun" class="text-2xl sm:text-[26px] font-black tracking-tight text-[#111111] leading-tight">
-                12.0 mi
-              </div>
-              <div id="statPeakBuild" class="text-xs font-semibold text-[#425466]">
-                Peak build: 20.0 mi
-              </div>
-            </div>
-
-            <!-- BENTO 4: PROJECTED FINISH / STATUS -->
-            <div class="bg-[#F7F8F9] border border-[#111111]/15 rounded-lg p-3.5 sm:p-4 space-y-1">
-              <div id="statBento4Label" class="text-[11px] font-extrabold uppercase tracking-wider text-[#697386]">
-                Projected Finish
-              </div>
-              <div id="statProjectedTime" class="text-2xl sm:text-[26px] font-black tracking-tight text-[#00933C] leading-tight">
-                3:58:40
-              </div>
-              <div id="statProjectedSub" class="text-xs font-semibold text-[#425466]">
-                -1:19 under Sub-4
-              </div>
-            </div>
+            <div id="vestaboardGrid" class="space-y-1.5 overflow-x-auto pb-0.5"></div>
           </div>
         </div>
       </section>
 
-      <!-- ====================================================================
-           3. RECENT WORKOUTS + CHICAGO ROUTE STRIP-MAP (2-COLUMN SPLIT)
-           ==================================================================== -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-        <!-- Left 7 Cols: Recent Training Log -->
-        <section class="lg:col-span-7 station-card flex flex-col">
-          <div class="bg-[#111111] text-white px-5 py-3.5 flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-[#00933C]"></span>
-              <h2 class="text-xs font-extrabold uppercase tracking-[0.12em]">
-                Recent Training Log
-              </h2>
-            </div>
-            <a id="cardAddWorkoutLink" href="trackrun.html" class="text-[11px] font-bold uppercase tracking-wider text-[#FCCC0A] hover:underline no-underline">
-              + Add Workout ›
-            </a>
+      <!-- 2. BENTO TELEMETRY METRICS GRID -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+        <div class="station-card">
+          <div class="station-card-band"></div>
+          <div class="p-4 space-y-1.5">
+            <div class="text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#425466]">Goal Finish</div>
+            <div id="metricGoalTime" class="text-xl sm:text-2xl font-black text-[#111111] font-mono-tabular">3:59:59</div>
+            <div id="metricGoalPace" class="text-xs font-bold text-[#0039A6]">9:09 /mi</div>
           </div>
-
-          <div id="trainingLogList" class="divide-y divide-[#111111]/10 px-5 py-1 flex-1 tabular-nums">
-            <!-- Populated dynamically from Google Sheet or fallback data -->
-          </div>
-        </section>
-
-        <!-- Right 5 Cols: Course Checkpoints Strip-Map -->
-        <section id="course" class="lg:col-span-5 station-card flex flex-col">
-          <div class="bg-[#111111] text-white px-5 py-3.5 flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <span id="courseHeaderDot" class="w-2 h-2 rounded-full bg-[#0039A6]"></span>
-              <h2 id="courseHeaderTitle" class="text-xs font-extrabold uppercase tracking-[0.12em]">
-                Sub-4 Route Checkpoints
-              </h2>
-            </div>
-            <span id="courseHeaderPace" class="text-[10px] font-bold uppercase tracking-wider text-white/65">9:09 /mi</span>
-          </div>
-
-          <div id="chicagoTimelineContainer" class="p-5 flex-1 tabular-nums">
-            <!-- Populated by renderCourseTimeline() -->
-          </div>
-        </section>
-      </div>
-
-      <!-- ====================================================================
-           4. RACE SCHEDULE & PAST BENCHMARKS TIMETABLE
-           ==================================================================== -->
-      <section id="races" class="station-card">
-        <div class="bg-[#111111] text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-[#FCCC0A]"></span>
-            <h2 class="text-xs font-extrabold uppercase tracking-[0.12em]">
-              2026–2027 Race Timetable &amp; Benchmarks
-            </h2>
-          </div>
-          <a id="tableUpdateStatusLink" href="trackrun.html" class="text-[11px] font-bold uppercase tracking-wider text-[#FCCC0A] hover:underline no-underline">
-            Update Status ›
-          </a>
         </div>
 
+        <div class="station-card">
+          <div class="station-card-band"></div>
+          <div class="p-4 space-y-1.5">
+            <div class="text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#425466]">Build Volume</div>
+            <div id="metricMileage" class="text-xl sm:text-2xl font-black text-[#111111] font-mono-tabular">35.5 / 680</div>
+            <div class="w-full h-2 bg-[#111111]/10 rounded-xs overflow-hidden">
+              <div id="metricMileageBar" class="h-full bg-[#00933C] transition-all duration-300" style="width: 5%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="station-card">
+          <div class="station-card-band"></div>
+          <div class="p-4 space-y-1.5">
+            <div class="text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#425466]">Longest Run</div>
+            <div id="metricLongestRun" class="text-xl sm:text-2xl font-black text-[#111111] font-mono-tabular">12.0 mi</div>
+            <div class="text-xs font-semibold text-[#425466]">Peak Single Effort</div>
+          </div>
+        </div>
+
+        <div class="station-card">
+          <div class="station-card-band"></div>
+          <div class="p-4 space-y-1.5">
+            <div id="metricBento4Label" class="text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#425466]">Projected Finish</div>
+            <div id="metricProjectedTime" class="text-xl sm:text-2xl font-black text-[#00933C] font-mono-tabular">3:58:40</div>
+            <div id="metricProjectedSub" class="text-xs font-semibold text-[#425466]">-1:19 under Sub-4</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. RECENT TRAINING LOG -->
+      <section class="station-card">
+        <div class="station-card-band"></div>
+        <div class="px-5 py-4 border-b border-[#111111]/12 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#0039A6]">Trackside Logbook</div>
+            <h2 class="text-base sm:text-lg font-black text-[#111111]">Recent Training Log</h2>
+          </div>
+          <a id="cardAddWorkoutLink" href="trackrun.html"
+             class="station-arrow-btn bg-[#111111] hover:bg-[#0039A6] text-white text-[11px] font-bold uppercase tracking-wider px-3.5 py-2 rounded-xs transition-colors inline-flex items-center gap-1.5 no-underline">
+            <span>+ Log Workout</span>
+            <span class="arrow-icon text-[#FCCC0A]">›</span>
+          </a>
+        </div>
+        <div id="trainingLogContainer" class="divide-y divide-[#111111]/10"></div>
+      </section>
+
+      <!-- 4. 2026–2027 RACE TIMETABLE & BENCHMARKS -->
+      <section class="station-card">
+        <div class="station-card-band"></div>
+        <div class="px-5 py-4 border-b border-[#111111]/12 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#0039A6]">Official Schedule</div>
+            <h2 class="text-base sm:text-lg font-black text-[#111111]">2026–2027 Race Timetable & Benchmarks</h2>
+          </div>
+          <a id="tableUpdateStatusLink" href="trackrun.html"
+             class="station-arrow-btn bg-white hover:bg-[#111111] text-[#111111] hover:text-white border-[1.5px] border-[#111111] text-[11px] font-bold uppercase tracking-wider px-3.5 py-2 rounded-xs transition-colors inline-flex items-center gap-1.5 no-underline">
+            <span>Edit Races</span>
+            <span class="arrow-icon">›</span>
+          </a>
+        </div>
         <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse tabular-nums">
+          <table class="w-full text-left border-collapse">
             <thead>
-              <tr class="border-b-[1.5px] border-[#111111] bg-[#F7F8F9] text-[10px] font-extrabold uppercase tracking-wider text-[#425466]">
-                <th class="py-2.5 pl-5 pr-3">Dist</th>
-                <th class="py-2.5 px-3">Event</th>
-                <th class="py-2.5 px-3">Date</th>
-                <th class="py-2.5 px-3">Time / Goal</th>
-                <th class="py-2.5 pl-3 pr-5 text-right">Status</th>
+              <tr class="bg-[#F7F8F9] border-b border-[#111111]/15 text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#425466]">
+                <th class="py-3 px-4">Line / Event</th>
+                <th class="py-3 px-4">Date</th>
+                <th class="py-3 px-4">Goal / Official</th>
+                <th class="py-3 px-4">Service Status</th>
               </tr>
             </thead>
-            <tbody id="racesTableBody" class="divide-y divide-[#111111]/10 text-xs sm:text-sm">
-              <!-- Populated dynamically -->
-            </tbody>
+            <tbody id="racesTableBody" class="divide-y divide-[#111111]/10 text-xs sm:text-sm"></tbody>
           </table>
         </div>
       </section>
 
-      <!-- ====================================================================
-           5. CREW BIG GOALS & SPECTATOR WATCHLIST
-           ==================================================================== -->
-      <section id="crew" class="station-card">
-        <div class="bg-[#111111] text-white px-5 py-3.5 flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-[#00A1DE]"></span>
-            <h2 class="text-xs font-extrabold uppercase tracking-[0.12em]">
-              Crew Big Goals &amp; Trackers
-            </h2>
+      <!-- 5. STATION DIRECTORY (OTHER RUNNERS) -->
+      <section class="station-card">
+        <div class="station-card-band"></div>
+        <div class="px-5 py-4 border-b border-[#111111]/12 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#0039A6]">Connecting Lines</div>
+            <h2 class="text-base sm:text-lg font-black text-[#111111]">Station Directory · Active Builds</h2>
           </div>
-          <span class="text-[10px] font-bold uppercase tracking-wider text-white/65">2027 Roster</span>
+          <button type="button" onclick="openOnboardingModal()"
+                  class="text-xs font-extrabold uppercase tracking-wider text-[#0039A6] hover:underline cursor-pointer">
+            + Register New Runner
+          </button>
         </div>
 
-        <div class="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-          <div class="bg-[#F7F8F9] border border-[#111111]/15 rounded-lg p-3.5 flex flex-col justify-between gap-3">
+        <div class="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          <div class="bg-[#F7F8F9] border border-[#111111]/15 rounded-md p-3.5 flex flex-col justify-between gap-3">
             <div class="space-y-1.5">
-              <div class="flex items-center justify-between">
+              <div class="flex items-center justify-between gap-2">
+                <span class="route-bullet-sm bg-[#0039A6] text-white">26.2</span>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#111111] bg-[#FCCC0A]/35 border border-[#111111] px-2 py-0.5 rounded-xs">Lottery</span>
+              </div>
+              <div class="text-sm font-black text-[#111111]">Amanda</div>
+              <div class="text-xs text-[#425466]">2027 Chicago Marathon · Oct 10, 2027</div>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" onclick="loadRunnerStation('amanda')"
+                      class="flex-1 bg-[#111111] hover:bg-[#0039A6] text-white text-[11px] font-bold uppercase tracking-wider py-2 px-3 rounded-xs transition-colors cursor-pointer">
+                View Board ›
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-[#F7F8F9] border border-[#111111]/15 rounded-md p-3.5 flex flex-col justify-between gap-3">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
                 <span class="route-bullet-sm bg-[#00A1DE] text-white">10K</span>
-                <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#00933C]">Active Hub</span>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#00933C] bg-[#00933C]/12 border border-[#111111] px-2 py-0.5 rounded-xs">Registered</span>
               </div>
               <div class="text-sm font-black text-[#111111]">Joy</div>
               <div class="text-xs text-[#425466]">runDisney Springtime Surprise 10K · Apr 10, 2027</div>
             </div>
-            <button type="button" onclick="switchActiveRunner('joy')"
-                    class="w-full bg-[#111111] hover:bg-[#262626] text-white text-[11px] font-bold uppercase tracking-wider py-2 px-3 rounded-xs transition-colors cursor-pointer">
-              Open Station ›
-            </button>
-          </div>
-
-          <div class="bg-[#F7F8F9] border border-[#111111]/15 rounded-lg p-3.5 flex flex-col justify-between gap-3">
-            <div class="space-y-1.5">
-              <div class="flex items-center justify-between">
-                <span class="route-bullet-sm bg-[#C60C30] text-white">26.2</span>
-                <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#697386]">Sub-3:15</span>
-              </div>
-              <div class="text-sm font-black text-[#111111]">Marcus</div>
-              <div class="text-xs text-[#425466]">Berlin Marathon · Sep 26, 2027</div>
+            <div class="flex gap-2">
+              <button type="button" onclick="loadRunnerStation('joy')"
+                      class="flex-1 bg-[#111111] hover:bg-[#0039A6] text-white text-[11px] font-bold uppercase tracking-wider py-2 px-3 rounded-xs transition-colors cursor-pointer">
+                View Board ›
+              </button>
+              <button type="button" onclick="openNotifyModal('Joy — Springtime Surprise 10K')"
+                      class="bg-white hover:bg-[#111111] text-[#111111] hover:text-white border border-[#111111] text-[11px] font-bold uppercase tracking-wider py-2 px-3 rounded-xs transition-colors cursor-pointer">
+                Notify
+              </button>
             </div>
-            <button type="button" onclick="openNotifyModal('Marcus — Berlin Marathon')"
-                    class="w-full bg-white hover:bg-[#111111] text-[#111111] hover:text-white border border-[#111111] text-[11px] font-bold uppercase tracking-wider py-2 px-3 rounded-xs transition-colors cursor-pointer">
-              Notify Me ›
-            </button>
           </div>
 
-          <div class="bg-[#F7F8F9] border border-[#111111]/15 rounded-lg p-3.5 flex flex-col justify-between gap-3">
+          <div class="bg-[#F7F8F9] border border-[#111111]/15 rounded-md p-3.5 flex flex-col justify-between gap-3">
             <div class="space-y-1.5">
-              <div class="flex items-center justify-between">
-                <span class="route-bullet-sm bg-[#F9461C] text-white">13.1</span>
-                <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#697386]">Sub-1:35</span>
+              <div class="flex items-center justify-between gap-2">
+                <span class="route-bullet-sm bg-[#FF6319] text-white">13.1</span>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#0039A6] bg-[#0039A6]/12 border border-[#111111] px-2 py-0.5 rounded-xs">Building</span>
               </div>
-              <div class="text-sm font-black text-[#111111]">Elena</div>
+              <div class="text-sm font-black text-[#111111]">David</div>
               <div class="text-xs text-[#425466]">RBC Brooklyn Half · May 15, 2027</div>
             </div>
-            <button type="button" onclick="openNotifyModal('Elena — RBC Brooklyn Half')"
-                    class="w-full bg-white hover:bg-[#111111] text-[#111111] hover:text-white border border-[#111111] text-[11px] font-bold uppercase tracking-wider py-2 px-3 rounded-xs transition-colors cursor-pointer">
-              Notify Me ›
-            </button>
-          </div>
-
-          <div class="bg-[#F7F8F9] border border-[#111111]/15 rounded-lg p-3.5 flex flex-col justify-between gap-3">
-            <div class="space-y-1.5">
-              <div class="flex items-center justify-between">
-                <span class="route-bullet-sm bg-[#009B3A] text-white">5K</span>
-                <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#697386]">Sub-20:00</span>
-              </div>
-              <div class="text-sm font-black text-[#111111]">Devon</div>
-              <div class="text-xs text-[#425466]">Abbott Dash to the Finish 5K · Nov 6, 2027</div>
+            <div class="flex gap-2">
+              <button type="button" onclick="loadRunnerStation('david')"
+                      class="flex-1 bg-[#111111] hover:bg-[#0039A6] text-white text-[11px] font-bold uppercase tracking-wider py-2 px-3 rounded-xs transition-colors cursor-pointer">
+                View Board ›
+              </button>
+              <button type="button" onclick="openNotifyModal('David — RBC Brooklyn Half')"
+                      class="bg-white hover:bg-[#111111] text-[#111111] hover:text-white border border-[#111111] text-[11px] font-bold uppercase tracking-wider py-2 px-3 rounded-xs transition-colors cursor-pointer">
+                Notify
+              </button>
             </div>
-            <button type="button" onclick="openNotifyModal('Devon — Dash 5K')"
-                    class="w-full bg-white hover:bg-[#111111] text-[#111111] hover:text-white border border-[#111111] text-[11px] font-bold uppercase tracking-wider py-2 px-3 rounded-xs transition-colors cursor-pointer">
-              Notify Me ›
-            </button>
           </div>
         </div>
       </section>
     </main>
 
-    <!-- Footer -->
-    <footer class="border-t border-[#111111]/12 bg-white py-6 px-4 sm:px-6">
-      <div class="max-w-[960px] mx-auto space-y-4 text-xs text-[#697386]">
+    <!-- Footer with Persona Switcher & Signed-In Operator Badge -->
+    <footer class="border-t-2 border-[#111111] bg-white py-6 px-4 sm:px-6 mt-8">
+      <div class="max-w-[960px] mx-auto space-y-4 text-xs text-[#425466]">
         <div class="flex flex-wrap items-center justify-between gap-4">
           <div class="flex flex-wrap items-center gap-3">
             <div class="flex items-center gap-2 font-bold text-[#111111]">
@@ -781,21 +524,23 @@
               <span>Train Station · Live Telemetry Hub</span>
             </div>
 
-            <!-- Active Station / Persona Switcher (Amanda / Joy / + New) -->
-            <div class="flex items-center bg-[#111111] p-1 rounded-md border border-[#111111]" id="runnerSwitcherBar">
-              <button type="button" id="switchBtn-amanda" onclick="switchActiveRunner('amanda')"
-                      class="px-2.5 py-1 rounded-xs text-[11px] font-extrabold uppercase tracking-wider bg-[#FCCC0A] text-[#111111] transition-colors cursor-pointer">
-                Amanda
-              </button>
-              <button type="button" id="switchBtn-joy" onclick="switchActiveRunner('joy')"
-                      class="px-2.5 py-1 rounded-xs text-[11px] font-bold uppercase tracking-wider text-white/75 hover:text-white transition-colors cursor-pointer">
-                Joy
-              </button>
-              <button type="button" onclick="openOnboardingModal(false)" title="Create New Runner Station"
-                      class="px-2.5 py-1 rounded-xs text-[11px] font-extrabold uppercase tracking-wider text-[#FCCC0A] hover:bg-white/10 transition-colors cursor-pointer">
-                + New
-              </button>
+            <!-- Persona Switcher (Amanda, Joy, David & Custom Personas) -->
+            <div class="flex items-center gap-2 bg-[#F7F8F9] border-[1.5px] border-[#111111] rounded-xs px-2.5 py-1">
+              <label for="runnerSwitchSelect" class="text-[10px] font-extrabold uppercase tracking-[0.08em] text-[#425466]">Persona:</label>
+              <select id="runnerSwitchSelect" onchange="loadRunnerStation(this.value)"
+                      class="bg-transparent text-xs font-extrabold text-[#111111] focus:outline-none cursor-pointer py-0.5">
+                <option value="amanda">Amanda (Chicago Sub-4)</option>
+                <option value="joy">Joy (Springtime 10K)</option>
+                <option value="david">David (Brooklyn Half)</option>
+              </select>
             </div>
+
+            <!-- Signed-In Operator Badge (Kayanne / Carissa) -->
+            <span id="signedInAccountBadge"
+                  class="inline-flex items-center gap-1.5 bg-[#111111] text-white text-[10px] font-extrabold uppercase tracking-[0.08em] px-2.5 py-1.5 rounded-xs">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#FCCC0A]"></span>
+              <span id="signedInAccountText">Operator: Kayanne</span>
+            </span>
           </div>
 
           <div class="flex items-center gap-4">
@@ -804,257 +549,156 @@
             </button>
             <a id="footerLoggerLink" href="trackrun.html" class="font-bold text-[#111111] hover:text-[#0039A6] no-underline">Logger Portal</a>
             <button type="button" onclick="lockStationSession()"
-                    title="Lock Station" aria-label="Lock Station"
-                    class="w-8 h-8 rounded-full bg-[#F7F8F9] hover:bg-[#111111] text-[#111111] hover:text-white border border-[#111111]/20 inline-flex items-center justify-center transition-colors cursor-pointer">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4" aria-hidden="true">
-                <path d="M14.5 1A4.5 4.5 0 0010 5.5V9H3a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2h-1.5V5.5a3 3 0 116 0v2.75a.75.75 0 001.5 0V5.5A4.5 4.5 0 0014.5 1z" />
-              </svg>
+                    class="inline-flex items-center gap-1.5 bg-[#111111] hover:bg-[#EE352E] text-white text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1.5 rounded-xs transition-colors cursor-pointer">
+              <span>Sign Out ›</span>
             </button>
           </div>
-        </div>
-
-        <div class="pt-3 border-t border-[#111111]/10 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#697386]">
-          <span>&copy; 2026 Train Station &middot; cooltapes. All Rights Reserved.</span>
-          <span>Proprietary concept, design system, and software architecture.</span>
         </div>
       </div>
     </footer>
   </div>
 
-  <!-- ========================================================================
-       NET-NEW RUNNER ONBOARDING MODAL ("LOG YOUR JOURNEY")
-       ======================================================================== -->
-  <div id="onboardingModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-    <div class="station-card w-full max-w-[460px] my-auto">
-      <div class="h-2.5 w-full flex">
-        <div class="w-2/3 bg-[#FCCC0A]"></div>
-        <div class="w-1/3 bg-[#0039A6]"></div>
+  <!-- =====================================================================
+       MODAL 1: RACE DAY / PRODUCT NOTIFICATIONS
+       ===================================================================== -->
+  <div id="notifyModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="w-full max-w-[420px] station-card">
+      <div class="bg-[#111111] text-white px-5 py-3.5 flex items-center justify-between">
+        <span class="text-xs font-extrabold uppercase tracking-[0.12em]">Station Dispatch Alerts</span>
+        <button type="button" onclick="closeNotifyModal()" class="text-white/70 hover:text-white font-bold text-sm cursor-pointer">✕</button>
       </div>
-
-      <form onsubmit="submitNewRunnerStation(event)" class="p-5 sm:p-6 space-y-4">
-        <div class="flex items-start justify-between gap-3">
-          <div>
-            <div class="text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#0039A6]">
-              New Runner Onboarding
-            </div>
-            <h3 class="text-lg sm:text-xl font-black text-[#111111]">
-              Log Your Journey
-            </h3>
-            <p class="text-xs text-[#425466] mt-0.5">
-              Set up a live countdown board, course checkpoints, and shareable Story cards in 30 seconds.
-            </p>
-          </div>
-          <button type="button" onclick="closeOnboardingModal()" class="text-xs font-bold text-[#697386] hover:text-[#111111] px-2 py-1 cursor-pointer">✕</button>
+      <form onsubmit="submitNotifySignup(event)" class="p-5 space-y-4">
+        <div class="space-y-1">
+          <div id="notifySourceLabel" class="text-[11px] font-extrabold uppercase tracking-wider text-[#0039A6]">Race Day Alerts</div>
+          <h3 class="text-lg font-black text-[#111111]">Get Live Race Splits</h3>
+          <p class="text-xs text-[#425466]">Enter your email to receive race-day milestone alerts and finish updates.</p>
         </div>
+        <input type="email" id="notifyEmailInput" required placeholder="you@example.com"
+               class="w-full bg-[#F7F8F9] border-2 border-[#111111]/20 rounded-md px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:border-[#111111]" />
+        <button type="submit"
+                class="w-full bg-[#111111] hover:bg-[#0039A6] text-white text-xs font-bold uppercase tracking-wider py-3 rounded-xs transition-colors cursor-pointer">
+          Subscribe to Alerts ›
+        </button>
+      </form>
+    </div>
+  </div>
 
-        <!-- Quick Preset Banner for Joy -->
-        <div class="bg-[#00A1DE]/10 border border-[#00A1DE]/30 rounded-md p-3 flex items-center justify-between gap-3">
-          <div class="text-xs">
-            <span class="font-extrabold text-[#111111]">Quick Demo Preset:</span>
-            <span class="text-[#425466]">Joy · runDisney Springtime Surprise 10K</span>
-          </div>
-          <button type="button" onclick="applyJoyPreset()"
-                  class="shrink-0 bg-[#00A1DE] hover:bg-[#008bc0] text-white text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1.5 rounded-xs transition-colors cursor-pointer">
-            Load Preset
-          </button>
-        </div>
-
+  <!-- =====================================================================
+       MODAL 2: ADD NET-NEW RUNNER PERSONA
+       ===================================================================== -->
+  <div id="onboardingModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-[480px] station-card my-8">
+      <div class="bg-[#111111] text-white px-5 py-3.5 flex items-center justify-between">
+        <span class="text-xs font-extrabold uppercase tracking-[0.12em]">New Runner Persona</span>
+        <button type="button" onclick="closeOnboardingModal()" class="text-white/70 hover:text-white font-bold text-sm cursor-pointer">✕</button>
+      </div>
+      <form onsubmit="submitNewRunnerStation(event)" class="p-5 space-y-3.5">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label for="obRunnerName" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Runner Name</label>
-            <input type="text" id="obRunnerName" required placeholder="e.g. Joy"
-                   class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2 text-sm font-semibold text-[#111111] focus:outline-none focus:bg-white focus:border-[#111111]" />
+            <input type="text" id="obRunnerName" required placeholder="e.g. Marcus"
+                   class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2 text-sm font-medium focus:outline-none focus:border-[#111111]" />
           </div>
-
           <div>
-            <label for="obExperienceMode" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Milestone Focus</label>
-            <select id="obExperienceMode" onchange="handleOnboardingModeChange()"
-                    class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2 text-sm font-semibold text-[#111111] focus:outline-none focus:bg-white focus:border-[#111111]">
-              <option value="first_race">First-Ever Race (Finish Focus)</option>
-              <option value="time_goal">Time Goal (PR / Sub-X)</option>
+            <label for="obExperienceMode" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Build Type</label>
+            <select id="obExperienceMode"
+                    class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2 text-sm font-bold focus:outline-none focus:border-[#111111]">
+              <option value="goal_time">Time Goal Build</option>
+              <option value="first_race">First-Time Finisher</option>
             </select>
           </div>
         </div>
 
         <div>
-          <label for="obRaceName" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Destination Race</label>
-          <input type="text" id="obRaceName" required placeholder="e.g. runDisney Springtime Surprise 10K"
-                 class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2 text-sm font-semibold text-[#111111] focus:outline-none focus:bg-white focus:border-[#111111]" />
+          <label for="obRaceName" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Target Race Name</label>
+          <input type="text" id="obRaceName" required placeholder="e.g. 2027 Berlin Marathon"
+                 class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2 text-sm font-medium focus:outline-none focus:border-[#111111]" />
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label for="obDistanceLine" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Line Distance</label>
-            <select id="obDistanceLine" onchange="handleOnboardingDistanceChange()"
-                    class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2 text-sm font-semibold text-[#111111] focus:outline-none focus:bg-white focus:border-[#111111]">
-              <option value="5K">5K (Green Line)</option>
-              <option value="10K" selected>10K (Blue Line)</option>
-              <option value="13.1">13.1 Half (Orange Line)</option>
-              <option value="26.2">26.2 Marathon (Red Line)</option>
+            <label for="obDistanceLine" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Line / Distance</label>
+            <select id="obDistanceLine"
+                    class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2 text-sm font-bold focus:outline-none focus:border-[#111111]">
+              <option value="26.2">26.2 · Marathon</option>
+              <option value="13.1">13.1 · Half Marathon</option>
+              <option value="10K">10K · 6.2 mi</option>
+              <option value="5K">5K · 3.1 mi</option>
             </select>
           </div>
-
-          <div class="min-w-0 overflow-hidden">
+          <div>
             <label for="obRaceDate" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Race Date</label>
-            <input type="date" id="obRaceDate" required value="2027-04-10"
-                   class="appearance-none block w-full min-w-0 max-w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2 text-sm font-semibold text-[#111111] focus:outline-none focus:bg-white focus:border-[#111111]" />
+            <input type="date" id="obRaceDate" required
+                   class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2 text-sm font-medium focus:outline-none focus:border-[#111111]" />
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label for="obLocation" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">City / Venue</label>
-            <input type="text" id="obLocation" required placeholder="e.g. Walt Disney World, FL"
-                   class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2 text-sm text-[#111111] focus:outline-none focus:bg-white focus:border-[#111111]" />
+            <input type="text" id="obLocation" placeholder="e.g. Berlin · Brandenburg Gate"
+                   class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2 text-sm font-medium focus:outline-none focus:border-[#111111]" />
           </div>
-
           <div>
-            <label for="obGoalTime" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Goal Label / Time</label>
-            <input type="text" id="obGoalTime" placeholder="First 10K or 1:05:00" value="First 10K"
-                   class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2 text-sm font-bold text-[#111111] tabular-nums focus:outline-none focus:bg-white focus:border-[#111111]" />
+            <label for="obGoalTime" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Goal Time</label>
+            <input type="text" id="obGoalTime" placeholder="e.g. 3:45:00"
+                   class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2 text-sm font-medium focus:outline-none focus:border-[#111111]" />
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label for="obTargetMiles" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Build Target (mi)</label>
-            <input type="number" id="obTargetMiles" value="90" min="5" max="2000"
-                   class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2 text-sm font-bold text-[#111111] tabular-nums focus:outline-none focus:bg-white focus:border-[#111111]" />
+            <label for="obTargetMiles" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Build Mileage Target</label>
+            <input type="number" id="obTargetMiles" value="400"
+                   class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2 text-sm font-bold tabular-nums focus:outline-none focus:border-[#111111]" />
           </div>
-
           <div>
-            <label for="obRunnerPin" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Logger PIN</label>
+            <label for="obRunnerPin" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Logger Fallback PIN</label>
             <input type="text" id="obRunnerPin" value="2027" maxlength="8" required
                    class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2 text-sm font-bold text-[#111111] tabular-nums focus:outline-none focus:bg-white focus:border-[#111111]" />
           </div>
         </div>
 
         <button type="submit"
-                class="station-arrow-btn w-full bg-[#111111] hover:bg-[#262626] text-white text-xs sm:text-sm font-bold uppercase tracking-wider py-3.5 px-4 rounded-md shadow-xs transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer">
-          <span>Start My Journey</span>
-          <span class="arrow-icon text-[#FCCC0A]">›</span>
+                class="w-full bg-[#111111] hover:bg-[#0039A6] text-white text-xs font-bold uppercase tracking-wider py-3 rounded-xs transition-colors cursor-pointer">
+          Create Runner Station ›
         </button>
       </form>
     </div>
   </div>
 
-  <!-- ========================================================================
-       MILESTONE & PRODUCT UPDATES SUBSCRIPTION MODAL
-       ======================================================================== -->
-  <div id="notifyModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="station-card w-full max-w-[420px]">
-      <div class="h-2.5 w-full flex">
-        <div class="w-2/3 bg-[#FCCC0A]"></div>
-        <div class="w-1/3 bg-[#0039A6]"></div>
+  <!-- =====================================================================
+       MODAL 3: 9:16 SOCIAL STORY CARD PREVIEW
+       ===================================================================== -->
+  <div id="storyCardModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+    <div class="w-full max-w-[380px] station-card">
+      <div class="bg-[#111111] text-white px-4 py-3 flex items-center justify-between">
+        <span class="text-xs font-extrabold uppercase tracking-[0.12em]">9:16 Transit Story Card</span>
+        <button type="button" onclick="closeStoryCardModal()" class="text-white/70 hover:text-white font-bold text-sm cursor-pointer">✕</button>
       </div>
-      <form onsubmit="submitNotificationSignup(event)" class="p-5 sm:p-6 space-y-4">
-        <div class="flex items-start justify-between gap-3">
-          <div>
-            <div id="notifyModalEyebrow" class="text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#0039A6]">
-              Milestone Dispatch
-            </div>
-            <h3 id="notifyModalTitle" class="text-lg font-black text-[#111111]">
-              Race-Day Alerts
-            </h3>
-            <p id="notifyModalDesc" class="text-xs text-[#425466] mt-1 leading-relaxed">
-              Get notified when lottery results drop, major long-run milestones hit, and race-day tracking goes live.
-            </p>
-          </div>
-          <button type="button" onclick="closeNotifyModal()" class="text-xs font-bold text-[#697386] hover:text-[#111111] px-2 py-1 cursor-pointer">✕</button>
-        </div>
-
-        <div>
-          <label for="notifyEmailInput" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">
-            Email Address
-          </label>
-          <input type="email" id="notifyEmailInput" required placeholder="you@example.com"
-                 class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2.5 text-sm text-[#111111] focus:outline-none focus:bg-white focus:border-[#111111]" />
-        </div>
-
-        <button type="submit" id="btnSubmitNotify"
-                class="w-full bg-[#111111] hover:bg-[#262626] text-white text-xs font-bold uppercase tracking-wider py-3 px-4 rounded-md transition-colors cursor-pointer">
-          Confirm Subscription ›
+      <div class="p-4 space-y-3 bg-[#F7F8F9]">
+        <canvas id="storyCanvas" width="1080" height="1920" class="w-full max-h-[58vh] object-contain border-2 border-[#111111] bg-white mx-auto"></canvas>
+        <button type="button" onclick="downloadStoryCard()"
+                class="w-full bg-[#111111] hover:bg-[#00933C] text-white text-xs font-bold uppercase tracking-wider py-3 rounded-xs transition-colors cursor-pointer">
+          Download PNG Story Card ›
         </button>
-      </form>
-    </div>
-  </div>
-
-  <!-- ========================================================================
-       INSTAGRAM STORY CARD GENERATOR & PREVIEW MODAL (9:16 · 1080x1920)
-       ======================================================================== -->
-  <div id="storyModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-    <div class="station-card w-full max-w-[390px] my-auto">
-      <div class="h-2 w-full flex">
-        <div class="w-2/3 bg-[#FCCC0A]"></div>
-        <div class="w-1/3 bg-[#0039A6]"></div>
-      </div>
-
-      <div class="p-5 space-y-4">
-        <div class="flex items-start justify-between gap-3">
-          <div>
-            <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#0039A6]">9:16 Story Card</div>
-            <h3 class="text-lg font-black text-[#111111]">Share to Instagram Story</h3>
-          </div>
-          <button type="button" onclick="closeStoryModal()" class="text-xs font-bold text-[#697386] hover:text-[#111111] px-2 py-1 cursor-pointer">✕</button>
-        </div>
-
-        <!-- Card Mode Switcher: Build Progress vs Latest Run -->
-        <div class="grid grid-cols-2 bg-[#F7F8F9] p-1 rounded-md border-[1.5px] border-[#111111] gap-1">
-          <button type="button" id="storyModeBuildBtn" onclick="setStoryCardMode('build')"
-                  class="bg-[#111111] text-white text-[11px] font-bold uppercase tracking-wider py-1.5 rounded-xs transition-colors cursor-pointer">
-            Build Progress
-          </button>
-          <button type="button" id="storyModeRunBtn" onclick="setStoryCardMode('run')"
-                  class="text-[#425466] hover:text-[#111111] text-[11px] font-bold uppercase tracking-wider py-1.5 rounded-xs transition-colors cursor-pointer">
-            Latest Workout
-          </button>
-        </div>
-
-        <!-- Live 9:16 Preview Frame -->
-        <div class="bg-[#E5E7EB] p-2.5 rounded-lg border border-[#111111]/15 flex items-center justify-center">
-          <img id="storyPreviewImg" alt="Instagram Story Preview"
-               class="w-full max-w-[220px] aspect-[9/16] rounded-md shadow-lg border border-[#111111]/20 object-cover bg-[#111111]" />
-        </div>
-
-        <!-- Share / Download Actions -->
-        <div class="space-y-2">
-          <button type="button" id="btnShareStoryNative" onclick="shareGeneratedStory()"
-                  class="station-arrow-btn w-full bg-[#111111] hover:bg-[#262626] text-white text-xs font-bold uppercase tracking-wider py-3 px-4 rounded-md transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer">
-            <span>Share to Story / Save Image</span>
-            <span class="arrow-icon text-[#FCCC0A]">›</span>
-          </button>
-          <p class="text-[11px] text-center text-[#697386]">
-            On mobile, choose <strong class="text-[#111111]">Instagram → Stories</strong> from the share sheet.
-          </p>
-        </div>
       </div>
     </div>
   </div>
+
+  <!-- Toast Banner -->
+  <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-50 bg-[#111111] text-white border-2 border-[#FCCC0A] text-xs font-extrabold uppercase tracking-wider px-4 py-3 rounded-xs shadow-lg"></div>
 
   <script>
-    const SUPABASE_URL = "https://mipvxcplofwgqzviskcj.supabase.co";
-    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_qUJQwK_f0f02v_TfVUjY3w_IB86tbtn";
-    const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null;
-
-    const LOCAL_FALLBACK_SITE_PIN = "CoolTapes2027!";
-    const TARGET_RACE_ISO = "2027-10-10T07:30:00-05:00";
-
-    const LINE_STYLES = {
-      "5K": { code: "5K", bg: "#009B3A", hex: "#009B3A", peak: "3.5 mi" },
-      "10K": { code: "10K", bg: "#00A1DE", hex: "#00A1DE", peak: "6.5 mi" },
-      "13.1": { code: "13.1", bg: "#F9461C", hex: "#F9461C", peak: "12.0 mi" },
-      "26.2": { code: "26.2", bg: "#C60C30", hex: "#C60C30", peak: "20.0 mi" }
-    };
+    const SUPABASE_URL = "https://wblzpxqbgbpdwpxqgkcc.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndibHpweHFiZ2JwZHdweHFna2NjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU3NTI0NjEsImV4cCI6MjA5MTMyODQ2MX0.r8i51W4x5F9l3u2s3W1rQ8k0h4A3S1m0g7l6P5t4D3E";
+    const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
     let activeRunnerSlug = "amanda";
-    let activeNotifySource = "Chicago Marathon Milestones";
+    let currentBundle = null;
     let countdownInterval = null;
-    let latestHubData = null;
-    let currentStoryMode = "build";
-    let generatedStoryBlob = null;
-    let openedOnboardingFromGate = false;
-    let activeFetchController = null;
-    const vbState = [Array(12).fill(" "), Array(12).fill(" ")];
+    let _latestHubReqId = 0;
+    let activeNotifySource = "Direct";
 
     const RUNNER_PRESETS = {
       amanda: {
@@ -1067,7 +711,7 @@
           Race_Title: "2027 Bank of America Chicago Marathon",
           Board_Row_1: "CHICAGO 2027",
           Board_Date_Label: "Oct 10, 2027 · 07:30",
-          Race_Date_ISO: TARGET_RACE_ISO,
+          Race_Date_ISO: "2027-10-10T07:30:00-05:00",
           Goal_Time: "3:59:59",
           Goal_Pace: "9:09 /mi",
           Bib_Number: "TBD",
@@ -1082,76 +726,15 @@
           Is_First_Race: false
         },
         training: [
-          {
-            Date: "Nov 29",
-            Workout_Title: "Sunday Lakefront Long Run",
-            Distance_Miles: "12.0 mi",
-            Avg_Pace: "9:18 /mi",
-            Workout_Type: "Long Run",
-            Notes: "Negative split final 3 miles"
-          },
-          {
-            Date: "Nov 26",
-            Workout_Title: "Prospect Park Tempo Loops",
-            Distance_Miles: "7.5 mi",
-            Avg_Pace: "8:42 /mi",
-            Workout_Type: "Tempo / Threshold",
-            Notes: "4x1 mile at threshold effort"
-          },
-          {
-            Date: "Nov 24",
-            Workout_Title: "Hudson River Easy Shakeout",
-            Distance_Miles: "6.0 mi",
-            Avg_Pace: "9:35 /mi",
-            Workout_Type: "Easy Run",
-            Notes: "Conversational aerobic pace"
-          },
-          {
-            Date: "Nov 21",
-            Workout_Title: "Central Park Loop",
-            Distance_Miles: "10.0 mi",
-            Avg_Pace: "9:22 /mi",
-            Workout_Type: "Long Run",
-            Notes: "Strong climb up Harlem Hill"
-          }
+          { Date: "Nov 29", Workout_Title: "Sunday Lakefront Long Run", Distance_Miles: "12.0 mi", Avg_Pace: "9:18 /mi", Workout_Type: "Long Run", Notes: "Steady negative split along the water." },
+          { Date: "Nov 26", Workout_Title: "Prospect Park Tempo Loops", Distance_Miles: "7.5 mi", Avg_Pace: "8:42 /mi", Workout_Type: "Speedwork", Notes: "2x2 mi at half-marathon effort." },
+          { Date: "Nov 24", Workout_Title: "Hudson River Easy Shakeout", Distance_Miles: "6.0 mi", Avg_Pace: "9:35 /mi", Workout_Type: "Easy Run", Notes: "Conversational aerobic miles." },
+          { Date: "Nov 21", Workout_Title: "Central Park Loop", Distance_Miles: "10.0 mi", Avg_Pace: "9:22 /mi", Workout_Type: "Long Run", Notes: "Rolled Harlem Hill comfortably." }
         ],
         races: [
-          {
-            Status: "UPCOMING",
-            Event_Name: "Bank of America Chicago Marathon (Goal Race)",
-            Date: "Oct 10, 2027",
-            Distance: "26.2 mi",
-            Time_Value: "3:59:59 (Goal)",
-            Pace_Value: "9:09 /mi",
-            Race_Status: "Waiting for Lottery"
-          },
-          {
-            Status: "UPCOMING",
-            Event_Name: "RBC Brooklyn Half",
-            Date: "May 15, 2027",
-            Distance: "13.1 mi",
-            Time_Value: "1:52:00 (Target)",
-            Pace_Value: "8:33 /mi",
-            Race_Status: "Registered"
-          },
-          {
-            Status: "UPCOMING",
-            Event_Name: "United Airlines NYC Half",
-            Date: "Mar 21, 2027",
-            Distance: "13.1 mi",
-            Time_Value: "1:54:30 (Target)",
-            Pace_Value: "8:44 /mi",
-            Race_Status: "Training"
-          },
-          {
-            Status: "COMPLETED",
-            Event_Name: "TCS New York City Marathon",
-            Date: "Nov 1, 2026",
-            Distance: "26.2 mi",
-            Time_Value: "4:30:15",
-            Pace_Value: "10:18 /mi",
-            Race_Status: "Completed"
-          }
+          { Status: "UPCOMING", Event_Name: "Bank of America Chicago Marathon (Goal Race)", Date: "Oct 10, 2027", Distance: "26.2 mi", Time_Value: "3:59:59 (Goal)", Pace_Value: "9:09 /mi", Race_Status: "Waiting for Lottery" },
+          { Status: "UPCOMING", Event_Name: "United Airlines NYC Half", Date: "Mar 21, 2027", Distance: "13.1 mi", Time_Value: "1:52:00 (Target)", Pace_Value: "8:33 /mi", Race_Status: "Registered" },
+          { Status: "COMPLETED", Event_Name: "TCS New York City Marathon", Date: "Nov 1, 2026", Distance: "26.2 mi", Time_Value: "4:30:15", Pace_Value: "10:18 /mi", Race_Status: "Completed", Badge: "First Marathon" }
         ]
       },
       joy: {
@@ -1190,175 +773,189 @@
             Race_Status: "Registered"
           }
         ]
+      },
+      david: {
+        profile: {
+          Runner_Slug: "david",
+          Runner_Name: "David",
+          Distance_Line: "13.1",
+          Route_Badge: "Brooklyn Half Build",
+          Location_Date: "Prospect Park · May 15, 2027",
+          Race_Title: "2027 RBC Brooklyn Half",
+          Board_Row_1: "BROOKLYN13.1",
+          Board_Date_Label: "May 15, 2027 · 07:00",
+          Race_Date_ISO: "2027-05-15T07:00:00-04:00",
+          Goal_Time: "1:45:00",
+          Goal_Pace: "8:01 /mi",
+          Bib_Number: "TBD",
+          Entry_Status: "Registered · Confirmed",
+          Logged_Miles: 0,
+          Target_Miles: 240,
+          Longest_Run: "0.0 mi",
+          Projected_Time: "On Track",
+          Projected_Sub: "Half Marathon Build",
+          Bento4_Label: "Projected Finish",
+          Kudos_Count: 12,
+          Is_First_Race: false
+        },
+        training: [],
+        races: [
+          {
+            Status: "UPCOMING",
+            Event_Name: "RBC Brooklyn Half (Goal Race)",
+            Date: "May 15, 2027",
+            Distance: "13.1 mi",
+            Time_Value: "1:45:00 (Goal)",
+            Pace_Value: "8:01 /mi",
+            Race_Status: "Registered"
+          }
+        ]
       }
     };
 
-    const FALLBACK_DATA = RUNNER_PRESETS.amanda;
-
     function escapeHTML(str) {
-      return String(str == null ? "" : str)
+      return String(str || "")
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
+        .replace(/"/g, "&quot;");
     }
 
-    function showToast(msg, isError = false) {
-      const toast = document.getElementById("toast");
-      const dot = document.getElementById("toastDot");
-      document.getElementById("toastMessage").textContent = msg;
-      dot.className = isError
-        ? "w-2 h-2 rounded-full bg-[#EE352E] shrink-0"
-        : "w-2 h-2 rounded-full bg-[#FCCC0A] shrink-0";
-      toast.classList.remove("opacity-0", "translate-y-2");
+    function showToast(msg) {
+      const el = document.getElementById("toastBanner");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove("hidden");
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => {
-        toast.classList.add("opacity-0", "translate-y-2");
-      }, 3200);
+      window._toastTimer = setTimeout(() => el.classList.add("hidden"), 3200);
     }
 
-    function extractSplitPace(paceStr) {
-      const clean = String(paceStr || "9:09 /mi").trim();
-      const match = clean.match(/(\d{1,2}:\d{2}\s*\/mi)/i);
-      return match ? match[1] : clean.split("·")[0].trim();
+    function formatOperatorDisplay(email) {
+      const clean = String(email || "").trim().toLowerCase();
+      if (!clean) return "Operator";
+      if (clean.startsWith("kayanne")) return "Kayanne";
+      if (clean.startsWith("carissa")) return "Carissa";
+      const prefix = clean.split("@")[0] || "Operator";
+      return prefix.charAt(0).toUpperCase() + prefix.slice(1);
     }
 
-    function getWorkoutBulletHTML(type) {
-      const wt = String(type || "").toLowerCase();
-      if (wt.includes("long")) return `<span class="route-bullet-sm bg-[#F9461C] text-white">LR</span>`;
-      if (wt.includes("speed") || wt.includes("tempo") || wt.includes("threshold")) return `<span class="route-bullet-sm bg-[#00A1DE] text-white">SP</span>`;
-      if (wt.includes("race")) return `<span class="route-bullet-sm bg-[#C60C30] text-white">R</span>`;
-      return `<span class="route-bullet-sm bg-[#009B3A] text-white">EZ</span>`;
-    }
-
-    function parseRunDateTimestamp(dateStr) {
-      if (!dateStr) return 0;
-      const clean = String(dateStr).trim();
-      if (/^\d{4}-\d{2}-\d{2}/.test(clean)) {
-        const ts = Date.parse(clean);
-        return isNaN(ts) ? 0 : ts;
+    function getCustomRunnersMap() {
+      try {
+        return JSON.parse(sessionStorage.getItem("train_station_custom_runners") || "{}");
+      } catch (e) {
+        return {};
       }
-      const now = new Date();
-      const parsed = Date.parse(`${clean}, ${now.getFullYear()}`);
-      if (isNaN(parsed)) return 0;
-      const twoMonthsAhead = now.getTime() + 60 * 24 * 60 * 60 * 1000;
-      if (parsed > twoMonthsAhead) {
-        return Date.parse(`${clean}, ${now.getFullYear() - 1}`);
-      }
-      return parsed;
     }
 
-    function sortRunsNewestFirst(runs) {
-      return [...runs].sort((a, b) => {
-        const diff = parseRunDateTimestamp(b.Date) - parseRunDateTimestamp(a.Date);
-        if (diff !== 0) return diff;
-        const idA = Number(a.id) || 0;
-        const idB = Number(b.id) || 0;
-        return idB - idA;
-      });
+    function saveCustomRunnerData(slug, bundle) {
+      const map = getCustomRunnersMap();
+      map[slug] = bundle;
+      sessionStorage.setItem("train_station_custom_runners", JSON.stringify(map));
+    }
+
+    function getRunnerBundle(slug) {
+      const custom = getCustomRunnersMap();
+      if (custom[slug]) return custom[slug];
+      return RUNNER_PRESETS[slug] || RUNNER_PRESETS.amanda;
     }
 
     async function verifySiteAccess(e) {
       e.preventDefault();
-      const pin = document.getElementById("sitePasscodeInput").value.trim();
+      const email = document.getElementById("siteEmailInput").value.trim().toLowerCase();
+      const password = document.getElementById("sitePasscodeInput").value;
       const btn = document.getElementById("btnEnterStation");
       const statusBox = document.getElementById("siteLoginStatus");
-      if (!pin) return;
+      if (!email || !password) return;
 
       btn.disabled = true;
-      btn.querySelector("span").textContent = "Verifying...";
+      btn.querySelector("span").textContent = "Signing In...";
       statusBox.classList.add("hidden");
 
-      if (pin === LOCAL_FALLBACK_SITE_PIN) {
-        sessionStorage.setItem("train_station_unlocked", "true");
-        btn.disabled = false;
-        btn.querySelector("span").textContent = "Enter Station";
-        revealMainHub();
-        return;
-      }
+      try {
+        if (!sb) throw new Error("Database client unavailable.");
+        const { error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) throw error;
 
-      statusBox.textContent = "Incorrect Station Passcode.";
-      statusBox.className = "text-xs rounded-md p-3 border font-medium bg-[#EE352E]/10 border-[#EE352E] text-[#EE352E]";
-      statusBox.classList.remove("hidden");
-      btn.disabled = false;
-      btn.querySelector("span").textContent = "Enter Station";
+        sessionStorage.setItem("train_station_unlocked", "true");
+        sessionStorage.setItem("train_station_user_email", email);
+
+        revealMainHub(null, email);
+      } catch (err) {
+        statusBox.textContent = (err && err.message) || "Invalid email or password.";
+        statusBox.className = "text-xs rounded-md p-3 border font-medium bg-[#EE352E]/10 border-[#EE352E] text-[#EE352E]";
+        statusBox.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.querySelector("span").textContent = "Sign In to Station";
+      }
     }
 
-    function revealMainHub() {
+    function populateRunnerSwitcherOptions() {
+      const sel = document.getElementById("runnerSwitchSelect");
+      if (!sel) return;
+      const baseOptions = [
+        { slug: "amanda", label: "Amanda (Chicago Sub-4)" },
+        { slug: "joy", label: "Joy (Springtime 10K)" },
+        { slug: "david", label: "David (Brooklyn Half)" }
+      ];
+      const customMap = getCustomRunnersMap();
+      Object.keys(customMap).forEach((slug) => {
+        if (!baseOptions.some((o) => o.slug === slug)) {
+          const p = customMap[slug].profile || {};
+          baseOptions.push({
+            slug,
+            label: `${p.Runner_Name || slug} (${p.Route_Badge || p.Distance_Line || "Build"})`
+          });
+        }
+      });
+      sel.innerHTML = baseOptions
+        .map((o) => `<option value="${escapeHTML(o.slug)}">${escapeHTML(o.label)}</option>`)
+        .join("");
+    }
+
+    function revealMainHub(forcedSlug = null, userEmail = "") {
       document.getElementById("siteLoginGate").classList.add("hidden");
       document.getElementById("mainHubApp").classList.remove("hidden");
 
       const urlParams = new URLSearchParams(window.location.search);
-      const requestedSlug = (urlParams.get("runner") || sessionStorage.getItem("train_station_active_runner") || "amanda").toLowerCase();
+      const requestedSlug = (
+        forcedSlug
+        || urlParams.get("runner")
+        || sessionStorage.getItem("train_station_active_runner")
+        || "amanda"
+      ).toLowerCase();
       activeRunnerSlug = requestedSlug;
 
+      const emailLabel = userEmail || sessionStorage.getItem("train_station_user_email") || "";
+      const acctEl = document.getElementById("signedInAccountText");
+      if (acctEl) acctEl.textContent = `Operator: ${formatOperatorDisplay(emailLabel)}`;
+
+      populateRunnerSwitcherOptions();
       initVestaboard();
       loadRunnerStation(activeRunnerSlug);
       if (countdownInterval) clearInterval(countdownInterval);
       countdownInterval = setInterval(() => updateCountdownBoard(true), 15000);
     }
 
-    function getCustomRunnersMap() {
-      try {
-        return JSON.parse(localStorage.getItem("train_station_custom_runners") || "{}");
-      } catch (e) {
-        return {};
-      }
-    }
-
-    function saveCustomRunnerData(slug, dataObj) {
-      const map = getCustomRunnersMap();
-      map[slug] = dataObj;
-      localStorage.setItem("train_station_custom_runners", JSON.stringify(map));
-    }
-
-    function getRunnerBundle(slug) {
-      const customMap = getCustomRunnersMap();
-      if (customMap[slug]) return customMap[slug];
-      if (RUNNER_PRESETS[slug]) return JSON.parse(JSON.stringify(RUNNER_PRESETS[slug]));
-      return JSON.parse(JSON.stringify(RUNNER_PRESETS.amanda));
-    }
-
     function updateRunnerSwitcherUI(slug) {
+      activeRunnerSlug = slug;
       sessionStorage.setItem("train_station_active_runner", slug);
+      const sel = document.getElementById("runnerSwitchSelect");
+      if (sel) sel.value = slug;
+
       const url = new URL(window.location.href);
-      if (slug === "amanda") url.searchParams.delete("runner");
-      else url.searchParams.set("runner", slug);
+      if (slug === "amanda") {
+        url.searchParams.delete("runner");
+      } else {
+        url.searchParams.set("runner", slug);
+      }
       window.history.replaceState({}, "", url);
 
-      // Update links to trackrun.html so the active runner carries over
-      const loggerHref = slug === "amanda" ? "trackrun.html" : `trackrun.html?runner=${encodeURIComponent(slug)}`;
+      const loggerHref = `trackrun.html?runner=${encodeURIComponent(slug)}`;
       ["headerLogRunLink", "cardAddWorkoutLink", "tableUpdateStatusLink", "footerLoggerLink"].forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.href = loggerHref;
       });
-
-      // Rebuild switcher pills dynamically to include any newly created runner
-      const bar = document.getElementById("runnerSwitcherBar");
-      const customMap = getCustomRunnersMap();
-      const dbSlugs = window._supabaseRunnerSlugs || [];
-      const slugs = Array.from(new Set(["amanda", "joy", ...dbSlugs, ...Object.keys(customMap)]));
-
-      bar.innerHTML = slugs
-        .map((s) => {
-          const bundle = getRunnerBundle(s);
-          const label = (bundle.profile && bundle.profile.Runner_Name) || s;
-          const isActive = s === slug;
-          return `<button type="button" onclick="switchActiveRunner('${escapeHTML(s)}')"
-            class="px-2 py-1 rounded-xs text-[11px] uppercase tracking-wider transition-colors cursor-pointer ${
-              isActive ? "font-extrabold bg-[#FCCC0A] text-[#111111]" : "font-bold text-white/75 hover:text-white"
-            }">${escapeHTML(label)}</button>`;
-        })
-        .join("") +
-        `<button type="button" onclick="openOnboardingModal(false)" title="Create New Runner Station"
-          class="px-2 py-1 rounded-xs text-[11px] font-extrabold uppercase tracking-wider text-[#FCCC0A] hover:bg-white/10 transition-colors cursor-pointer">+ New</button>`;
-    }
-
-    function switchActiveRunner(slug) {
-      activeRunnerSlug = slug;
-      loadRunnerStation(slug);
-      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function loadRunnerStation(slug) {
@@ -1368,507 +965,328 @@
       fetchLiveHubData(slug);
     }
 
-    function lockStationSession() {
+    async function lockStationSession() {
+      if (sb) {
+        try {
+          await sb.auth.signOut();
+        } catch (e) {}
+      }
       sessionStorage.removeItem("train_station_unlocked");
+      sessionStorage.removeItem("train_station_active_runner");
+      sessionStorage.removeItem("train_station_user_email");
       document.getElementById("sitePasscodeInput").value = "";
       document.getElementById("mainHubApp").classList.add("hidden");
       document.getElementById("siteLoginGate").classList.remove("hidden");
       if (countdownInterval) clearInterval(countdownInterval);
-      showToast("Station locked");
+      showToast("Signed out of station");
     }
 
-    /* ========================================================================
-       VESTABOARD TWO-ROW MECHANICAL SPLIT-FLAP ENGINE
-       ======================================================================== */
-    function initVestaboard() {
-      for (let r = 0; r < 2; r++) {
-        for (let c = 0; c < 12; c++) {
-          const bit = document.getElementById(`vb-r${r}-${c}`);
-          if (bit) {
-            bit.innerHTML = `
-              <div class="vb-half vb-top"><span class="vb-char"> </span></div>
-              <div class="vb-half vb-bottom"><span class="vb-char"> </span></div>
-              <div class="vb-seam"></div>
-            `;
-            vbState[r][c] = " ";
-          }
-        }
+    function parseChronologicalDate(dateStr) {
+      const clean = String(dateStr || "").trim();
+      if (!clean) return 0;
+      const direct = Date.parse(clean);
+      if (!isNaN(direct)) return direct;
+      const nowYear = new Date().getFullYear();
+      const withYear = Date.parse(`${clean}, ${nowYear}`);
+      return isNaN(withYear) ? 0 : withYear;
+    }
+
+    function getDistanceBulletStyle(distStr) {
+      const d = String(distStr || "").toLowerCase();
+      if (d.includes("26.2") || d.includes("marathon")) return { label: "26.2", bg: "#0039A6" };
+      if (d.includes("13.1") || d.includes("half")) return { label: "13.1", bg: "#FF6319" };
+      if (d.includes("10k") || d.includes("6.2")) return { label: "10K", bg: "#00A1DE" };
+      if (d.includes("5k") || d.includes("3.1")) return { label: "5K", bg: "#00933C" };
+      const shortTag = String(distStr || "RUN").replace(/[^a-zA-Z0-9.]/g, "").slice(0, 4).toUpperCase() || "RUN";
+      return { label: shortTag, bg: "#B933AD" };
+    }
+
+    function getRaceStatusPill(status) {
+      const s = String(status || "Upcoming").toLowerCase();
+      let dotColor = "#FCCC0A";
+      let bgClass = "bg-[#FCCC0A]/25";
+      if (s.includes("registered") || s.includes("completed") || s.includes("rsvp") || s.includes("confirmed")) {
+        dotColor = "#00933C";
+        bgClass = "bg-[#00933C]/12";
+      } else if (s.includes("training") || s.includes("run club") || s.includes("building")) {
+        dotColor = "#0039A6";
+        bgClass = "bg-[#0039A6]/12";
       }
-    }
-
-    function flipBit(bitEl, prevChar, nextChar) {
-      if (!bitEl) return;
-      const safePrev = escapeHTML(prevChar);
-      const safeNext = escapeHTML(nextChar);
-      bitEl.innerHTML = `
-        <div class="vb-half vb-top"><span class="vb-char">${safeNext}</span></div>
-        <div class="vb-half vb-bottom"><span class="vb-char">${safePrev}</span></div>
-        <div class="vb-half vb-top vb-flap-top"><span class="vb-char">${safePrev}</span></div>
-        <div class="vb-half vb-bottom vb-flap-bottom"><span class="vb-char">${safeNext}</span></div>
-        <div class="vb-seam"></div>
+      return `
+        <span class="inline-flex items-center gap-1.5 ${bgClass} border-[1.5px] border-[#111111] text-[#111111] text-[10px] font-extrabold uppercase tracking-[0.08em] px-2.5 py-1 rounded-xs whitespace-nowrap">
+          <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color:${dotColor}; border:1px solid #111111;"></span>
+          <span>${escapeHTML(status || "Upcoming")}</span>
+        </span>
       `;
-      setTimeout(() => {
-        if (bitEl) {
-          bitEl.innerHTML = `
-            <div class="vb-half vb-top"><span class="vb-char">${safeNext}</span></div>
-            <div class="vb-half vb-bottom"><span class="vb-char">${safeNext}</span></div>
-            <div class="vb-seam"></div>
+    }
+
+    function renderHubData(bundle) {
+      currentBundle = bundle;
+      const p = bundle.profile || {};
+      const lineStyle = getDistanceBulletStyle(p.Distance_Line || "26.2");
+
+      const bullet = document.getElementById("headerLineBullet");
+      if (bullet) {
+        bullet.textContent = p.Distance_Line || lineStyle.label;
+        bullet.style.backgroundColor = lineStyle.bg;
+      }
+
+      document.getElementById("headerSubLocation").textContent = p.Location_Date || "Grant Park · Oct 10, 2027";
+      document.getElementById("heroRouteTagText").textContent = p.Route_Badge || "Chicago Sub-4";
+      document.getElementById("heroTitle").textContent = `${p.Runner_Name || "Runner"}’s Road to ${String(p.Route_Badge || "Race Day").split(" ")[0]}`;
+      document.getElementById("heroRaceSubtitle").textContent = `${p.Race_Title || ""} · Goal: ${p.Goal_Time || "3:59:59"} (${p.Goal_Pace || ""})`;
+
+      const entryText = p.Entry_Status || "Waiting for Lottery";
+      document.getElementById("heroEntryStatusText").textContent = entryText;
+      const stampEl = document.getElementById("heroEntryStatusStamp");
+      const dotEl = document.getElementById("heroEntryDot");
+      const lowEntry = entryText.toLowerCase();
+      if (lowEntry.includes("registered") || lowEntry.includes("confirmed")) {
+        stampEl.className = "inline-flex items-center gap-2 bg-[#00933C]/12 border-[1.5px] border-[#111111] text-[#111111] text-[11px] font-extrabold uppercase tracking-[0.08em] px-3 py-1.5 rounded-xs";
+        dotEl.style.backgroundColor = "#00933C";
+      } else {
+        stampEl.className = "inline-flex items-center gap-2 bg-[#FCCC0A]/25 border-[1.5px] border-[#111111] text-[#111111] text-[11px] font-extrabold uppercase tracking-[0.08em] px-3 py-1.5 rounded-xs";
+        dotEl.style.backgroundColor = "#FCCC0A";
+      }
+
+      const rawBib = String(p.Bib_Number || "TBD").replace(/^#/, "");
+      document.getElementById("heroBibText").textContent = `#${rawBib}`;
+      document.getElementById("kudosCountBadge").textContent = p.Kudos_Count ?? 0;
+
+      document.getElementById("metricGoalTime").textContent = p.Goal_Time || "3:59:59";
+      document.getElementById("metricGoalPace").textContent = p.Goal_Pace || "9:09 /mi";
+      const logged = Number(p.Logged_Miles) || 0;
+      const target = Number(p.Target_Miles) || 680;
+      const pct = Math.min(100, Math.round((logged / Math.max(1, target)) * 100));
+      document.getElementById("metricMileage").textContent = `${logged} / ${target}`;
+      document.getElementById("metricMileageBar").style.width = `${pct}%`;
+      document.getElementById("metricLongestRun").textContent = p.Longest_Run || "0.0 mi";
+      document.getElementById("metricBento4Label").textContent = p.Bento4_Label || "Projected Finish";
+      document.getElementById("metricProjectedTime").textContent = p.Projected_Time || "On Track";
+      document.getElementById("metricProjectedSub").textContent = p.Projected_Sub || "";
+
+      document.getElementById("boardDateCaption").textContent = p.Board_Date_Label || "Oct 10, 2027 · 07:30";
+      updateCountdownBoard(false);
+
+      // Render Training Log (sorted newest to oldest)
+      const trainingContainer = document.getElementById("trainingLogContainer");
+      const runs = [...(bundle.training || [])].sort((a, b) => {
+        const diff = parseChronologicalDate(b.Date) - parseChronologicalDate(a.Date);
+        if (diff !== 0) return diff;
+        return (Number(b._id) || 0) - (Number(a._id) || 0);
+      });
+
+      if (!runs.length) {
+        trainingContainer.innerHTML = `<div class="p-5 text-xs text-[#425466]">No workouts logged yet for ${escapeHTML(p.Runner_Name || "this runner")}. Click <strong>+ Log Workout</strong> to add the first run.</div>`;
+      } else {
+        trainingContainer.innerHTML = runs.map((r) => {
+          const type = String(r.Workout_Type || "Easy Run");
+          let badgeCode = "EZ";
+          let badgeColor = "#00933C";
+          if (type.toLowerCase().includes("long")) { badgeCode = "LR"; badgeColor = "#FF6319"; }
+          else if (type.toLowerCase().includes("speed") || type.toLowerCase().includes("tempo")) { badgeCode = "SP"; badgeColor = "#0039A6"; }
+          return `
+            <div class="px-5 py-3.5 flex items-start justify-between gap-4 hover:bg-[#F7F8F9]/60 transition-colors">
+              <div class="flex items-start gap-3">
+                <span class="route-bullet-sm text-white mt-0.5" style="background-color:${badgeColor};">${badgeCode}</span>
+                <div>
+                  <div class="text-sm font-black text-[#111111]">${escapeHTML(r.Workout_Title)}</div>
+                  <div class="text-xs text-[#425466] mt-0.5">
+                    <span class="font-bold text-[#111111]">${escapeHTML(r.Date)}</span> · ${escapeHTML(r.Distance_Miles)}
+                    ${r.Avg_Pace ? ` · <span class="font-bold text-[#00933C]">${escapeHTML(r.Avg_Pace)}</span>` : ""}
+                  </div>
+                  ${r.Notes ? `<div class="text-xs text-[#697386] mt-1">${escapeHTML(r.Notes)}</div>` : ""}
+                </div>
+              </div>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#425466] bg-[#F7F8F9] border border-[#111111]/15 px-2 py-0.5 rounded-xs shrink-0">
+                ${escapeHTML(type)}
+              </span>
+            </div>
           `;
-        }
-      }, 340);
-    }
-
-    function getRow0AccentMask(paddedText) {
-      const mask = Array(12).fill(false);
-      // Highlight standalone 4-digit year tags (e.g., "CHICAGO 2027")
-      const yearMatch = paddedText.match(/(?:^|\s)(\d{4})(?:\s|$)/);
-      if (yearMatch) {
-        const start = paddedText.indexOf(yearMatch[1]);
-        for (let i = start; i < start + 4; i++) mask[i] = true;
+        }).join("");
       }
-      // Keep numeric distance metrics white (e.g., "10", "5") and highlight static unit letters ("K", "M", "MI")
-      const unitRegex = /\b\d+(?:\.\d+)?(K|MI|M)\b/g;
-      let m;
-      while ((m = unitRegex.exec(paddedText)) !== null) {
-        const unitStr = m[1];
-        const unitStart = m.index + m[0].length - unitStr.length;
-        for (let i = unitStart; i < unitStart + unitStr.length; i++) {
-          mask[i] = true;
-        }
-      }
-      return mask;
-    }
 
-    function setVestaboardRow(rowIdx, text, animate = true) {
-      const padded = String(text || "").toUpperCase().padEnd(12, " ").slice(0, 12);
-      const row0Accents = rowIdx === 0 ? getRow0AccentMask(padded) : null;
-
-      for (let c = 0; c < 12; c++) {
-        const nextChar = padded[c];
-        const prevChar = vbState[rowIdx][c];
-        const bitEl = document.getElementById(`vb-r${rowIdx}-${c}`);
-
-        if (bitEl && row0Accents) {
-          bitEl.classList.toggle("vb-accent", row0Accents[c]);
-        }
-
-        if (nextChar !== prevChar) {
-          vbState[rowIdx][c] = nextChar;
-          if (animate) {
-            setTimeout(() => flipBit(bitEl, prevChar, nextChar), c * 28);
-          } else if (bitEl) {
-            bitEl.innerHTML = `
-              <div class="vb-half vb-top"><span class="vb-char">${escapeHTML(nextChar)}</span></div>
-              <div class="vb-half vb-bottom"><span class="vb-char">${escapeHTML(nextChar)}</span></div>
-              <div class="vb-seam"></div>
-            `;
-          }
-        }
+      // Render Races Timetable
+      const racesBody = document.getElementById("racesTableBody");
+      const races = bundle.races || [];
+      if (!races.length) {
+        racesBody.innerHTML = `<tr><td colspan="4" class="py-4 px-4 text-xs text-[#425466]">No races scheduled yet.</td></tr>`;
+      } else {
+        racesBody.innerHTML = races.map((rc) => {
+          const b = getDistanceBulletStyle(rc.Distance);
+          return `
+            <tr class="hover:bg-[#F7F8F9]/60 transition-colors">
+              <td class="py-3.5 px-4">
+                <div class="flex items-center gap-2.5">
+                  <span class="route-bullet-sm text-white" style="background-color:${b.bg};">${escapeHTML(b.label)}</span>
+                  <div>
+                    <div class="font-black text-[#111111]">${escapeHTML(rc.Event_Name)}</div>
+                    ${rc.Badge ? `<div class="text-[10px] font-extrabold uppercase tracking-wider text-[#0039A6]">${escapeHTML(rc.Badge)}</div>` : ""}
+                  </div>
+                </div>
+              </td>
+              <td class="py-3.5 px-4 font-bold text-[#111111] whitespace-nowrap">${escapeHTML(rc.Date)}</td>
+              <td class="py-3.5 px-4 font-mono-tabular font-bold text-[#111111] whitespace-nowrap">
+                ${escapeHTML(rc.Time_Value || "—")}
+                ${rc.Pace_Value ? `<span class="block text-[11px] font-normal text-[#425466]">${escapeHTML(rc.Pace_Value)}</span>` : ""}
+              </td>
+              <td class="py-3.5 px-4">${getRaceStatusPill(rc.Race_Status || rc.Status)}</td>
+            </tr>
+          `;
+        }).join("");
       }
     }
 
-    function updateCountdownBoard(animate = true) {
-      const iso = (latestHubData && latestHubData.profile && latestHubData.profile.Race_Date_ISO) || TARGET_RACE_ISO;
-      const targetMs = new Date(iso).getTime();
-      const diff = Math.max(0, targetMs - Date.now());
-
-      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-      const mins = Math.floor((diff / (1000 * 60)) % 60);
-
-      const dStr = String(days).padStart(3, "0");
-      const hStr = String(hours).padStart(2, "0");
-      const mStr = String(mins).padStart(2, "0");
-      const rowText = `${dStr}D ${hStr}H ${mStr}M`;
-
-      setVestaboardRow(1, rowText, animate);
-    }
-
-    /* ========================================================================
-       LIVE TELEMETRY FETCH & RENDERING (SUPABASE POSTGRESQL)
-       ======================================================================== */
-    function mapSupabaseProfileToHub(row) {
-      return {
-        Runner_Slug: row.runner_slug,
-        Runner_Name: row.runner_name,
-        Distance_Line: row.distance_line,
-        Route_Badge: row.route_badge,
-        Location_Date: row.location_date,
-        Race_Title: row.race_title,
-        Board_Row_1: row.board_row_1,
-        Board_Date_Label: row.board_date_label,
-        Race_Date_ISO: row.race_date_iso,
-        Goal_Time: row.goal_time,
-        Goal_Pace: row.goal_pace,
-        Bib_Number: row.bib_number,
-        Entry_Status: row.entry_status,
-        Logged_Miles: Number(row.logged_miles) || 0,
-        Target_Miles: Number(row.target_miles) || 680,
-        Longest_Run: row.longest_run,
-        Projected_Time: row.projected_time,
-        Projected_Sub: row.projected_sub,
-        Bento4_Label: row.bento4_label,
-        Kudos_Count: Number(row.kudos_count) || 0,
-        Is_First_Race: Boolean(row.is_first_race),
-        Runner_PIN: row.runner_pin || "2027"
-      };
-    }
-
-    async function fetchLiveHubData(slug = activeRunnerSlug) {
+    async function fetchLiveHubData(slug) {
       if (!sb) return;
-      window._latestHubReqId = (window._latestHubReqId || 0) + 1;
-      const requestId = window._latestHubReqId;
-
+      const reqId = ++_latestHubReqId;
       try {
-        const [allProfilesRes, profileRes, workoutsRes, racesRes] = await Promise.all([
-          sb.from("profiles").select("runner_slug, runner_name"),
+        const [{ data: prof }, { data: wRows }, { data: rRows }] = await Promise.all([
           sb.from("profiles").select("*").eq("runner_slug", slug).maybeSingle(),
           sb.from("workouts").select("*").eq("runner_slug", slug).order("id", { ascending: false }),
           sb.from("races").select("*").eq("runner_slug", slug).order("id", { ascending: true })
         ]);
 
-        if (requestId !== window._latestHubReqId || slug !== activeRunnerSlug) return;
+        if (reqId !== _latestHubReqId || !prof) return;
 
-        if (allProfilesRes.data && allProfilesRes.data.length) {
-          window._supabaseRunnerSlugs = allProfilesRes.data.map((r) => r.runner_slug);
-          allProfilesRes.data.forEach((r) => {
-            if (!RUNNER_PRESETS[r.runner_slug]) {
-              const map = getCustomRunnersMap();
-              if (!map[r.runner_slug]) {
-                map[r.runner_slug] = { profile: { Runner_Slug: r.runner_slug, Runner_Name: r.runner_name }, training: [], races: [] };
-                saveCustomRunnerData(r.runner_slug, map[r.runner_slug]);
-              }
-            }
-          });
-          updateRunnerSwitcherUI(slug);
-        }
+        const mappedBundle = {
+          profile: {
+            Runner_Slug: prof.runner_slug,
+            Runner_Name: prof.runner_name,
+            Distance_Line: prof.distance_line,
+            Route_Badge: prof.route_badge,
+            Location_Date: prof.location_date,
+            Race_Title: prof.race_title,
+            Board_Row_1: prof.board_row_1,
+            Board_Date_Label: prof.board_date_label,
+            Race_Date_ISO: prof.race_date_iso,
+            Goal_Time: prof.goal_time,
+            Goal_Pace: prof.goal_pace,
+            Bib_Number: prof.bib_number,
+            Entry_Status: prof.entry_status,
+            Logged_Miles: prof.logged_miles,
+            Target_Miles: prof.target_miles,
+            Longest_Run: prof.longest_run,
+            Projected_Time: prof.projected_time,
+            Projected_Sub: prof.projected_sub,
+            Bento4_Label: prof.bento4_label,
+            Kudos_Count: prof.kudos_count,
+            Is_First_Race: prof.is_first_race
+          },
+          training: (wRows || []).map((w) => ({
+            _id: w.id,
+            Date: w.run_date,
+            Workout_Title: w.workout_title,
+            Distance_Miles: w.distance_miles,
+            Avg_Pace: w.avg_pace,
+            Workout_Type: w.workout_type,
+            Notes: w.notes
+          })),
+          races: (rRows || []).map((r) => ({
+            _id: r.id,
+            Status: r.status,
+            Event_Name: r.event_name,
+            Date: r.race_date,
+            Distance: r.distance,
+            Time_Value: r.time_value,
+            Pace_Value: r.pace_value,
+            Race_Status: r.race_status,
+            Badge: r.badge
+          }))
+        };
 
-        if (profileRes.data) {
-          const mappedBundle = {
-            profile: mapSupabaseProfileToHub(profileRes.data),
-            training: sortRunsNewestFirst((workoutsRes.data || []).map((w) => ({
-              id: w.id,
-              Date: w.run_date,
-              Workout_Title: w.workout_title,
-              Distance_Miles: w.distance_miles,
-              Avg_Pace: w.avg_pace,
-              Workout_Type: w.workout_type,
-              Notes: w.notes
-            }))),
-            races: (racesRes.data || []).map((r) => ({
-              id: r.id,
-              Status: r.status,
-              Event_Name: r.event_name,
-              Date: r.race_date,
-              Distance: r.distance,
-              Time_Value: r.time_value,
-              Pace_Value: r.pace_value,
-              Race_Status: r.race_status,
-              Badge: r.badge
-            }))
-          };
-          saveCustomRunnerData(slug, mappedBundle);
-          renderHubData(mappedBundle);
-        }
+        renderHubData(mappedBundle);
       } catch (err) {
-        console.warn("Using local/preset hub telemetry:", err);
+        console.warn("Supabase sync fallback active:", err);
       }
     }
 
-    function renderHubData(data) {
-      latestHubData = data;
-      const fallbackBundle = getRunnerBundle(activeRunnerSlug);
-      const p = data.profile || fallbackBundle.profile;
-      const training = Array.isArray(data.training) ? data.training : fallbackBundle.training;
-      const races = (data.races && data.races.length) ? data.races : fallbackBundle.races;
-
-      const runnerName = p.Runner_Name || "Amanda";
-      const lineKey = p.Distance_Line || "26.2";
-      const lineStyle = LINE_STYLES[lineKey] || LINE_STYLES["26.2"];
-
-      document.getElementById("heroEyebrow").textContent = String(p.Race_Title || "2027 BANK OF AMERICA CHICAGO MARATHON").toUpperCase();
-      document.getElementById("heroTitle").textContent = runnerName;
-
-      const bulletEl = document.getElementById("heroDistanceBullet");
-      bulletEl.textContent = lineStyle.code;
-      bulletEl.style.backgroundColor = lineStyle.hex;
-
-      document.getElementById("heroRouteTitle").textContent = p.Route_Badge || "Chicago Sub-4";
-      document.getElementById("heroLocationDate").textContent = p.Location_Date || "Grant Park · Oct 10, 2027";
-
-      const entryStatus = p.Entry_Status || "Waiting for Lottery";
-      document.getElementById("heroEntryText").textContent = entryStatus;
-      const entryDot = document.getElementById("heroEntryDot");
-      const entryBadge = document.getElementById("heroEntryBadge");
-      const isConfirmed = /registered|confirmed|qualifier/i.test(entryStatus);
-      if (entryDot && entryBadge) {
-        entryDot.className = isConfirmed
-          ? "w-2 h-2 rounded-full bg-[#00933C] shrink-0"
-          : "w-2 h-2 rounded-full bg-[#FCCC0A] border border-[#111111] shrink-0";
-        entryBadge.className = isConfirmed
-          ? "inline-flex items-center gap-1.5 bg-[#00933C]/12 border-[1.5px] border-[#111111] text-[#111111] text-[10px] font-extrabold uppercase tracking-[0.08em] px-2.5 py-1 rounded-xs"
-          : "inline-flex items-center gap-1.5 bg-[#FCCC0A]/25 border-[1.5px] border-[#111111] text-[#111111] text-[10px] font-extrabold uppercase tracking-[0.08em] px-2.5 py-1 rounded-xs";
+    function initVestaboard() {
+      const grid = document.getElementById("vestaboardGrid");
+      if (!grid || grid.dataset.ready === "1") return;
+      grid.dataset.ready = "1";
+      let html = "";
+      for (let r = 0; r < 2; r++) {
+        html += `<div class="flex items-center gap-1 min-w-max">`;
+        for (let c = 0; c < 15; c++) {
+          html += `<span id="flap_${r}_${c}" class="flap-cell w-6 h-8 sm:w-8 sm:h-10 text-xs sm:text-base"> </span>`;
+        }
+        html += `</div>`;
       }
-
-      const rawBib = String(p.Bib_Number || "TBD").replace(/^#/, "");
-      document.getElementById("heroBibText").textContent = `#${rawBib}`;
-
-      const alertBtn = document.getElementById("btnRaceAlerts");
-      if (alertBtn) {
-        alertBtn.setAttribute("onclick", `openNotifyModal('${escapeHTML(p.Race_Title || runnerName)}')`);
-      }
-
-      // Vestaboard Row 1 & Date Subtitle
-      const boardRow1 = p.Board_Row_1 || (lineKey === "10K" ? "DISNEY 10K  " : "CHICAGO 2027");
-      setVestaboardRow(0, boardRow1, true);
-      document.getElementById("vbDateLabel").textContent = p.Board_Date_Label || "Oct 10, 2027 · 07:30";
-
-      const kudos = Number(p.Kudos_Count) || 0;
-      document.getElementById("cheerCountBadge").textContent = kudos;
-
-      const goalTime = p.Goal_Time || "3:59:59";
-      const cleanSplit = p.Is_First_Race ? (p.Goal_Pace || "Finish Strong") : extractSplitPace(p.Goal_Pace || "9:09 /mi");
-      document.getElementById("statGoalTime").textContent = goalTime;
-      document.getElementById("statGoalSplit").textContent = cleanSplit;
-
-      const loggedMiles = parseFloat(p.Logged_Miles) || 0;
-      const targetMiles = parseFloat(p.Target_Miles) || 680;
-      const pct = loggedMiles === 0 ? 0 : Math.min(100, Math.max(3, (loggedMiles / targetMiles) * 100));
-      document.getElementById("statLoggedMiles").textContent = loggedMiles.toFixed(1);
-      document.getElementById("statTargetMiles").textContent = targetMiles;
-      const progressBar = document.getElementById("buildProgressBar");
-      progressBar.style.width = `${pct.toFixed(1)}%`;
-      progressBar.style.backgroundColor = lineStyle.hex;
-
-      document.getElementById("statLongestRun").textContent = p.Longest_Run || "0.0 mi";
-      document.getElementById("statPeakBuild").textContent = `Peak build: ${lineStyle.peak}`;
-
-      document.getElementById("statBento4Label").textContent = p.Bento4_Label || "Projected Finish";
-      document.getElementById("statProjectedTime").textContent = p.Projected_Time || "3:58:40";
-      document.getElementById("statProjectedSub").textContent = p.Projected_Sub || "-1:19 under Sub-4";
-
-      updateCountdownBoard(true);
-      renderTrainingLog(training, runnerName, p.Race_Title);
-      renderCourseTimeline(lineKey, cleanSplit, p.Location_Date);
-      renderRacesTable(races);
-    }
-    function renderTrainingLog(runs, runnerName = "Amanda", raceTitle = "") {
-      const list = document.getElementById("trainingLogList");
-      const loggerHref = activeRunnerSlug === "amanda" ? "trackrun.html" : `trackrun.html?runner=${encodeURIComponent(activeRunnerSlug)}`;
-
-      if (!runs || runs.length === 0) {
-        list.innerHTML = `
-          <div class="py-6 space-y-4">
-            <div class="space-y-1">
-              <div class="text-xs font-extrabold uppercase tracking-wider text-[#0039A6]">Day-1 Station Checklist</div>
-              <div class="text-sm font-black text-[#111111]">${escapeHTML(runnerName)}’s station is live and ready for takeoff.</div>
-            </div>
-
-            <div class="space-y-2 text-xs">
-              <div class="flex items-center gap-2.5 text-[#00933C] font-bold">
-                <span class="w-4 h-4 rounded-full bg-[#00933C] text-white inline-flex items-center justify-center text-[10px]">✓</span>
-                <span>Journey logged (${escapeHTML(raceTitle || "Destination Race")})</span>
-              </div>
-              <div class="flex items-center gap-2.5 text-[#111111] font-semibold">
-                <span class="w-4 h-4 rounded-full border-[1.5px] border-[#111111] inline-flex items-center justify-center text-[10px]">2</span>
-                <span>Log your first training run to start the mileage bar</span>
-              </div>
-              <div class="flex items-center gap-2.5 text-[#425466] font-medium">
-                <span class="w-4 h-4 rounded-full border-[1.5px] border-[#111111]/40 inline-flex items-center justify-center text-[10px]">3</span>
-                <span>Share your 9:16 Story Card with friends &amp; family</span>
-              </div>
-            </div>
-
-            <div class="pt-1">
-              <a href="${loggerHref}"
-                 class="station-arrow-btn inline-flex items-center gap-1.5 bg-[#111111] hover:bg-[#262626] text-white text-xs font-bold uppercase tracking-wider px-4 py-2.5 rounded-md no-underline transition-colors">
-                <span>+ Log First Run</span>
-                <span class="arrow-icon text-[#FCCC0A]">›</span>
-              </a>
-            </div>
-          </div>
-        `;
-        return;
-      }
-
-      list.innerHTML = runs
-        .slice(0, 6)
-        .map((r) => `
-          <div class="py-3.5 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-              ${getWorkoutBulletHTML(r.Workout_Type)}
-              <div class="min-w-0">
-                <div class="text-xs sm:text-sm font-extrabold text-[#111111] truncate">
-                  ${escapeHTML(r.Workout_Title || r.Workout_Type || "Training Run")}
-                </div>
-                <div class="text-[11px] text-[#425466] truncate">
-                  ${escapeHTML(r.Date || "")}${r.Notes ? ` · ${escapeHTML(r.Notes)}` : ""}
-                </div>
-              </div>
-            </div>
-            <div class="text-right shrink-0">
-              <div class="text-xs sm:text-sm font-black text-[#111111]">${escapeHTML(r.Distance_Miles || "")}</div>
-              <div class="text-[11px] font-bold text-[#00933C]">${escapeHTML(r.Avg_Pace || "")}</div>
-            </div>
-          </div>
-        `)
-        .join("");
+      grid.innerHTML = html;
     }
 
-    function renderCourseTimeline(lineKey = "26.2", splitPace = "9:09 /mi", locationDate = "") {
-      const lineStyle = LINE_STYLES[lineKey] || LINE_STYLES["26.2"];
-      const headerDot = document.getElementById("courseHeaderDot");
-      const headerTitle = document.getElementById("courseHeaderTitle");
-      const headerPace = document.getElementById("courseHeaderPace");
+    function updateCountdownBoard(animate = false) {
+      if (!currentBundle || !currentBundle.profile) return;
+      const p = currentBundle.profile;
+      const row1 = String(p.Board_Row_1 || "CHICAGO 2027").toUpperCase().padEnd(15, " ").slice(0, 15);
 
-      headerDot.style.backgroundColor = lineStyle.hex;
-      headerPace.textContent = splitPace;
+      const targetMs = Date.parse(p.Race_Date_ISO || "2027-10-10T07:30:00-05:00");
+      const diffMs = Math.max(0, targetMs - Date.now());
+      const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diffMs / (1000 * 60 * 60)) % 24);
+      const mins = Math.floor((diffMs / (1000 * 60)) % 60);
+      const row2 = `T-${String(days).padStart(3, "0")}D ${String(hours).padStart(2, "0")}H ${String(mins).padStart(2, "0")}M`.padEnd(15, " ").slice(0, 15);
 
-      let checkpoints;
-      if (lineKey === "10K") {
-        headerTitle.textContent = "10K Course Checkpoints";
-        checkpoints = [
-          { mile: "START", station: "EPCOT · Starting Corrals", split: "0.0 mi", note: "Pre-dawn fireworks & character send-off" },
-          { mile: "MI 2", station: "World Showcase Promenade", split: "2.0 mi", note: "Torches lit around the lagoon" },
-          { mile: "3.1", station: "Disney’s BoardWalk Loop", split: "Halfway", note: "Midpoint check-in · Steady cadence" },
-          { mile: "MI 5", station: "Spaceship Earth Approach", split: "5.0 mi", note: "Final mile push through Future World" },
-          { mile: "6.2", station: "EPCOT Finish Line", split: "10K", note: "First-timer finisher medal unlocked" }
-        ];
-      } else if (lineKey === "13.1") {
-        headerTitle.textContent = "13.1 Route Checkpoints";
-        checkpoints = [
-          { mile: "START", station: "Starting Corral", split: "0.0 mi", note: "Controlled opening mile" },
-          { mile: "5K", station: "3.1 Mile Split", split: "5K", note: "Lock into target rhythm" },
-          { mile: "10K", station: "6.2 Mile Mat", split: "10K", note: "Mid-race fueling & hydration" },
-          { mile: "10M", station: "10.0 Mile Marker", split: "5K Left", note: "Pick up the effort" },
-          { mile: "13.1", station: "Finish Line", split: "13.1 mi", note: `Target ${splitPace} avg` }
-        ];
-      } else if (lineKey === "5K") {
-        headerTitle.textContent = "5K Route Checkpoints";
-        checkpoints = [
-          { mile: "START", station: "Start Line", split: "0.0 mi", note: "Relaxed shoulders, smooth cadence" },
-          { mile: "MI 1", station: "Mile 1 Marker", split: "1.0 mi", note: "Settle into conversational effort" },
-          { mile: "MI 2", station: "Mile 2 Turnaround", split: "2.0 mi", note: "Strong posture through middle mile" },
-          { mile: "3.1", station: "Finish Chute", split: "5K", note: "Strong finish across the mat" }
-        ];
-      } else {
-        headerTitle.textContent = "Sub-4 Route Checkpoints";
-        checkpoints = [
-          { mile: "START", station: "Grant Park · Columbus Dr", split: "0:00:00", note: "Wave 1 Corral Departure · 07:30 CT" },
-          { mile: "10K", station: "Lincoln Park · Stockton Dr", split: "0:56:51", note: "Settling into 9:09 /mi rhythm" },
-          { mile: "13.1", station: "West Loop · Adams & Monroe", split: "1:59:55", note: "Halfway Mat · Sub-2:00 checkpoint" },
-          { mile: "30K", station: "Pilsen · 18th & Loomis", split: "2:50:48", note: "Crucial race-effort lock-in" },
-          { mile: "26.2", station: "Roosevelt Rd Finish Line", split: "3:59:59", note: `Target ${splitPace} avg · Sub-4 Unlocked` }
-        ];
+      [row1, row2].forEach((text, rIdx) => {
+        for (let c = 0; c < 15; c++) {
+          const cell = document.getElementById(`flap_${rIdx}_${c}`);
+          if (!cell) continue;
+          const ch = text[c] || " ";
+          if (cell.textContent !== ch) {
+            cell.textContent = ch;
+            if (animate) {
+              cell.classList.remove("flap-flipping");
+              void cell.offsetWidth;
+              cell.classList.add("flap-flipping");
+            }
+          }
+          cell.classList.toggle("flap-gold", rIdx === 0);
+          cell.classList.toggle("flap-green", rIdx === 1);
+        }
+      });
+    }
+
+    async function sendKudosCheer() {
+      if (!currentBundle || !currentBundle.profile) return;
+      const nextCount = (Number(currentBundle.profile.Kudos_Count) || 0) + 1;
+      currentBundle.profile.Kudos_Count = nextCount;
+      document.getElementById("kudosCountBadge").textContent = nextCount;
+      showToast(`Cheer sent to ${currentBundle.profile.Runner_Name}!`);
+
+      if (sb) {
+        await sb.from("profiles").update({ kudos_count: nextCount }).eq("runner_slug", activeRunnerSlug);
       }
-
-      const container = document.getElementById("chicagoTimelineContainer");
-      container.innerHTML = `
-        <div class="relative pl-6 space-y-4">
-          <span class="absolute left-[7px] top-2 bottom-2 w-[3px]" style="background-color: ${lineStyle.hex};"></span>
-          ${checkpoints
-            .map((cp, idx) => {
-              const isEndpoint = idx === 0 || idx === checkpoints.length - 1;
-              return `
-                <div class="relative">
-                  <span class="absolute -left-6 top-1 w-4 h-4 rounded-full border-[2.5px] border-[#111111] ${isEndpoint ? "bg-[#FCCC0A]" : "bg-white"}"></span>
-                  <div class="flex items-baseline justify-between gap-2">
-                    <div class="text-xs font-black text-[#111111]">
-                      <span style="color: ${lineStyle.hex};" class="mr-1">${cp.mile}</span> ${cp.station}
-                    </div>
-                    <span class="text-xs font-extrabold text-[#111111] shrink-0">${cp.split}</span>
-                  </div>
-                  <p class="text-[11px] text-[#425466] mt-0.5">${cp.note}</p>
-                </div>
-              `;
-            })
-            .join("")}
-        </div>
-      `;
     }
 
-    function getDistanceBulletHTML(distStr) {
-      const d = String(distStr || "").trim().toLowerCase();
-      if (d.includes("26.2")) return `<span class="route-bullet-sm bg-[#C60C30] text-white">26.2</span>`;
-      if (d.includes("13.1")) return `<span class="route-bullet-sm bg-[#F9461C] text-white">13.1</span>`;
-      if (d.includes("10 mi")) return `<span class="route-bullet-sm bg-[#F9461C] text-white">10M</span>`;
-      if (d.includes("6.2") || d.includes("10k")) return `<span class="route-bullet-sm bg-[#00A1DE] text-white">10K</span>`;
-      if (d.includes("3.1") || d === "5k") return `<span class="route-bullet-sm bg-[#009B3A] text-white">5K</span>`;
-      const shortTag = (distStr && distStr !== "Other")
-        ? escapeHTML(String(distStr).trim().toUpperCase().slice(0, 4))
-        : "CLUB";
-      return `<span class="route-bullet-sm bg-[#B933AD] text-white">${shortTag}</span>`;
+    function openNotifyModal(source) {
+      activeNotifySource = source || "Direct";
+      document.getElementById("notifySourceLabel").textContent = activeNotifySource;
+      document.getElementById("notifyModal").classList.remove("hidden");
     }
 
-    function getRaceStatusPill(status) {
-      const s = String(status || "").toLowerCase();
-      if (s.includes("registered") || s.includes("completed") || s.includes("rsvp")) {
-        return `<span class="inline-flex items-center gap-1.5 bg-[#00933C]/12 border-[1.5px] border-[#111111] text-[#111111] text-[10px] font-extrabold uppercase tracking-[0.06em] px-2 py-0.5 rounded-xs"><span class="w-1.5 h-1.5 rounded-full bg-[#00933C] shrink-0"></span><span>${escapeHTML(status)}</span></span>`;
+    function closeNotifyModal() {
+      document.getElementById("notifyModal").classList.add("hidden");
+    }
+
+    async function submitNotifySignup(e) {
+      e.preventDefault();
+      const email = document.getElementById("notifyEmailInput").value.trim();
+      if (!email) return;
+      if (sb) {
+        await sb.from("subscribers").insert({ email, source: activeNotifySource });
       }
-      if (s.includes("training") || s.includes("run club")) {
-        return `<span class="inline-flex items-center gap-1.5 bg-[#0039A6]/12 border-[1.5px] border-[#111111] text-[#111111] text-[10px] font-extrabold uppercase tracking-[0.06em] px-2 py-0.5 rounded-xs"><span class="w-1.5 h-1.5 rounded-full bg-[#0039A6] shrink-0"></span><span>${escapeHTML(status)}</span></span>`;
-      }
-      return `<span class="inline-flex items-center gap-1.5 bg-[#FCCC0A]/25 border-[1.5px] border-[#111111] text-[#111111] text-[10px] font-extrabold uppercase tracking-[0.06em] px-2 py-0.5 rounded-xs"><span class="w-1.5 h-1.5 rounded-full bg-[#FCCC0A] border border-[#111111] shrink-0"></span><span>${escapeHTML(status || "Scheduled")}</span></span>`;
+      document.getElementById("notifyEmailInput").value = "";
+      closeNotifyModal();
+      showToast("Subscribed to Station Alerts!");
     }
 
-    function renderRacesTable(races) {
-      const tbody = document.getElementById("racesTableBody");
-      tbody.innerHTML = races
-        .map((r) => `
-          <tr class="hover:bg-[#F7F8F9] transition-colors">
-            <td class="py-3 pl-5 pr-3">${getDistanceBulletHTML(r.Distance)}</td>
-            <td class="py-3 px-3 font-extrabold text-[#111111]">${escapeHTML(r.Event_Name)}</td>
-            <td class="py-3 px-3 text-[#425466] whitespace-nowrap">${escapeHTML(r.Date)}</td>
-            <td class="py-3 px-3 font-bold text-[#111111] whitespace-nowrap">
-              ${escapeHTML(r.Time_Value || "TBD")}
-              ${r.Pace_Value ? `<span class="text-[11px] font-semibold text-[#697386] ml-1">(${escapeHTML(r.Pace_Value)})</span>` : ""}
-            </td>
-            <td class="py-3 pl-3 pr-5 text-right whitespace-nowrap">${getRaceStatusPill(r.Race_Status)}</td>
-          </tr>
-        `)
-        .join("");
-    }
-
-    /* ========================================================================
-       NET-NEW RUNNER ONBOARDING ("ISSUE YOUR TICKET") HANDLERS
-       ======================================================================== */
-    function openOnboardingModal(fromGate = false) {
-      openedOnboardingFromGate = fromGate;
+    function openOnboardingModal() {
       document.getElementById("onboardingModal").classList.remove("hidden");
     }
 
     function closeOnboardingModal() {
       document.getElementById("onboardingModal").classList.add("hidden");
-    }
-
-    function applyJoyPreset() {
-      document.getElementById("obRunnerName").value = "Joy";
-      document.getElementById("obExperienceMode").value = "first_race";
-      document.getElementById("obRaceName").value = "runDisney Springtime Surprise 10K";
-      document.getElementById("obDistanceLine").value = "10K";
-      document.getElementById("obRaceDate").value = "2027-04-10";
-      document.getElementById("obLocation").value = "Walt Disney World, FL";
-      document.getElementById("obGoalTime").value = "First 10K";
-      document.getElementById("obTargetMiles").value = "90";
-      showToast("Loaded Joy’s Springtime Surprise 10K preset!");
-    }
-
-    function handleOnboardingModeChange() {
-      const mode = document.getElementById("obExperienceMode").value;
-      const dist = document.getElementById("obDistanceLine").value;
-      const goalInput = document.getElementById("obGoalTime");
-      if (mode === "first_race") {
-        goalInput.value = `First ${dist}`;
-      } else if (goalInput.value.startsWith("First ")) {
-        goalInput.value = dist === "10K" ? "1:05:00" : dist === "13.1" ? "2:05:00" : "3:59:59";
-      }
-    }
-
-    function handleOnboardingDistanceChange() {
-      const dist = document.getElementById("obDistanceLine").value;
-      const milesMap = { "5K": 45, "10K": 90, "13.1": 240, "26.2": 600 };
-      document.getElementById("obTargetMiles").value = milesMap[dist] || 90;
-      handleOnboardingModeChange();
     }
 
     async function submitNewRunnerStation(e) {
@@ -1881,43 +1299,39 @@
       const location = document.getElementById("obLocation").value.trim();
       const goalTime = document.getElementById("obGoalTime").value.trim() || `First ${distanceLine}`;
       const targetMiles = parseFloat(document.getElementById("obTargetMiles").value) || 90;
-      const runnerPin = document.getElementById("obRunnerPin").value.trim() || "2027";
+      const fallbackPin = document.getElementById("obRunnerPin").value.trim() || "2027";
 
       if (!name || !raceName) return;
 
       const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "runner";
       const isFirstRace = mode === "first_race";
-
-      const dateObj = rawDate ? new Date(`${rawDate}T07:00:00`) : new Date("2027-04-10T05:00:00");
+      const dateObj = rawDate ? new Date(`${rawDate}T07:00:00`) : new Date("2027-06-01T07:00:00");
       const prettyDate = dateObj.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-      const shortBoardText = raceName.toLowerCase().includes("disney")
-        ? "DISNEY 10K  "
-        : `${name.toUpperCase().slice(0, 7)} ${distanceLine}`.padEnd(12, " ").slice(0, 12);
 
       const newBundle = {
         profile: {
           Runner_Slug: slug,
           Runner_Name: name,
           Distance_Line: distanceLine,
-          Route_Badge: raceName.replace(/^202\d\s+/i, ""),
-          Location_Date: `${location} · ${prettyDate}`,
+          Route_Badge: raceName,
+          Location_Date: `${location || "Race Course"} · ${prettyDate}`,
           Race_Title: raceName,
-          Board_Row_1: shortBoardText,
-          Board_Date_Label: `${prettyDate} · 05:00`,
-          Race_Date_ISO: `${rawDate || "2027-04-10"}T05:00:00-04:00`,
+          Board_Row_1: `${name.toUpperCase().slice(0, 8)} ${distanceLine}`.padEnd(15, " ").slice(0, 15),
+          Board_Date_Label: `${prettyDate} · 07:00`,
+          Race_Date_ISO: dateObj.toISOString(),
           Goal_Time: goalTime,
-          Goal_Pace: isFirstRace ? "Finish Strong" : "Target Pace",
+          Goal_Pace: isFirstRace ? "Finish Strong" : "Goal Pace",
           Bib_Number: "TBD",
           Entry_Status: "Registered · Confirmed",
           Logged_Miles: 0,
           Target_Miles: targetMiles,
           Longest_Run: "0.0 mi",
-          Projected_Time: isFirstRace ? "On Track" : goalTime,
-          Projected_Sub: isFirstRace ? "First Race Build" : "Build Active",
+          Projected_Time: "On Track",
+          Projected_Sub: isFirstRace ? "First Race Build" : "Target Build",
           Bento4_Label: isFirstRace ? "Race Readiness" : "Projected Finish",
           Kudos_Count: 1,
           Is_First_Race: isFirstRace,
-          Runner_PIN: runnerPin
+          Runner_PIN: fallbackPin
         },
         training: [],
         races: [
@@ -1935,12 +1349,12 @@
 
       saveCustomRunnerData(slug, newBundle);
       closeOnboardingModal();
+      populateRunnerSwitcherOptions();
 
-      // Persist directly to Supabase profiles & races tables
       if (sb) {
         const p = newBundle.profile;
         const r = newBundle.races[0];
-        sb.from("profiles").upsert({
+        await sb.from("profiles").upsert({
           runner_slug: p.Runner_Slug,
           runner_name: p.Runner_Name,
           distance_line: p.Distance_Line,
@@ -1963,456 +1377,107 @@
           kudos_count: p.Kudos_Count,
           is_first_race: p.Is_First_Race,
           runner_pin: p.Runner_PIN
-        }).then(() => {
-          return sb.from("races").insert({
-            runner_slug: p.Runner_Slug,
-            status: r.Status,
-            event_name: r.Event_Name,
-            race_date: r.Date,
-            distance: r.Distance,
-            time_value: r.Time_Value,
-            pace_value: r.Pace_Value,
-            race_status: r.Race_Status
-          });
-        }).catch((err) => console.warn("Supabase onboarding sync:", err));
+        });
+        await sb.from("races").insert({
+          runner_slug: p.Runner_Slug,
+          status: r.Status,
+          event_name: r.Event_Name,
+          race_date: r.Date,
+          distance: r.Distance,
+          time_value: r.Time_Value,
+          pace_value: r.Pace_Value,
+          race_status: r.Race_Status
+        });
       }
 
-      if (openedOnboardingFromGate) {
-        sessionStorage.setItem("train_station_unlocked", "true");
-        sessionStorage.setItem("train_station_active_runner", slug);
-        revealMainHub();
-      } else {
-        switchActiveRunner(slug);
-      }
-
-      showToast(`Welcome, ${name}! Your journey is live.`);
+      loadRunnerStation(slug);
+      showToast(`${name} added to Persona Switcher!`);
     }
 
-    /* ========================================================================
-       CHEER & SUBSCRIBE HANDLERS (SUPABASE PERSISTENCE)
-       ======================================================================== */
-    async function sendCheer() {
-      const badge = document.getElementById("cheerCountBadge");
-      const current = parseInt(badge.textContent, 10) || 0;
-      const nextCount = current + 1;
-      badge.textContent = nextCount;
-      const runnerName = (latestHubData && latestHubData.profile && latestHubData.profile.Runner_Name) || "Amanda";
-      showToast(`Cheer sent to ${runnerName}!`);
-
-      // Update local cache
-      const customMap = getCustomRunnersMap();
-      if (customMap[activeRunnerSlug]) {
-        customMap[activeRunnerSlug].profile.Kudos_Count = nextCount;
-        saveCustomRunnerData(activeRunnerSlug, customMap[activeRunnerSlug]);
-      }
-
-      if (sb) {
-        try {
-          await sb.from("profiles").update({ kudos_count: nextCount }).eq("runner_slug", activeRunnerSlug);
-        } catch (err) {
-          console.warn("Cheer saved locally:", err);
-        }
-      }
-    }
-
-    function openNotifyModal(source) {
-      activeNotifySource = source || "Chicago Marathon Milestones";
-      const isProductUpdates = activeNotifySource === "Product Updates";
-      document.getElementById("notifyModalEyebrow").textContent = isProductUpdates
-        ? "Train Station · Platform Changelog"
-        : "Milestone Dispatch";
-      document.getElementById("notifyModalTitle").textContent = isProductUpdates
-        ? "Get Product Updates"
-        : `Alerts: ${activeNotifySource}`;
-      document.getElementById("notifyModalDesc").textContent = isProductUpdates
-        ? "Be first to know when new Train Station features, custom runner hubs, and live telemetry tools launch."
-        : "Get notified when lottery results drop, major long-run milestones hit, and race-day tracking goes live.";
-      document.getElementById("notifyModal").classList.remove("hidden");
-    }
-
-    function closeNotifyModal() {
-      document.getElementById("notifyModal").classList.add("hidden");
-    }
-
-    async function submitNotificationSignup(e) {
-      e.preventDefault();
-      const email = document.getElementById("notifyEmailInput").value.trim();
-      const btn = document.getElementById("btnSubmitNotify");
-      if (!email) return;
-
-      btn.disabled = true;
-      btn.textContent = "Subscribing...";
-
-      try {
-        if (sb) {
-          const { error } = await sb.from("subscribers").insert({
-            email,
-            source: activeNotifySource
-          });
-          if (error) throw error;
-        }
-        showToast("Subscribed to milestone alerts!");
-        document.getElementById("notifyEmailInput").value = "";
-        closeNotifyModal();
-      } catch (err) {
-        showToast("Could not subscribe right now.", true);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Confirm Subscription ›";
-      }
-    }
-
-    /* ========================================================================
-       9:16 INSTAGRAM STORY GRAPHIC GENERATOR (HTML5 CANVAS)
-       ======================================================================== */
-    function drawRoundRect(ctx, x, y, w, h, r) {
-      ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.arcTo(x + w, y, x + w, y + h, r);
-      ctx.arcTo(x + w, y + h, x, y + h, r);
-      ctx.arcTo(x, y + h, x, y, r);
-      ctx.arcTo(x, y, x + w, y, r);
-      ctx.closePath();
-    }
-
-    function openStoryModal(mode = "build") {
-      document.getElementById("storyModal").classList.remove("hidden");
-      setStoryCardMode(mode);
-    }
-
-    function closeStoryModal() {
-      document.getElementById("storyModal").classList.add("hidden");
-    }
-
-    function setStoryCardMode(mode) {
-      currentStoryMode = mode;
-      const buildBtn = document.getElementById("storyModeBuildBtn");
-      const runBtn = document.getElementById("storyModeRunBtn");
-
-      if (mode === "build") {
-        buildBtn.className = "bg-[#111111] text-white text-[11px] font-bold uppercase tracking-wider py-1.5 rounded-xs transition-colors cursor-pointer";
-        runBtn.className = "text-[#425466] hover:text-[#111111] text-[11px] font-bold uppercase tracking-wider py-1.5 rounded-xs transition-colors cursor-pointer";
-      } else {
-        runBtn.className = "bg-[#111111] text-white text-[11px] font-bold uppercase tracking-wider py-1.5 rounded-xs transition-colors cursor-pointer";
-        buildBtn.className = "text-[#425466] hover:text-[#111111] text-[11px] font-bold uppercase tracking-wider py-1.5 rounded-xs transition-colors cursor-pointer";
-      }
-
-      renderStoryCanvas(mode);
-    }
-
-    function renderStoryCanvas(mode = "build") {
-      const data = latestHubData || FALLBACK_DATA;
-      const p = data.profile || FALLBACK_DATA.profile;
-      const runs = data.training || FALLBACK_DATA.training;
-      const latestRun = runs[0] || FALLBACK_DATA.training[0];
-
-      const canvas = document.createElement("canvas");
-      canvas.width = 1080;
-      canvas.height = 1920;
+    function openStoryCardModal() {
+      const modal = document.getElementById("storyCardModal");
+      modal.classList.remove("hidden");
+      const canvas = document.getElementById("storyCanvas");
       const ctx = canvas.getContext("2d");
+      const p = (currentBundle && currentBundle.profile) || RUNNER_PRESETS.amanda.profile;
 
-      // 1. Ceramic Subway Tile Background
       ctx.fillStyle = "#F7F8F9";
       ctx.fillRect(0, 0, 1080, 1920);
-      ctx.strokeStyle = "rgba(17, 17, 17, 0.06)";
-      ctx.lineWidth = 2;
-      for (let x = 0; x <= 1080; x += 144) {
-        ctx.beginPath();
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, 1920);
-        ctx.stroke();
-      }
-      for (let y = 0; y <= 1920; y += 72) {
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(1080, y);
-        ctx.stroke();
-      }
 
-      // 2. Vignelli Matte-Black Top Sign Plate
-      const pad = 72;
-      drawRoundRect(ctx, pad, 120, 1080 - pad * 2, 168, 22);
+      // Vignelli Top Header Plate
       ctx.fillStyle = "#111111";
-      ctx.fill();
-
+      ctx.fillRect(72, 120, 936, 220);
       ctx.fillStyle = "#FFFFFF";
-      ctx.fillRect(pad + 36, 148, 1080 - pad * 2 - 72, 4);
+      ctx.fillRect(108, 152, 864, 6);
+      ctx.font = "900 64px Inter, sans-serif";
+      ctx.fillText("Train Station", 108, 240);
+      ctx.font = "700 28px Inter, sans-serif";
+      ctx.fillStyle = "#FCCC0A";
+      ctx.fillText("NYC TRANSIT TELEMETRY", 108, 294);
 
-      ctx.font = "900 44px Inter, -apple-system, sans-serif";
+      // Content Card
       ctx.fillStyle = "#FFFFFF";
-      ctx.textAlign = "left";
-      ctx.fillText("Train Station", pad + 36, 214);
-
-      ctx.font = "700 20px Inter, -apple-system, sans-serif";
-      ctx.fillStyle = "rgba(255, 255, 255, 0.68)";
-      ctx.fillText("ROAD TO SUB-4 · TELEMETRY DISPATCH", pad + 36, 252);
-
-      // True 1:1 Distance Circles on Right of Sign (Chicago "L" Palette)
-      const badges = [
-        { label: "5K", bg: "#009B3A", fg: "#FFFFFF" },
-        { label: "10K", bg: "#00A1DE", fg: "#FFFFFF" },
-        { label: "13.1", bg: "#F9461C", fg: "#FFFFFF" },
-        { label: "26.2", bg: "#C60C30", fg: "#FFFFFF" }
-      ];
-      badges.forEach((b, idx) => {
-        const cx = 1080 - pad - 36 - (3 - idx) * 66 - 26;
-        const cy = 212;
-        ctx.beginPath();
-        ctx.arc(cx, cy, 26, 0, Math.PI * 2);
-        ctx.fillStyle = b.bg;
-        ctx.fill();
-        ctx.font = "800 17px Inter, -apple-system, sans-serif";
-        ctx.fillStyle = b.fg;
-        ctx.textAlign = "center";
-        ctx.fillText(b.label, cx, cy + 6);
-      });
-
-      // 3. Main Architectural Card
-      const cardY = 328;
-      const cardH = 1280;
-      const cardW = 1080 - pad * 2;
-      drawRoundRect(ctx, pad, cardY, cardW, cardH, 24);
-      ctx.fillStyle = "#FFFFFF";
-      ctx.fill();
-      ctx.lineWidth = 4;
+      ctx.fillRect(72, 370, 936, 1380);
+      ctx.lineWidth = 6;
       ctx.strokeStyle = "#111111";
-      ctx.stroke();
+      ctx.strokeRect(72, 370, 936, 1380);
 
-      // Gold & Blue Top Accent Stripe (clipped inside card top)
-      ctx.save();
-      drawRoundRect(ctx, pad, cardY, cardW, cardH, 24);
-      ctx.clip();
-      ctx.fillStyle = "#FCCC0A";
-      ctx.fillRect(pad, cardY, cardW * 0.67, 22);
+      ctx.fillStyle = "#111111";
+      ctx.font = "900 72px Inter, sans-serif";
+      ctx.fillText(p.Runner_Name || "Runner", 128, 500);
+      ctx.font = "700 38px Inter, sans-serif";
       ctx.fillStyle = "#0039A6";
-      ctx.fillRect(pad + cardW * 0.67, cardY, cardW * 0.33, 22);
-      ctx.restore();
+      ctx.fillText(p.Route_Badge || "", 128, 565);
 
-      const innerX = pad + 52;
-      const innerW = cardW - 104;
-
-      // Eyebrow Tag
-      drawRoundRect(ctx, innerX, cardY + 66, 520, 44, 8);
       ctx.fillStyle = "#111111";
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(innerX + 24, cardY + 88, 6, 0, Math.PI * 2);
-      ctx.fillStyle = "#FCCC0A";
-      ctx.fill();
-      ctx.font = "800 18px Inter, -apple-system, sans-serif";
-      ctx.fillStyle = "#FFFFFF";
-      ctx.textAlign = "left";
-      ctx.fillText(String(p.Race_Title || "2027 CHICAGO MARATHON BUILD").toUpperCase().slice(0, 34), innerX + 44, cardY + 95);
+      ctx.font = "800 30px Inter, sans-serif";
+      ctx.fillText("GOAL TIME", 128, 720);
+      ctx.font = "900 96px monospace";
+      ctx.fillText(p.Goal_Time || "3:59:59", 128, 825);
 
-      // Headline
-      ctx.font = "900 62px Inter, -apple-system, sans-serif";
-      ctx.fillStyle = "#111111";
-      const storyHeadline = p.Is_First_Race
-        ? `${p.Runner_Name || "Joy"}’s First ${p.Distance_Line || "10K"}`
-        : `${p.Runner_Name || "Amanda"}’s Road to Sub-4`;
-      ctx.fillText(storyHeadline, innerX, cardY + 192);
-
-      const raceIso = p.Race_Date_ISO || TARGET_RACE_ISO;
-      const diff = Math.max(0, new Date(raceIso).getTime() - Date.now());
-      const daysLeft = Math.floor(diff / (1000 * 60 * 60 * 24));
-      const vbY = cardY + 236;
-      drawRoundRect(ctx, innerX, vbY, innerW, 190, 18);
-      ctx.fillStyle = "#111111";
-      ctx.fill();
-
-      ctx.font = "700 20px Inter, -apple-system, sans-serif";
-      ctx.fillStyle = "rgba(255,255,255,0.62)";
-      ctx.textAlign = "left";
-      ctx.fillText("ARRIVAL BOARD", innerX + 32, vbY + 44);
-      ctx.fillStyle = "#FCCC0A";
-      ctx.textAlign = "right";
-      ctx.fillText("OCT 10, 2027 · 07:30", innerX + innerW - 32, vbY + 44);
-
-      // Render 10 Vestaboard Flaps
-      const vbChars = `${String(daysLeft).padStart(3, "0")} DAYS`.padEnd(10, " ");
-      const flapW = 68;
-      const flapH = 92;
-      const flapGap = 10;
-      const startFlapX = innerX + (innerW - (10 * flapW + 9 * flapGap)) / 2;
-
-      for (let i = 0; i < 10; i++) {
-        const fx = startFlapX + i * (flapW + flapGap);
-        const fy = vbY + 68;
-        drawRoundRect(ctx, fx, fy, flapW, flapH, 8);
-        ctx.fillStyle = "#23252C";
-        ctx.fill();
-        ctx.strokeStyle = "#3A3E48";
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        // Center split seam
-        ctx.fillStyle = "#0F1013";
-        ctx.fillRect(fx, fy + flapH / 2 - 1, flapW, 2);
-
-        ctx.font = "800 50px Inter, -apple-system, sans-serif";
-        ctx.fillStyle = i >= 4 ? "#FCCC0A" : "#FFFFFF";
-        ctx.textAlign = "center";
-        ctx.fillText(vbChars[i], fx + flapW / 2, fy + 64);
-      }
-
-      // Hero Metric Panel (Switches between Build Volume vs Latest Workout)
-      const heroBoxY = cardY + 464;
-      drawRoundRect(ctx, innerX, heroBoxY, innerW, 430, 18);
-      ctx.fillStyle = "#F7F8F9";
-      ctx.fill();
-      ctx.strokeStyle = "rgba(17, 17, 17, 0.16)";
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      ctx.textAlign = "left";
-      if (mode === "run" && latestRun) {
-        ctx.font = "800 22px Inter, -apple-system, sans-serif";
-        ctx.fillStyle = "#0039A6";
-        ctx.fillText(`LATEST WORKOUT · ${String(latestRun.Date || "").toUpperCase()}`, innerX + 38, heroBoxY + 56);
-
-        ctx.font = "900 44px Inter, -apple-system, sans-serif";
-        ctx.fillStyle = "#111111";
-        ctx.fillText(String(latestRun.Workout_Title || "Training Run").slice(0, 26), innerX + 38, heroBoxY + 116);
-
-        ctx.font = "900 124px Inter, -apple-system, sans-serif";
-        ctx.fillStyle = "#111111";
-        ctx.fillText(String(latestRun.Distance_Miles || "12.0 mi"), innerX + 38, heroBoxY + 258);
-
-        ctx.font = "800 46px Inter, -apple-system, sans-serif";
-        ctx.fillStyle = "#00933C";
-        ctx.fillText(`Avg Pace: ${latestRun.Avg_Pace || "9:18 /mi"}`, innerX + 38, heroBoxY + 332);
-
-        if (latestRun.Notes) {
-          ctx.font = "500 26px Inter, -apple-system, sans-serif";
-          ctx.fillStyle = "#425466";
-          ctx.fillText(`“${String(latestRun.Notes).slice(0, 44)}”`, innerX + 38, heroBoxY + 388);
-        }
-      } else {
-        const logged = parseFloat(p.Logged_Miles) || 35.5;
-        const target = parseFloat(p.Target_Miles) || 680;
-        const pct = Math.min(1, Math.max(0.03, logged / target));
-
-        ctx.font = "800 22px Inter, -apple-system, sans-serif";
-        ctx.fillStyle = "#0039A6";
-        ctx.fillText("CUMULATIVE BUILD VOLUME", innerX + 38, heroBoxY + 56);
-
-        ctx.font = "900 128px Inter, -apple-system, sans-serif";
-        ctx.fillStyle = "#111111";
-        ctx.fillText(`${logged.toFixed(1)} mi`, innerX + 38, heroBoxY + 195);
-
-        ctx.font = "700 34px Inter, -apple-system, sans-serif";
-        ctx.fillStyle = "#425466";
-        ctx.fillText(`of ${target} mi marathon build target (${Math.round(pct * 100)}%)`, innerX + 38, heroBoxY + 255);
-
-        // Progress Bar Track
-        const barX = innerX + 38;
-        const barY = heroBoxY + 300;
-        const barW = innerW - 76;
-        drawRoundRect(ctx, barX, barY, barW, 34, 17);
-        ctx.fillStyle = "#D1D5DB";
-        ctx.fill();
-        ctx.strokeStyle = "rgba(17,17,17,0.2)";
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        drawRoundRect(ctx, barX + 3, barY + 3, Math.max(28, (barW - 6) * pct), 28, 14);
-        ctx.fillStyle = "#0039A6";
-        ctx.fill();
-
-        ctx.font = "700 26px Inter, -apple-system, sans-serif";
-        ctx.fillStyle = "#111111";
-        ctx.fillText(`Longest Run: ${p.Longest_Run || "12.0 mi"}  ·  Peak Build: 20.0 mi`, innerX + 38, heroBoxY + 384);
-      }
-
-      // Bottom 2-Column Bento Row (Goal Time + Projected Finish)
-      const subY = cardY + 930;
-      const boxW = (innerW - 28) / 2;
-
-      drawRoundRect(ctx, innerX, subY, boxW, 240, 18);
-      ctx.fillStyle = "#F7F8F9";
-      ctx.fill();
-      ctx.strokeStyle = "rgba(17,17,17,0.16)";
-      ctx.stroke();
-
-      ctx.font = "800 22px Inter, -apple-system, sans-serif";
-      ctx.fillStyle = "#697386";
-      ctx.fillText("GOAL TIME", innerX + 32, subY + 52);
-      ctx.font = "900 64px Inter, -apple-system, sans-serif";
-      ctx.fillStyle = "#111111";
-      ctx.fillText(p.Goal_Time || "3:59:59", innerX + 32, subY + 132);
-      ctx.font = "700 28px Inter, -apple-system, sans-serif";
-      ctx.fillStyle = "#425466";
-      ctx.fillText(extractSplitPace(p.Goal_Pace), innerX + 32, subY + 188);
-
-      const rightBoxX = innerX + boxW + 28;
-      drawRoundRect(ctx, rightBoxX, subY, boxW, 240, 18);
-      ctx.fillStyle = "#F7F8F9";
-      ctx.fill();
-      ctx.strokeStyle = "rgba(17,17,17,0.16)";
-      ctx.stroke();
-
-      ctx.font = "800 22px Inter, -apple-system, sans-serif";
-      ctx.fillStyle = "#697386";
-      ctx.fillText("PROJECTED FINISH", rightBoxX + 32, subY + 52);
-      ctx.font = "900 64px Inter, -apple-system, sans-serif";
+      ctx.font = "800 30px Inter, sans-serif";
+      ctx.fillText("LOGGED BUILD VOLUME", 128, 980);
+      ctx.font = "900 84px monospace";
       ctx.fillStyle = "#00933C";
-      ctx.fillText(p.Projected_Time || "3:58:40", rightBoxX + 32, subY + 132);
-      ctx.font = "700 28px Inter, -apple-system, sans-serif";
-      ctx.fillStyle = "#425466";
-      ctx.fillText("Sub-4 Pace Locked", rightBoxX + 32, subY + 188);
+      ctx.fillText(`${p.Logged_Miles || 0} / ${p.Target_Miles || 680} MI`, 128, 1080);
 
-      // 4. Footer Watermark Pill
-      drawRoundRect(ctx, pad, 1654, cardW, 96, 18);
       ctx.fillStyle = "#111111";
-      ctx.fill();
-      ctx.font = "800 28px Inter, -apple-system, sans-serif";
-      ctx.fillStyle = "#FFFFFF";
-      ctx.textAlign = "left";
-      ctx.fillText("Follow live build & race-day checkpoints", pad + 36, 1712);
-      ctx.fillStyle = "#FCCC0A";
-      ctx.textAlign = "right";
-      ctx.fillText("cooltapes.com ›", 1080 - pad - 36, 1712);
+      ctx.font = "800 30px Inter, sans-serif";
+      ctx.fillText("LONGEST SINGLE RUN", 128, 1240);
+      ctx.font = "900 84px monospace";
+      ctx.fillText(p.Longest_Run || "0.0 mi", 128, 1340);
 
-      // Update Preview Image & Store Blob
-      const dataUrl = canvas.toDataURL("image/png");
-      document.getElementById("storyPreviewImg").src = dataUrl;
-      canvas.toBlob((blob) => {
-        generatedStoryBlob = blob;
-      }, "image/png");
+      ctx.fillStyle = "#425466";
+      ctx.font = "700 32px Inter, sans-serif";
+      ctx.fillText(p.Race_Title || "", 128, 1640);
     }
 
-    async function shareGeneratedStory() {
-      if (!generatedStoryBlob) return;
-      const fileName = `train-station-${currentStoryMode}-story.png`;
-      const file = new File([generatedStoryBlob], fileName, { type: "image/png" });
+    function closeStoryCardModal() {
+      document.getElementById("storyCardModal").classList.add("hidden");
+    }
 
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try {
-          await navigator.share({
-            files: [file],
-            title: "Train Station — Road to Sub-4",
-            text: "Following Amanda’s Road to Sub-4 at cooltapes.com"
-          });
-          showToast("Story card shared!");
-          return;
-        } catch (err) {
-          if (err && err.name === "AbortError") return;
-        }
-      }
-
-      // Desktop / Fallback: Direct PNG Download
-      const url = URL.createObjectURL(generatedStoryBlob);
+    function downloadStoryCard() {
+      const canvas = document.getElementById("storyCanvas");
       const link = document.createElement("a");
-      link.href = url;
-      link.download = fileName;
-      document.body.appendChild(link);
+      link.download = `train-station-${activeRunnerSlug}.png`;
+      link.href = canvas.toDataURL("image/png");
       link.click();
-      document.body.removeChild(link);
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast("Story graphic downloaded! Ready to upload to Instagram.");
     }
 
-    window.addEventListener("DOMContentLoaded", () => {
+    // Window Initialization: Restore active Supabase Auth session if present
+    window.addEventListener("DOMContentLoaded", async () => {
+      if (sb) {
+        try {
+          const { data } = await sb.auth.getSession();
+          if (data && data.session && data.session.user) {
+            const email = data.session.user.email || "";
+            sessionStorage.setItem("train_station_unlocked", "true");
+            sessionStorage.setItem("train_station_user_email", email);
+            revealMainHub(null, email);
+            return;
+          }
+        } catch (e) {}
+      }
       if (sessionStorage.getItem("train_station_unlocked") === "true") {
         revealMainHub();
       }

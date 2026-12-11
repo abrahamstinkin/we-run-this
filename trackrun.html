@@ -3,685 +3,139 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="robots" content="noindex, nofollow" />
-  <title>Log Progress</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%230039A6'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Inter,Helvetica,Arial,sans-serif' font-weight='900' font-size='26' letter-spacing='-1' fill='%23FFFFFF'%3ETS%3C/text%3E%3C/svg%3E" />
-
-  <!-- Google Fonts: Inter (400, 500, 600, 700, 800, 900) -->
+  <title>Train Station — Log Progress</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Supabase JS Client -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    /* ==========================================================================
-       TRAIN STATION DESIGN SYSTEM (SWISS TRANSIT GRID + TABULAR TELEMETRY)
-       ========================================================================== */
     :root {
-      --ink: #111111;
-      --slate: #425466;
-      --muted: #697386;
-      --line-blue: #0039A6;
-      --signal-gold: #FCCC0A;
-      --signal-green: #00933C;
-      --signal-red: #EE352E;
-      --signal-purple: #B933AD;
-      --surface-tile: #F7F8F9;
-    }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
+      --bg-tile: #F7F8F9;
+      --grout-line: rgba(17, 17, 17, 0.06);
+      --ink-black: #111111;
     }
 
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      color: var(--ink);
-      background-color: #F7F8F9;
-      margin: 0;
-      padding: 0;
-      overflow-x: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+      background-color: var(--bg-tile);
+      background-image:
+        linear-gradient(to right, var(--grout-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grout-line) 1px, transparent 1px);
+      background-size: 40px 40px;
+      color: var(--ink-black);
       -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
     }
 
     .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
 
-    /* Architectural Ceramic Tile Wall Backdrop */
-    .subway-tile-wall {
-      background-color: #F7F8F9;
-      background-image:
-        linear-gradient(to right, rgba(17, 17, 17, 0.055) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(17, 17, 17, 0.055) 1px, transparent 1px);
-      background-size: 96px 48px;
-    }
-
-    /* Crisp Architectural Station Card */
     .station-card {
       background: #FFFFFF;
-      border: 1.5px solid #111111;
-      border-radius: 10px;
-      box-shadow: 0 14px 30px -16px rgba(17, 17, 17, 0.16);
+      border: 2px solid #111111;
+      border-radius: 6px;
+      box-shadow: 0 2px 0 #111111;
       overflow: hidden;
     }
 
-    /* True 1:1 Circular Line / Distance Bullets */
     .route-bullet-sm {
-      width: 24px;
-      height: 24px;
-      min-width: 24px;
-      min-height: 24px;
-      aspect-ratio: 1 / 1;
+      width: 30px;
+      height: 30px;
       border-radius: 9999px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 8.5px;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      line-height: 1;
+      font-weight: 900;
+      font-size: 10px;
+      letter-spacing: -0.02em;
       flex-shrink: 0;
     }
 
-    /* Arrow Micro-Interaction */
-    .station-arrow-btn .arrow-icon {
-      display: inline-block;
-      transition: transform 0.16s ease;
-    }
-    .station-arrow-btn:hover .arrow-icon {
-      transform: translateX(3px);
+    select {
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23111111' stroke-width='2.8' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.85rem center;
+      background-size: 12px 12px;
+      padding-right: 2.35rem !important;
     }
   </style>
 </head>
-<body class="min-h-screen subway-tile-wall relative pb-16 selection:bg-[#FCCC0A]/40 selection:text-[#111111]">
+<body class="min-h-screen flex flex-col">
 
-  <!-- Non-blocking Toast -->
-  <div id="toast" role="status" aria-live="polite"
-       class="fixed bottom-5 right-5 left-5 sm:left-auto z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
-    <div id="toastBox" class="bg-[#111111] text-white text-xs font-semibold px-4 py-3 rounded-md shadow-xl flex items-center gap-2.5 border border-white/15">
-      <span id="toastDot" class="w-2 h-2 rounded-full bg-[#FCCC0A] shrink-0"></span>
-      <span id="toastMessage">Saved</span>
-    </div>
-  </div>
-
-  <!-- ========================================================================
-       1. VIGNELLI MATTE-BLACK STATION HEADER BAR
-       ======================================================================== -->
-  <header class="sticky top-0 z-30 bg-[#111111] text-white border-b border-white/10">
-    <div class="max-w-[680px] mx-auto px-4 sm:px-6 pt-2.5 pb-3">
-      <!-- Signature Crisp White Top Rule -->
-      <div class="h-[2px] w-full bg-white mb-2.5"></div>
-
-      <div class="flex items-center justify-between gap-3">
-        <!-- Left: Brand Wordmark & 4 Race-Distance Color Dots (Chicago "L" Palette) -->
-        <div class="flex items-center gap-2.5">
-          <a href="index.html" class="text-white no-underline flex items-center gap-2.5">
-            <span class="font-black text-base sm:text-lg tracking-tight">
-              Train Station
-            </span>
-          </a>
-          <div class="flex items-center gap-1.5" aria-hidden="true">
-            <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#009B3A] shrink-0" title="5K"></span>
-            <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#00A1DE] shrink-0" title="10K"></span>
-            <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#F9461C] shrink-0" title="13.1"></span>
-            <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#C60C30] shrink-0" title="26.2"></span>
+  <!-- Top Vignelli Station Header Bar -->
+  <header class="bg-[#111111] text-white border-b-2 border-[#111111]">
+    <div class="max-w-[760px] mx-auto px-4 sm:px-6 pt-3 pb-4">
+      <div class="h-[2px] bg-white w-full mb-3"></div>
+      <div class="flex items-center justify-between gap-4">
+        <a id="backToHubLink" href="index.html" class="flex items-center gap-3 text-white no-underline group">
+          <span class="w-8 h-8 rounded-full bg-[#FCCC0A] text-[#111111] font-black text-xs flex items-center justify-center">TS</span>
+          <div>
+            <div class="text-base sm:text-lg font-black tracking-tight leading-none">Train Station</div>
+            <div class="text-[10px] font-bold uppercase tracking-[0.1em] text-white/70 mt-1">Trackside Telemetry Logger</div>
           </div>
-        </div>
-
-        <!-- Right: Back to Hub Button -->
-        <a id="backToHubBtn" href="index.html"
-           class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#111111] bg-[#FCCC0A] hover:bg-[#ffe047] px-3.5 py-1.5 rounded-md no-underline transition-colors">
-          <span>‹ Back to Hub</span>
+        </a>
+        <a href="index.html" onclick="document.getElementById('backToHubLink').click(); return false;"
+           class="bg-white/10 hover:bg-white hover:text-[#111111] text-white text-xs font-bold uppercase tracking-wider px-3 py-2 rounded-xs border border-white/25 transition-colors">
+          ‹ Back to Hub
         </a>
       </div>
     </div>
   </header>
 
-  <!-- ========================================================================
-       2. MAIN LOGGER CONTAINER
-       ======================================================================== -->
-  <main class="relative z-10 max-w-[680px] mx-auto px-4 sm:px-6 pt-7 sm:pt-10 pb-12 space-y-6">
-    <!-- Page Title Header -->
+  <main class="flex-1 max-w-[760px] w-full mx-auto px-4 sm:px-6 py-7 space-y-6">
+    <!-- Station Title Header -->
     <div class="space-y-1.5">
       <div class="inline-flex items-center gap-2 bg-[#111111] text-white text-[10px] font-extrabold uppercase tracking-[0.12em] px-2.5 py-1 rounded-xs">
         <span class="w-1.5 h-1.5 rounded-full bg-[#FCCC0A]"></span>
-        <span id="loggerContextBadge">Amanda · Chicago Sub-4</span>
+        <span id="loggerRunnerEyebrow">Amanda · Chicago Sub-4</span>
       </div>
-      <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-[#111111]">
-        Log Progress
-      </h1>
-      <p id="loggerContextSubtitle" class="text-xs sm:text-sm text-[#425466]">
-        Record workouts, update race registration statuses, and manage Chicago Marathon bib details.
+      <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-[#111111]">Log Progress</h1>
+      <p id="loggerRunnerSubtitle" class="text-xs sm:text-sm text-[#425466]">
+        Record workouts, update race registration statuses, and manage Chicago Sub-4 details.
       </p>
     </div>
 
-    <!-- Main Station Card -->
     <div class="station-card">
-      <!-- Gold & Blue Accent Stripe -->
-      <div class="h-2.5 w-full flex" aria-hidden="true">
+      <div class="h-1.5 flex w-full">
         <div class="w-2/3 bg-[#FCCC0A]"></div>
         <div class="w-1/3 bg-[#0039A6]"></div>
       </div>
 
-      <div class="p-5 sm:p-7 space-y-6">
-
-        <!-- STEP 1: PASSCODE GATE (Must unlock before logging stats) -->
-        <form id="pinGateSection" onsubmit="unlockLogger(event)" class="space-y-5">
-          <div class="flex items-start justify-between gap-3">
-            <div class="space-y-1">
-              <div class="text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#0039A6]">
-                Authorized Personnel Only
-              </div>
-              <h2 class="text-lg sm:text-xl font-extrabold tracking-tight text-[#111111]">
-                Unlock Telemetry Logger
-              </h2>
-              <p class="text-xs text-[#425466] leading-relaxed">
-                Enter your runner PIN to log runs, edit workouts, or update race entries.
-              </p>
-            </div>
-
-            <!-- Lock Vector Badge -->
-            <div class="w-10 h-10 rounded-full bg-[#111111] text-white flex items-center justify-center shrink-0"
-                 title="Logger Locked" aria-label="Logger Locked">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
-                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-              </svg>
-            </div>
+      <div class="p-5 sm:p-6">
+        <!-- STEP 1: FALLBACK PIN GATE (Shown only if not already signed in via Supabase Auth) -->
+        <div id="pinGateSection" class="space-y-4">
+          <div class="space-y-1">
+            <div class="text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#0039A6]">Operator Verification</div>
+            <h2 class="text-lg font-black text-[#111111]">Enter Logger Passcode</h2>
+            <p class="text-xs text-[#425466]">
+              Sign in on the main Station Hub or enter the runner PIN below to unlock workout and race logging.
+            </p>
           </div>
+          <form onsubmit="unlockLoggerWithPin(event)" class="flex flex-col sm:flex-row gap-2.5">
+            <input type="password" id="runnerPinInput" placeholder="Enter PIN (e.g. 2027)" required
+                   class="flex-1 bg-[#F7F8F9] border-2 border-[#111111]/20 rounded-md px-3.5 py-2.5 text-sm font-bold text-[#111111] focus:outline-none focus:bg-white focus:border-[#111111]" />
+            <button type="submit"
+                    class="bg-[#111111] hover:bg-[#262626] text-white text-xs font-bold uppercase tracking-wider px-5 py-2.5 rounded-md cursor-pointer">
+              Unlock Logger ›
+            </button>
+          </form>
+          <div id="pinGateStatus" class="hidden text-xs font-medium text-[#EE352E]"></div>
+        </div>
 
-          <div>
-            <label for="runnerPinInput" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1.5">
-              Runner Passcode (PIN)
-            </label>
-            <input type="password" id="runnerPinInput" required placeholder="Enter runner PIN"
-                   class="w-full bg-[#F7F8F9] border-2 border-[#111111]/20 rounded-md px-3.5 py-2.5 text-base sm:text-sm font-medium text-[#111111] tracking-wider focus:outline-none focus:bg-white focus:border-[#111111]" />
-          </div>
-
-          <button type="submit" id="btnUnlockLogger"
-                  class="station-arrow-btn w-full bg-[#111111] hover:bg-[#262626] text-white text-xs sm:text-sm font-bold uppercase tracking-wider py-3.5 px-4 rounded-md shadow-xs transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer">
-            <span>Unlock Logger</span>
-            <span class="arrow-icon text-[#FCCC0A]">›</span>
-          </button>
-
-          <!-- Inline Status Feedback -->
-          <div id="pinGateStatus" class="hidden text-xs rounded-md p-3 border font-medium"></div>
-        </form>
-
-        <!-- STEP 2: UNLOCKED LOGGER (Hidden until valid passcode is entered) -->
+        <!-- STEP 2: UNLOCKED LOGGER (Hidden until valid passcode or active Supabase session) -->
         <div id="unlockedLoggerSection" class="hidden space-y-6">
           <div class="flex items-center justify-between border-b-[1.5px] border-[#111111] pb-3.5">
             <span class="inline-flex items-center gap-1.5 bg-[#00933C]/12 border-[1.5px] border-[#111111] text-[#111111] text-[10px] font-extrabold uppercase tracking-[0.08em] px-2.5 py-1 rounded-xs">
               <span class="w-2 h-2 rounded-full bg-[#00933C] shrink-0"></span>
-              <span>Active Session · Unlocked</span>
+              <span id="unlockedSessionLabel">Active Session · Unlocked</span>
             </span>
 
             <!-- Lock Session Button (Icon Only) -->
             <button type="button" onclick="lockLogger()"
-                    title="Lock Logger" aria-label="Lock Logger"
-                    class="w-8 h-8 rounded-full bg-[#F7F8F9] hover:bg-[#111111] text-[#111111] hover:text-white border-[1.5px] border-[#111111] inline-flex items-center justify-center transition-colors cursor-pointer">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4" aria-hidden="true">
-                <path d="M14.5 1A4.5 4.5 0 0010 5.5V9H3a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2h-1.5V5.5a3 3 0 116 0v2.75a.75.75 0 001.5 0V5.5A4.5 4.5 0 0014.5 1z" />
-              </svg>
-            </button>
-          </div>
-
-          <!-- 3-Tab Segmented Switcher -->
-          <div class="grid grid-cols-3 bg-[#F7F8F9] p-1 rounded-md border-[1.5px] border-[#111111] gap-1" role="tablist">
-            <button type="button" id="tabBtnRun" onclick="switchLoggerTab('run')"
-                    class="bg-[#111111] text-white text-xs font-bold uppercase tracking-wider py-2 px-2 rounded-xs transition-all cursor-pointer">
-              + Log Run
-            </button>
-            <button type="button" id="tabBtnRace" onclick="switchLoggerTab('race')"
-                    class="text-[#425466] hover:text-[#111111] text-xs font-bold uppercase tracking-wider py-2 px-2 rounded-xs transition-all cursor-pointer">
-              Races &amp; Status
-            </button>
-            <button type="button" id="tabBtnGoal" onclick="switchLoggerTab('goal')"
-                    class="text-[#425466] hover:text-[#111111] text-xs font-bold uppercase tracking-wider py-2 px-2 rounded-xs transition-all cursor-pointer">
-              Goal &amp; Bib
-            </button>
-          </div>
-
-          <!-- ====================================================================
-               PANEL 1: LOG OR EDIT A TRAINING RUN
-               ==================================================================== -->
-          <div id="panelRun" class="space-y-6">
-            <form onsubmit="submitRunLog(event)" class="space-y-4">
-              <!-- Active Edit Mode Banner -->
-              <div id="editRunBanner" class="hidden items-center justify-between gap-2 bg-[#FCCC0A]/25 border-[1.5px] border-[#111111] text-[#111111] px-3.5 py-2.5 rounded-md text-xs">
-                <span class="font-extrabold truncate" id="editRunBannerText">Editing Past Run</span>
-                <div class="flex items-center gap-2.5 shrink-0">
-                  <button type="button" id="btnDeleteRun" onclick="handleDeleteRunClick()"
-                          class="font-bold uppercase tracking-wider text-[11px] text-[#EE352E] hover:text-white bg-white hover:bg-[#EE352E] border border-[#EE352E] px-2 py-0.5 rounded-xs transition-colors cursor-pointer">
-                    Delete
-                  </button>
-                  <button type="button" onclick="cancelEditRun()"
-                          class="font-bold underline hover:text-[#0039A6] cursor-pointer">
-                    Cancel
-                  </button>
-                </div>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div class="min-w-0 overflow-hidden">
-                  <label for="runDate" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Run Date</label>
-                  <input type="date" id="runDate" required
-                         class="appearance-none block w-full min-w-0 max-w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2.5 text-base sm:text-sm font-medium text-[#111111] focus:outline-none focus:bg-white focus:border-[#111111]" />
-                </div>
-
-                <div class="min-w-0">
-                  <label for="runType" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Workout Type</label>
-                  <select id="runType"
-                          class="w-full min-w-0 max-w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2.5 text-base sm:text-sm font-semibold text-[#111111] focus:outline-none focus:bg-white focus:border-[#111111]">
-                    <option value="Easy Run">Easy Run (EZ)</option>
-                    <option value="Long Run">Long Run (LR)</option>
-                    <option value="Tempo / Threshold">Tempo / Threshold (SP)</option>
-                    <option value="Speedwork">Speedwork / Intervals (SP)</option>
-                    <option value="Recovery Run">Recovery Run (EZ)</option>
-                    <option value="Race">Race (R)</option>
-                  </select>
-                </div>
-              </div>
-
-              <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
-                <div class="min-w-0">
-                  <label for="runDistance" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Distance (mi)</label>
-                  <input type="number" id="runDistance" step="0.01" min="0.1" max="100" required placeholder="8.5"
-                         oninput="handleMetricInput('distance')"
-                         class="w-full min-w-0 bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-2.5 sm:px-3 py-2.5 text-base sm:text-sm font-bold text-[#111111] tabular-nums focus:outline-none focus:bg-white focus:border-[#111111]" />
-                </div>
-
-                <div class="min-w-0">
-                  <label for="runDuration" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">
-                    Time <span class="text-[#697386] font-normal lowercase hidden sm:inline">(opt)</span>
-                  </label>
-                  <input type="text" id="runDuration" placeholder="1:16:30"
-                         oninput="handleMetricInput('duration')"
-                         class="w-full min-w-0 bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-2.5 sm:px-3 py-2.5 text-base sm:text-sm font-bold text-[#111111] tabular-nums focus:outline-none focus:bg-white focus:border-[#111111]" />
-                </div>
-
-                <div class="min-w-0">
-                  <label for="runPace" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Avg Pace</label>
-                  <input type="text" id="runPace" required placeholder="9:00"
-                         oninput="handleMetricInput('pace')"
-                         class="w-full min-w-0 bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-2.5 sm:px-3 py-2.5 text-base sm:text-sm font-bold text-[#111111] tabular-nums focus:outline-none focus:bg-white focus:border-[#111111]" />
-                </div>
-              </div>
-              <p class="text-[11px] text-[#697386] -mt-2">
-                Enter <strong class="font-bold text-[#111111]">Distance + Total Time</strong> to auto-calculate Avg Pace (or vice versa).
-              </p>
-
-              <div>
-                <label for="runTitle" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">
-                  Workout Title <span class="text-[#697386] font-normal lowercase">(optional)</span>
-                </label>
-                <input type="text" id="runTitle" placeholder="e.g. Sunday Lakefront Long Run"
-                       class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2.5 text-base sm:text-sm text-[#111111] focus:outline-none focus:bg-white focus:border-[#111111]" />
-              </div>
-
-              <div>
-                <label for="runNotes" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">
-                  Notes <span class="text-[#697386] font-normal lowercase">(optional)</span>
-                </label>
-                <input type="text" id="runNotes" placeholder="e.g. Felt strong through mile 8, negative split"
-                       class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2.5 text-base sm:text-sm text-[#111111] focus:outline-none focus:bg-white focus:border-[#111111]" />
-              </div>
-
-              <button type="submit" id="btnSubmitRun"
-                      class="station-arrow-btn w-full bg-[#111111] hover:bg-[#262626] text-white text-xs sm:text-sm font-bold uppercase tracking-wider py-3.5 px-4 rounded-md shadow-xs transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer">
-                <span>Save Run to Training Log</span>
-                <span class="arrow-icon text-[#FCCC0A]">›</span>
-              </button>
-            </form>
-
-            <!-- Past Runs List (Tap Edit to Modify Any Logged Workout) -->
-            <div class="pt-5 border-t border-[#111111]/12 space-y-2.5">
-              <div class="flex items-center justify-between">
-                <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#111111]">
-                  Past Logged Runs
-                </span>
-                <span class="text-[11px] font-semibold text-[#697386]">Share, edit, or delete</span>
-              </div>
-              <div id="pastRunsManageList" class="divide-y divide-[#111111]/10 border-t border-b border-[#111111]/12 tabular-nums">
-                <div class="py-3 text-xs text-[#697386]">Loading past runs...</div>
-              </div>
-            </div>
-          </div>
-
-          <!-- ====================================================================
-               PANEL 2: UPDATE RACE STATUS OR ADD NEW RACE
-               ==================================================================== -->
-          <div id="panelRace" class="hidden space-y-6">
-            <form onsubmit="submitRaceUpdate(event)" class="space-y-4">
-              <div class="flex items-center justify-between gap-2 text-xs">
-                <div class="flex items-center gap-2">
-                  <button type="button" id="raceModeAddBtn" onclick="setRaceMode('add')"
-                          class="font-bold uppercase tracking-wider text-[11px] text-[#111111] bg-[#FCCC0A] border border-[#111111] px-3 py-1.5 rounded-xs cursor-pointer">
-                    + Add New Race
-                  </button>
-                  <button type="button" id="raceModeUpdateBtn" onclick="setRaceMode('update')"
-                          class="font-bold uppercase tracking-wider text-[11px] text-[#425466] hover:text-[#111111] bg-[#F7F8F9] border border-[#111111]/20 px-3 py-1.5 rounded-xs cursor-pointer">
-                    Edit Existing Race
-                  </button>
-                </div>
-              </div>
-
-              <!-- Active Edit Race Banner -->
-              <div id="editRaceBanner" class="hidden items-center justify-between gap-2 bg-[#FCCC0A]/25 border-[1.5px] border-[#111111] text-[#111111] px-3.5 py-2.5 rounded-md text-xs">
-                <span class="font-extrabold truncate" id="editRaceBannerText">Editing Race</span>
-                <button type="button" onclick="setRaceMode('add')"
-                        class="font-bold underline hover:text-[#0039A6] shrink-0 cursor-pointer">
-                  Cancel
-                </button>
-              </div>
-
-              <!-- Mode A: Existing Race Dropdown + Editable Details -->
-              <div id="existingRaceFields" class="hidden space-y-4">
-                <div>
-                  <label for="existingRaceSelect" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Select Race to Edit</label>
-                  <select id="existingRaceSelect" onchange="populateExistingRaceForm()"
-                          class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2.5 text-base sm:text-sm font-semibold text-[#111111] focus:outline-none focus:bg-white focus:border-[#111111]">
-                    <option value="0">Bank of America Chicago Marathon (Goal Race)</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label for="editRaceName" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Race Event Name</label>
-                  <input type="text" id="editRaceName" placeholder="e.g. runDisney Springtime Surprise 10K"
-                         class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2.5 text-base sm:text-sm font-semibold text-[#111111] focus:outline-none focus:bg-white focus:border-[#111111]" />
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                  <div>
-                    <label for="editRaceDate" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Race Date</label>
-                    <input type="text" id="editRaceDate" placeholder="e.g. Apr 10, 2027"
-                           class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2.5 text-base sm:text-sm text-[#111111] focus:outline-none focus:bg-white focus:border-[#111111]" />
-                  </div>
-
-                  <div>
-                    <label for="editRaceDistance" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Distance</label>
-                    <select id="editRaceDistance" onchange="toggleCustomRaceDistance('edit')"
-                            class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2.5 text-base sm:text-sm font-semibold text-[#111111] focus:outline-none focus:bg-white focus:border-[#111111]">
-                      <option value="26.2 mi">Marathon (26.2 mi)</option>
-                      <option value="13.1 mi">Half Marathon (13.1 mi)</option>
-                      <option value="10 mi">10 Mile (10 mi)</option>
-                      <option value="6.2 mi">10K (6.2 mi)</option>
-                      <option value="3.1 mi">5K (3.1 mi)</option>
-                      <option value="Other">Other / Run Club</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div id="editCustomDistanceWrap" class="hidden">
-                  <label for="editCustomDistanceInput" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">
-                    Custom Distance / Event Tag <span class="text-[#697386] font-normal lowercase">(opt)</span>
-                  </label>
-                  <input type="text" id="editCustomDistanceInput" placeholder="e.g. 8K, 15K, or Run Club Time Trial"
-                         class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2.5 text-base sm:text-sm text-[#111111] focus:outline-none focus:bg-white focus:border-[#111111]" />
-                </div>
-              </div>
-
-              <!-- Mode B: Add New Race -->
-              <div id="newRaceFields" class="space-y-3.5">
-                <div>
-                  <label for="newRaceName" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Race Event Name</label>
-                  <input type="text" id="newRaceName" placeholder="e.g. NYRR Bronx 10 Mile"
-                         class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2.5 text-base sm:text-sm text-[#111111] focus:outline-none focus:bg-white focus:border-[#111111]" />
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                  <div>
-                    <label for="newRaceDate" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Race Date</label>
-                    <input type="text" id="newRaceDate" placeholder="e.g. Sep 19, 2027"
-                           class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2.5 text-base sm:text-sm text-[#111111] focus:outline-none focus:bg-white focus:border-[#111111]" />
-                  </div>
-
-                  <div>
-                    <label for="newRaceDistance" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Distance</label>
-                    <select id="newRaceDistance" onchange="toggleCustomRaceDistance('new')"
-                            class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2.5 text-base sm:text-sm font-semibold text-[#111111] focus:outline-none focus:bg-white focus:border-[#111111]">
-                      <option value="26.2 mi">Marathon (26.2 mi)</option>
-                      <option value="13.1 mi">Half Marathon (13.1 mi)</option>
-                      <option value="10 mi">10 Mile (10 mi)</option>
-                      <option value="6.2 mi">10K (6.2 mi)</option>
-                      <option value="3.1 mi">5K (3.1 mi)</option>
-                      <option value="Other">Other / Run Club</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div id="newCustomDistanceWrap" class="hidden">
-                  <label for="newCustomDistanceInput" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">
-                    Custom Distance / Event Tag <span class="text-[#697386] font-normal lowercase">(opt)</span>
-                  </label>
-                  <input type="text" id="newCustomDistanceInput" placeholder="e.g. 8K, 15K, or Run Club Time Trial"
-                         class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2.5 text-base sm:text-sm text-[#111111] focus:outline-none focus:bg-white focus:border-[#111111]" />
-                </div>
-              </div>
-
-              <!-- Shared Race Status Dropdown & Goal/Result Time -->
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div>
-                  <label for="raceStatusSelect" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Service / Entry Status</label>
-                  <select id="raceStatusSelect"
-                          class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2.5 text-base sm:text-sm font-bold text-[#111111] focus:outline-none focus:bg-white focus:border-[#111111]">
-                    <option value="Interested">Registered</option>
-                     <option value="Training">Training</option>
-                    <option value="Admittance Pending">Waiting for Lottery</option>
-                     <option value="Run Club / RSVP'd">Run Club / RSVP'd</option>
-                    <option value="Completed">Completed (Move to Past PRs)</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label for="raceGoalTime" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">
-                    Goal / Official Time <span class="text-[#697386] font-normal lowercase">(opt)</span>
-                  </label>
-                  <input type="text" id="raceGoalTime" placeholder="e.g. 1:48:30"
-                         class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2.5 text-base sm:text-sm font-bold text-[#111111] tabular-nums focus:outline-none focus:bg-white focus:border-[#111111]" />
-                </div>
-              </div>
-
-              <button type="submit" id="btnSubmitRace"
-                      class="station-arrow-btn w-full bg-[#111111] hover:bg-[#262626] text-white text-xs sm:text-sm font-bold uppercase tracking-wider py-3.5 px-4 rounded-md shadow-xs transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer">
-                <span>Add Race to Schedule</span>
-                <span class="arrow-icon text-[#FCCC0A]">›</span>
-              </button>
-            </form>
-
-            <!-- Scheduled & Past Races List (Tap Edit or Delete Any Race) -->
-            <div class="pt-5 border-t border-[#111111]/12 space-y-2.5">
-              <div class="flex items-center justify-between">
-                <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#111111]">
-                  Scheduled &amp; Past Races
-                </span>
-                <span class="text-[11px] font-semibold text-[#697386]">Edit or delete</span>
-              </div>
-              <div id="racesManageList" class="divide-y divide-[#111111]/10 border-t border-b border-[#111111]/12 tabular-nums">
-                <div class="py-3 text-xs text-[#697386]">Loading races...</div>
-              </div>
-            </div>
-          </div>
-
-          <!-- ====================================================================
-               PANEL 3: UPDATE GOAL, BIB, LOTTERY & BUILD TARGET
-               ==================================================================== -->
-          <div id="panelGoal" class="hidden space-y-6">
-            <form onsubmit="submitGoalUpdate(event)" class="space-y-4">
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div>
-                  <label for="goalEntryStatus" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Entry Status</label>
-                  <select id="goalEntryStatus"
-                          class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2.5 text-base sm:text-sm font-semibold text-[#111111] focus:outline-none focus:bg-white focus:border-[#111111]">
-                    <option value="Waiting for Lottery">Waiting for Lottery</option>
-                    <option value="Registered · Confirmed">Registered · Confirmed</option>
-                    <option value="Charity Entry Confirmed">Charity Entry Confirmed</option>
-                    <option value="Time Qualifier Confirmed">Time Qualifier Confirmed</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label for="goalBibNumber" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Bib Number</label>
-                  <input type="text" id="goalBibNumber" placeholder="e.g. 24819 or TBD"
-                         class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2.5 text-base sm:text-sm font-bold text-[#111111] tabular-nums focus:outline-none focus:bg-white focus:border-[#111111]" />
-                </div>
-              </div>
-
-              <div class="grid grid-cols-2 gap-3.5">
-                <div>
-                  <label for="goalProjectedTime" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Projected Finish</label>
-                  <input type="text" id="goalProjectedTime" placeholder="e.g. 3:57:30"
-                         class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2.5 text-base sm:text-sm font-bold text-[#111111] tabular-nums focus:outline-none focus:bg-white focus:border-[#111111]" />
-                </div>
-
-                <div>
-                  <label for="goalTargetMiles" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Build Target (mi)</label>
-                  <input type="number" id="goalTargetMiles" placeholder="e.g. 680"
-                         class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2.5 text-base sm:text-sm font-bold text-[#111111] tabular-nums focus:outline-none focus:bg-white focus:border-[#111111]" />
-                </div>
-              </div>
-
-              <button type="submit" id="btnSubmitGoal"
-                      class="station-arrow-btn w-full bg-[#111111] hover:bg-[#262626] text-white text-xs sm:text-sm font-bold uppercase tracking-wider py-3.5 px-4 rounded-md shadow-xs transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer">
-                <span>Update Goal &amp; Bib</span>
-                <span class="arrow-icon text-[#FCCC0A]">›</span>
-              </button>
-            </form>
-
-            <!-- Current Goal & Bib Summary List -->
-            <div class="pt-5 border-t border-[#111111]/12 space-y-2.5">
-              <div class="flex items-center justify-between">
-                <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#111111]">
-                  Current Goal &amp; Bib Profile
-                </span>
-                <span class="text-[11px] font-semibold text-[#697386]">Live telemetry</span>
-              </div>
-              <div id="goalSummaryList" class="divide-y divide-[#111111]/10 border-t border-b border-[#111111]/12 tabular-nums">
-                <div class="py-3 text-xs text-[#697386]">Loading goal &amp; bib details...</div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Recent Submissions Feed (Session Confirmation) -->
-          <div id="recentSubmissionsCard" class="hidden bg-[#00933C]/10 border-[1.5px] border-[#111111] rounded-xs p-3.5 space-y-2 transition-opacity duration-300">
-            <div class="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.08em] text-[#111111]">
-              <span class="w-4 h-4 rounded-full bg-[#00933C] text-white inline-flex items-center justify-center shrink-0" aria-hidden="true">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="w-2.5 h-2.5">
-                  <polyline points="20 6 9 17 4 12" />
-                </svg>
-              </span>
-              <span>Synced This Session</span>
-            </div>
-            <ul id="recentSubmissionsList" class="space-y-1 text-xs font-semibold text-[#111111] tabular-nums"></ul>
-          </div>
-        </div>
-
-      </div>
-    </div>
-  </main>
-
-  <!-- Footer -->
-  <footer class="border-t border-[#111111]/12 bg-white py-6 px-4 sm:px-6">
-    <div class="max-w-[680px] mx-auto space-y-3 text-xs text-[#697386]">
-      <div class="flex items-center justify-between gap-3">
-        <div class="flex items-center gap-2 font-bold text-[#111111]">
-          <span class="w-2 h-2 rounded-full bg-[#00933C]"></span>
-          <span>Train Station · Live Telemetry Hub</span>
-        </div>
-        <a id="footerMainStationLink" href="index.html" class="font-bold text-[#111111] hover:text-[#0039A6] no-underline">Main Station ›</a>
-      </div>
-      <div class="pt-3 border-t border-[#111111]/10 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#697386]">
-        <span>&copy; 2026 Train Station &middot; cooltapes. All Rights Reserved.</span>
-        <span>Proprietary concept, design system, and software architecture.</span>
-      </div>
-    </div>
-  </footer>
-
-  <!-- ========================================================================
-       WORKOUT INSTAGRAM STORY PREVIEW MODAL (9:16 · 1080x1920)
-       ======================================================================== -->
-  <div id="workoutStoryModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-    <div class="station-card w-full max-w-[380px] my-auto">
-      <div class="h-2 w-full flex">
-        <div class="w-2/3 bg-[#FCCC0A]"></div>
-        <div class="w-1/3 bg-[#0039A6]"></div>
-      </div>
-
-      <div class="p-5 space-y-4">
-        <div class="flex items-start justify-between gap-3">
-          <div>
-            <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#0039A6]">9:16 Workout Card</div>
-            <h3 class="text-lg font-black text-[#111111]">Share Run to Story</h3>
-          </div>
-          <button type="button" onclick="closeWorkoutStoryModal()" class="text-xs font-bold text-[#697386] hover:text-[#111111] px-2 py-1 cursor-pointer">✕</button>
-        </div>
-
-        <div class="bg-[#E5E7EB] p-2.5 rounded-lg border border-[#111111]/15 flex items-center justify-center">
-          <img id="workoutStoryPreviewImg" alt="Workout Story Preview"
-               class="w-full max-w-[215px] aspect-[9/16] rounded-md shadow-lg border border-[#111111]/20 object-cover bg-[#111111]" />
-        </div>
-
-        <div class="space-y-2">
-          <button type="button" onclick="shareWorkoutStory()"
-                  class="station-arrow-btn w-full bg-[#111111] hover:bg-[#262626] text-white text-xs font-bold uppercase tracking-wider py-3 px-4 rounded-md transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer">
-            <span>Share to Story / Save Image</span>
-            <span class="arrow-icon text-[#FCCC0A]">›</span>
-          </button>
-          <p class="text-[11px] text-center text-[#697386]">
-            On mobile, tap <strong class="text-[#111111]">Instagram → Stories</strong> in your share sheet.
-          </p>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const SUPABASE_URL = "https://mipvxcplofwgqzviskcj.supabase.co";
-    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_qUJQwK_f0f02v_TfVUjY3w_IB86tbtn";
-    const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null;
-
-    let activeRunnerSlug = "amanda";
-    let currentRaceMode = "add";
-    let verifiedPin = "";
-    let loadedTrainingRuns = [];
-    let loadedRacesList = [];
-    let loadedProfileData = null;
-    let editingRunRowIndex = null;
-    let editingRaceId = null;
-    let confirmDeletePending = false;
-    let pendingDeleteRowIdx = null;
-    let pendingDeleteRaceId = null;
-    let lastEditedMetric = "pace";
-    let workoutStoryBlob = null;
-
-    function escapeHTML(str) {
-      return String(str == null ? "" : str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
-
-    function getCustomRunnersMap() {
-      try {
-        return JSON.parse(localStorage.getItem("train_station_custom_runners") || "{}");
-      } catch (e) {
-        return {};
-      }
-    }
-
-    function saveCustomRunnerData(slug, dataObj) {
-      const map = getCustomRunnersMap();
-      map[slug] = dataObj;
-      localStorage.setItem("train_station_custom_runners", JSON.stringify(map));
-    }
-
+<!-- ... existing code ... -->
     function getActiveRunnerMeta() {
       const customMap = getCustomRunnersMap();
       if (customMap[activeRunnerSlug] && customMap[activeRunnerSlug].profile) {
@@ -696,6 +150,15 @@
           Runner_PIN: "2027"
         };
       }
+      if (activeRunnerSlug === "david") {
+        return {
+          Runner_Slug: "david",
+          Runner_Name: "David",
+          Route_Badge: "Brooklyn Half Build",
+          Goal_Time: "1:45:00",
+          Runner_PIN: "2027"
+        };
+      }
       return {
         Runner_Slug: "amanda",
         Runner_Name: "Amanda",
@@ -705,1216 +168,58 @@
       };
     }
 
-    function showToast(msg, isError = false) {
-      const toast = document.getElementById("toast");
-      const dot = document.getElementById("toastDot");
-      document.getElementById("toastMessage").textContent = msg;
-      dot.className = isError
-        ? "w-2 h-2 rounded-full bg-[#EE352E] shrink-0"
-        : "w-2 h-2 rounded-full bg-[#FCCC0A] shrink-0";
-      toast.classList.remove("opacity-0", "translate-y-2");
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => {
-        toast.classList.add("opacity-0", "translate-y-2");
-      }, 3200);
-    }
-
-    function getTodayIsoDate() {
-      const d = new Date();
-      const yyyy = d.getFullYear();
-      const mm = String(d.getMonth() + 1).padStart(2, "0");
-      const dd = String(d.getDate()).padStart(2, "0");
-      return `${yyyy}-${mm}-${dd}`;
-    }
-
-    function formatDisplayDate(isoStr) {
-      if (!isoStr) return "";
-      const parts = isoStr.split("-");
-      if (parts.length !== 3) return isoStr;
-      const dateObj = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-      return dateObj.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-    }
-
-    function parseRunDateTimestamp(dateStr) {
-      if (!dateStr) return 0;
-      const clean = String(dateStr).trim();
-      if (/^\d{4}-\d{2}-\d{2}/.test(clean)) {
-        const ts = Date.parse(clean);
-        return isNaN(ts) ? 0 : ts;
-      }
-      const now = new Date();
-      const parsed = Date.parse(`${clean}, ${now.getFullYear()}`);
-      if (isNaN(parsed)) return 0;
-      const twoMonthsAhead = now.getTime() + 60 * 24 * 60 * 60 * 1000;
-      if (parsed > twoMonthsAhead) {
-        return Date.parse(`${clean}, ${now.getFullYear() - 1}`);
-      }
-      return parsed;
-    }
-
-    function sortRunsNewestFirst(runs) {
-      return [...runs].sort((a, b) => {
-        const diff = parseRunDateTimestamp(b.Date) - parseRunDateTimestamp(a.Date);
-        if (diff !== 0) return diff;
-        const idA = Number(a._rowIndex) || 0;
-        const idB = Number(b._rowIndex) || 0;
-        return idB - idA;
-      });
-    }
-
-    /* ========================================================================
-       PASSCODE GATE & SESSION CONTROLS (SUPABASE PIN VERIFICATION)
-       ======================================================================== */
-    async function unlockLogger(e) {
-      e.preventDefault();
-      const pinInput = document.getElementById("runnerPinInput");
-      const btn = document.getElementById("btnUnlockLogger");
-      const statusBox = document.getElementById("pinGateStatus");
-      const pin = pinInput.value.trim();
-      if (!pin) return;
-
-      btn.disabled = true;
-      btn.querySelector("span").textContent = "Verifying...";
-      statusBox.classList.add("hidden");
-
-      try {
-        const meta = getActiveRunnerMeta();
-        let expectedPin = meta.Runner_PIN || "2027";
-
-        if (sb) {
-          const { data } = await sb
-            .from("profiles")
-            .select("runner_pin")
-            .eq("runner_slug", activeRunnerSlug)
-            .maybeSingle();
-          if (data && data.runner_pin) {
-            expectedPin = String(data.runner_pin).trim();
-          }
-        }
-
-        if (pin === expectedPin) {
-          verifiedPin = pin;
-          sessionStorage.setItem("train_station_runner_pin", pin);
-          document.getElementById("pinGateSection").classList.add("hidden");
-          document.getElementById("unlockedLoggerSection").classList.remove("hidden");
-          loadSheetDataIntoLogger();
-          return;
-        }
-
-        statusBox.textContent = "Incorrect Runner PIN.";
-        statusBox.className = "text-xs rounded-md p-3 border font-medium bg-[#EE352E]/10 border-[#EE352E] text-[#EE352E]";
-        statusBox.classList.remove("hidden");
-      } catch (err) {
-        statusBox.textContent = "Unable to verify PIN right now.";
-        statusBox.className = "text-xs rounded-md p-3 border font-medium bg-[#EE352E]/10 border-[#EE352E] text-[#EE352E]";
-        statusBox.classList.remove("hidden");
-      } finally {
-        btn.disabled = false;
-        btn.querySelector("span").textContent = "Unlock Logger";
-      }
+    function formatOperatorDisplay(email) {
+      const clean = String(email || "").trim().toLowerCase();
+      if (!clean) return "";
+      if (clean.startsWith("kayanne")) return "Kayanne";
+      if (clean.startsWith("carissa")) return "Carissa";
+      const prefix = clean.split("@")[0] || "";
+      return prefix ? prefix.charAt(0).toUpperCase() + prefix.slice(1) : "";
     }
 
     function lockLogger() {
       verifiedPin = "";
       sessionStorage.removeItem("train_station_runner_pin");
-      document.getElementById("runnerPinInput").value = "";
       document.getElementById("unlockedLoggerSection").classList.add("hidden");
       document.getElementById("pinGateSection").classList.remove("hidden");
+      const pinInput = document.getElementById("runnerPinInput");
+      if (pinInput) pinInput.value = "";
       showToast("Logger locked");
     }
 
-    function switchLoggerTab(tab) {
-      const panels = { run: "panelRun", race: "panelRace", goal: "panelGoal" };
-      const buttons = { run: "tabBtnRun", race: "tabBtnRace", goal: "tabBtnGoal" };
-
-      Object.keys(panels).forEach((key) => {
-        const isActive = key === tab;
-        document.getElementById(panels[key]).classList.toggle("hidden", !isActive);
-        document.getElementById(buttons[key]).className = isActive
-          ? "bg-[#111111] text-white text-xs font-bold uppercase tracking-wider py-2 px-2 rounded-xs transition-all cursor-pointer"
-          : "text-[#425466] hover:text-[#111111] text-xs font-bold uppercase tracking-wider py-2 px-2 rounded-xs transition-all cursor-pointer";
-      });
-    }
-
-    function setRaceMode(mode) {
-      currentRaceMode = mode;
-      const isUpdate = mode === "update";
-      document.getElementById("existingRaceFields").classList.toggle("hidden", !isUpdate);
-      document.getElementById("newRaceFields").classList.toggle("hidden", isUpdate);
-
-      const banner = document.getElementById("editRaceBanner");
-      if (isUpdate) {
-        banner.classList.remove("hidden");
-        banner.classList.add("flex");
-      } else {
-        editingRaceId = null;
-        banner.classList.add("hidden");
-        banner.classList.remove("flex");
-        document.getElementById("raceStatusSelect").value = "Registered";
-        document.getElementById("raceGoalTime").value = "";
-      }
-
-      document.getElementById("raceModeUpdateBtn").className = isUpdate
-        ? "font-bold uppercase tracking-wider text-[11px] text-[#111111] bg-[#FCCC0A] border border-[#111111] px-3 py-1.5 rounded-xs cursor-pointer"
-        : "font-bold uppercase tracking-wider text-[11px] text-[#425466] hover:text-[#111111] bg-[#F7F8F9] border border-[#111111]/20 px-3 py-1.5 rounded-xs cursor-pointer";
-
-      document.getElementById("raceModeAddBtn").className = !isUpdate
-        ? "font-bold uppercase tracking-wider text-[11px] text-[#111111] bg-[#FCCC0A] border border-[#111111] px-3 py-1.5 rounded-xs cursor-pointer"
-        : "font-bold uppercase tracking-wider text-[11px] text-[#425466] hover:text-[#111111] bg-[#F7F8F9] border border-[#111111]/20 px-3 py-1.5 rounded-xs cursor-pointer";
-
-      document.getElementById("btnSubmitRace").querySelector("span").textContent = isUpdate
-        ? "Save Race Update"
-        : "Add Race to Schedule";
-
-      if (isUpdate) {
-        populateExistingRaceForm();
-      }
-      renderRacesManageList();
-    }
-
-    function parseDurationToSeconds(str) {
-      const clean = String(str || "").trim();
-      if (!clean) return NaN;
-      const parts = clean.split(":").map(Number);
-      if (parts.some((n) => isNaN(n) || n < 0)) return NaN;
-      if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
-      if (parts.length === 2) return parts[0] * 60 + parts[1];
-      if (parts.length === 1) return parts[0] * 60;
-      return NaN;
-    }
-
-    function formatSecondsToPace(totalSec) {
-      if (!isFinite(totalSec) || totalSec <= 0) return "";
-      const rounded = Math.round(totalSec);
-      const mins = Math.floor(rounded / 60);
-      const secs = String(rounded % 60).padStart(2, "0");
-      return `${mins}:${secs}`;
-    }
-
-    function formatSecondsToDuration(totalSec) {
-      if (!isFinite(totalSec) || totalSec <= 0) return "";
-      const rounded = Math.round(totalSec);
-      const hrs = Math.floor(rounded / 3600);
-      const mins = Math.floor((rounded % 3600) / 60);
-      const secs = String(rounded % 60).padStart(2, "0");
-      return hrs > 0
-        ? `${hrs}:${String(mins).padStart(2, "0")}:${secs}`
-        : `${mins}:${secs}`;
-    }
-
-    function handleMetricInput(changedField) {
-      if (changedField === "duration" || changedField === "pace") {
-        lastEditedMetric = changedField;
-      }
-      const dist = parseFloat(document.getElementById("runDistance").value);
-      const durInput = document.getElementById("runDuration");
-      const paceInput = document.getElementById("runPace");
-      if (isNaN(dist) || dist <= 0) return;
-
-      if (lastEditedMetric === "duration") {
-        const durSec = parseDurationToSeconds(durInput.value);
-        if (!isNaN(durSec) && durSec > 0) {
-          paceInput.value = formatSecondsToPace(durSec / dist);
-        }
-      } else if (lastEditedMetric === "pace") {
-        const paceSec = parseDurationToSeconds(paceInput.value.replace(/\/mi/i, ""));
-        if (!isNaN(paceSec) && paceSec > 0) {
-          durInput.value = formatSecondsToDuration(paceSec * dist);
-        }
-      }
-    }
-
-    async function recalculateSupabaseStats() {
-      if (!sb) return;
-      const { data: allRuns } = await sb
-        .from("workouts")
-        .select("distance_miles")
-        .eq("runner_slug", activeRunnerSlug);
-
-      if (!allRuns) return;
-      let totalMiles = 0;
-      let maxRun = 0;
-      allRuns.forEach((r) => {
-        const num = parseFloat(String(r.distance_miles || "0").replace(/[^0-9.]/g, ""));
-        if (!isNaN(num)) {
-          totalMiles += num;
-          if (num > maxRun) maxRun = num;
-        }
-      });
-
-      await sb
-        .from("profiles")
-        .update({
-          logged_miles: Math.round(totalMiles * 10) / 10,
-          longest_run: maxRun > 0 ? `${maxRun.toFixed(1)} mi` : "0.0 mi"
-        })
-        .eq("runner_slug", activeRunnerSlug);
-    }
-
-    async function loadSheetDataIntoLogger() {
-      const customMap = getCustomRunnersMap();
-      const localFallbackRuns = (customMap[activeRunnerSlug] && customMap[activeRunnerSlug].training)
-        || (activeRunnerSlug === "amanda" ? [
-          { _rowIndex: "local-1", Date: "Nov 29", Workout_Title: "Sunday Lakefront Long Run", Distance_Miles: "12.0 mi", Avg_Pace: "9:18 /mi", Workout_Type: "Long Run", Notes: "Negative split final 3 miles" },
-          { _rowIndex: "local-2", Date: "Nov 26", Workout_Title: "Prospect Park Tempo Loops", Distance_Miles: "7.5 mi", Avg_Pace: "8:42 /mi", Workout_Type: "Tempo / Threshold", Notes: "4x1 mile at threshold effort" },
-          { _rowIndex: "local-3", Date: "Nov 24", Workout_Title: "Hudson River Easy Shakeout", Distance_Miles: "6.0 mi", Avg_Pace: "9:35 /mi", Workout_Type: "Easy Run", Notes: "Conversational aerobic pace" },
-          { _rowIndex: "local-4", Date: "Nov 21", Workout_Title: "Central Park Loop", Distance_Miles: "10.0 mi", Avg_Pace: "9:22 /mi", Workout_Type: "Long Run", Notes: "Strong climb up Harlem Hill" }
-        ] : []);
-
-      if (!sb) {
-        loadedTrainingRuns = sortRunsNewestFirst(localFallbackRuns);
-        loadedProfileData = getActiveRunnerMeta();
-        renderPastRunsManageList();
-        renderRacesManageList();
-        renderGoalSummaryList();
-        return;
-      }
-
-      try {
-        const [profileRes, workoutsRes, racesRes] = await Promise.all([
-          sb.from("profiles").select("*").eq("runner_slug", activeRunnerSlug).maybeSingle(),
-          sb.from("workouts").select("*").eq("runner_slug", activeRunnerSlug).order("id", { ascending: false }),
-          sb.from("races").select("*").eq("runner_slug", activeRunnerSlug).order("id", { ascending: true })
-        ]);
-
-        if (workoutsRes.error) {
-          console.warn("Supabase workouts query error:", workoutsRes.error.message);
-          loadedTrainingRuns = sortRunsNewestFirst(localFallbackRuns);
-          renderPastRunsManageList();
-          renderRacesManageList();
-          showToast("Database table not found yet — run supabase_schema.sql in Supabase SQL Editor.", true);
-          return;
-        }
-
-        loadedTrainingRuns = sortRunsNewestFirst((workoutsRes.data || []).map((w) => ({
-          _rowIndex: w.id,
-          Date: w.run_date,
-          Workout_Title: w.workout_title,
-          Distance_Miles: w.distance_miles,
-          Avg_Pace: w.avg_pace,
-          Workout_Type: w.workout_type,
-          Notes: w.notes
-        })));
-        renderPastRunsManageList();
-
-        if (racesRes.data && racesRes.data.length) {
-          loadedRacesList = [...racesRes.data].sort((a, b) => {
-            const diff = parseRunDateTimestamp(b.race_date) - parseRunDateTimestamp(a.race_date);
-            if (diff !== 0) return diff;
-            return (Number(b.id) || 0) - (Number(a.id) || 0);
-          });
-          const raceSelect = document.getElementById("existingRaceSelect");
-          raceSelect.innerHTML = loadedRacesList
-            .map((r, idx) => `<option value="${idx}">${escapeHTML(r.event_name)}</option>`)
-            .join("");
-          if (currentRaceMode === "update") {
-            populateExistingRaceForm();
-          }
-        } else {
-          loadedRacesList = [];
-        }
-        renderRacesManageList();
-
-        if (profileRes.data) {
-          const p = profileRes.data;
-          loadedProfileData = p;
-          if (p.entry_status) document.getElementById("goalEntryStatus").value = p.entry_status;
-          if (p.bib_number) document.getElementById("goalBibNumber").value = p.bib_number;
-          if (p.projected_time) document.getElementById("goalProjectedTime").value = p.projected_time;
-          if (p.target_miles) document.getElementById("goalTargetMiles").value = p.target_miles;
-        } else {
-          loadedProfileData = getActiveRunnerMeta();
-        }
-        renderGoalSummaryList();
-      } catch (err) {
-        console.warn("Could not pre-populate Supabase data:", err);
-        loadedTrainingRuns = sortRunsNewestFirst(localFallbackRuns);
-        loadedProfileData = getActiveRunnerMeta();
-        renderPastRunsManageList();
-        renderRacesManageList();
-        renderGoalSummaryList();
-      }
-    }
-
-    function renderGoalSummaryList() {
-      const list = document.getElementById("goalSummaryList");
-      if (!list) return;
+    // Window Initialization: Auto-unlock if Kayanne/Carissa is signed in via Supabase Auth or PIN
+    window.addEventListener("DOMContentLoaded", async () => {
       const meta = getActiveRunnerMeta();
-      const p = loadedProfileData || {};
-
-      const raceName = p.route_badge || meta.Route_Badge || "Goal Race";
-      const entryStatus = p.entry_status || document.getElementById("goalEntryStatus").value || "Waiting for Lottery";
-      const rawBib = String(p.bib_number || document.getElementById("goalBibNumber").value || "TBD").replace(/^#/, "");
-      const projectedTime = p.projected_time || document.getElementById("goalProjectedTime").value || meta.Goal_Time || "TBD";
-      const targetMiles = p.target_miles || document.getElementById("goalTargetMiles").value || "680";
-      const loggedMiles = p.logged_miles != null ? Number(p.logged_miles).toFixed(1) : "0.0";
-
-      list.innerHTML = `
-        <div class="py-3 flex items-center justify-between gap-3">
-          <div class="space-y-1.5 min-w-0">
-            <div class="text-xs font-extrabold text-[#111111] truncate">${escapeHTML(raceName)}</div>
-            <div class="flex flex-wrap items-center gap-1.5">
-              ${getVignelliStatusStampHTML(entryStatus)}
-              <span class="inline-flex items-stretch border-[1.5px] border-[#111111] rounded-xs overflow-hidden text-[10px] font-extrabold uppercase tracking-[0.08em] tabular-nums">
-                <span class="bg-[#111111] text-white px-1.5 py-0.5 flex items-center">BIB</span>
-                <span class="bg-white text-[#111111] px-2 py-0.5 flex items-center font-black">#${escapeHTML(rawBib)}</span>
-              </span>
-            </div>
-          </div>
-          <button type="button" onclick="focusGoalField('goalBibNumber')"
-                  title="Edit Bib & Entry Status"
-                  aria-label="Edit Bib & Entry Status"
-                  class="w-7 h-7 rounded-full bg-[#0039A6] hover:bg-[#002d85] text-white inline-flex items-center justify-center transition-colors shrink-0 cursor-pointer">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5" aria-hidden="true">
-              <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" />
-            </svg>
-          </button>
-        </div>
-        <div class="py-3 flex items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="route-bullet-sm bg-[#0039A6] text-white">GOAL</span>
-            <div class="min-w-0">
-              <div class="text-xs font-extrabold text-[#111111] truncate">Projected Finish: ${escapeHTML(projectedTime)}</div>
-              <div class="text-[11px] font-semibold text-[#425466] truncate">Build Volume: ${loggedMiles} / ${targetMiles} mi target</div>
-            </div>
-          </div>
-          <button type="button" onclick="focusGoalField('goalProjectedTime')"
-                  title="Edit Projected Finish"
-                  aria-label="Edit Projected Finish"
-                  class="w-7 h-7 rounded-full bg-[#0039A6] hover:bg-[#002d85] text-white inline-flex items-center justify-center transition-colors shrink-0 cursor-pointer">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5" aria-hidden="true">
-              <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" />
-            </svg>
-          </button>
-        </div>
-      `;
-    }
-
-    function focusGoalField(fieldId) {
-      const el = document.getElementById(fieldId);
-      if (!el) return;
-      document.getElementById("panelGoal").scrollIntoView({ behavior: "smooth", block: "start" });
-      setTimeout(() => {
-        el.focus();
-        if (el.select) el.select();
-      }, 200);
-    }
-
-    /* ========================================================================
-       PAST RUNS & RACES LIST CONTROLS
-       ======================================================================== */
-    function toggleCustomRaceDistance(mode) {
-      const selectEl = document.getElementById(mode === "edit" ? "editRaceDistance" : "newRaceDistance");
-      const wrapEl = document.getElementById(mode === "edit" ? "editCustomDistanceWrap" : "newCustomDistanceWrap");
-      if (!selectEl || !wrapEl) return;
-      wrapEl.classList.toggle("hidden", selectEl.value !== "Other");
-    }
-
-    function getRaceDistanceBullet(distStr) {
-      const d = String(distStr || "").trim().toLowerCase();
-      if (d.includes("26.2")) return `<span class="route-bullet-sm bg-[#C60C30] text-white">26.2</span>`;
-      if (d.includes("13.1")) return `<span class="route-bullet-sm bg-[#F9461C] text-white">13.1</span>`;
-      if (d.includes("10 mi")) return `<span class="route-bullet-sm bg-[#F9461C] text-white">10M</span>`;
-      if (d.includes("6.2") || d.includes("10k")) return `<span class="route-bullet-sm bg-[#00A1DE] text-white">10K</span>`;
-      if (d.includes("3.1") || d === "5k") return `<span class="route-bullet-sm bg-[#009B3A] text-white">5K</span>`;
-      const shortTag = (distStr && distStr !== "Other")
-        ? escapeHTML(String(distStr).trim().toUpperCase().slice(0, 4))
-        : "CLUB";
-      return `<span class="route-bullet-sm bg-[#B933AD] text-white">${shortTag}</span>`;
-    }
-
-    function getVignelliStatusStampHTML(status) {
-      const s = String(status || "").toLowerCase();
-      if (s.includes("registered") || s.includes("confirmed") || s.includes("qualifier") || s.includes("completed") || s.includes("rsvp")) {
-        return `<span class="inline-flex items-center gap-1.5 bg-[#00933C]/12 border-[1.5px] border-[#111111] text-[#111111] text-[10px] font-extrabold uppercase tracking-[0.06em] px-2 py-0.5 rounded-xs"><span class="w-1.5 h-1.5 rounded-full bg-[#00933C] shrink-0"></span><span>${escapeHTML(status)}</span></span>`;
+      const eyebrow = document.getElementById("loggerRunnerEyebrow");
+      const subtitle = document.getElementById("loggerRunnerSubtitle");
+      const hubLink = document.getElementById("backToHubLink");
+      if (eyebrow) eyebrow.textContent = `${meta.Runner_Name} · ${meta.Route_Badge}`;
+      if (subtitle) {
+        subtitle.textContent = `Record workouts, update race registration statuses, and manage ${meta.Route_Badge} details.`;
       }
-      if (s.includes("training") || s.includes("run club")) {
-        return `<span class="inline-flex items-center gap-1.5 bg-[#0039A6]/12 border-[1.5px] border-[#111111] text-[#111111] text-[10px] font-extrabold uppercase tracking-[0.06em] px-2 py-0.5 rounded-xs"><span class="w-1.5 h-1.5 rounded-full bg-[#0039A6] shrink-0"></span><span>${escapeHTML(status)}</span></span>`;
-      }
-      return `<span class="inline-flex items-center gap-1.5 bg-[#FCCC0A]/25 border-[1.5px] border-[#111111] text-[#111111] text-[10px] font-extrabold uppercase tracking-[0.06em] px-2 py-0.5 rounded-xs"><span class="w-1.5 h-1.5 rounded-full bg-[#FCCC0A] border border-[#111111] shrink-0"></span><span>${escapeHTML(status || "Scheduled")}</span></span>`;
-    }
-
-    function renderRacesManageList() {
-      const list = document.getElementById("racesManageList");
-      if (!list) return;
-      if (!loadedRacesList.length) {
-        list.innerHTML = `<div class="py-3 text-xs text-[#697386]">No races added yet.</div>`;
-        return;
+      if (hubLink) {
+        hubLink.href = activeRunnerSlug === "amanda"
+          ? "index.html"
+          : `index.html?runner=${encodeURIComponent(activeRunnerSlug)}`;
       }
 
-      list.innerHTML = loadedRacesList
-        .map((race, idx) => {
-          const isBeingEdited = currentRaceMode === "update" && editingRaceId === race.id;
-          const isPendingDelete = pendingDeleteRaceId === race.id;
-          const rowBgClass = isBeingEdited ? "bg-[#FCCC0A]/20 px-2 rounded-xs" : "";
-          const editBtnClass = isBeingEdited
-            ? "w-7 h-7 rounded-full bg-[#FCCC0A] text-[#111111] inline-flex items-center justify-center transition-colors shrink-0 cursor-pointer"
-            : "w-7 h-7 rounded-full bg-[#0039A6] hover:bg-[#002d85] text-white inline-flex items-center justify-center transition-colors shrink-0 cursor-pointer";
-          const editBtnLabel = isBeingEdited ? "Editing Race" : "Edit Race";
-
-          const deleteBtnClass = isPendingDelete
-            ? "w-7 h-7 rounded-full bg-[#111111] text-[#FCCC0A] ring-2 ring-[#EE352E] inline-flex items-center justify-center transition-all shrink-0 cursor-pointer"
-            : "w-7 h-7 rounded-full bg-[#EE352E] hover:bg-[#c92822] text-white inline-flex items-center justify-center transition-colors shrink-0 cursor-pointer";
-          const deleteBtnLabel = isPendingDelete ? "Tap again to confirm delete" : "Delete Race";
-
-          const timeTag = race.time_value && race.time_value !== "TBD" ? ` · <span class="font-bold text-[#111111]">${escapeHTML(race.time_value)}</span>` : "";
-
-          return `
-            <div class="py-3 flex items-center justify-between gap-3 transition-colors ${rowBgClass}">
-              <div class="flex items-start gap-2.5 min-w-0">
-                <div class="mt-0.5">${getRaceDistanceBullet(race.distance)}</div>
-                <div class="min-w-0 space-y-1">
-                  <div class="text-xs font-extrabold text-[#111111] truncate">${escapeHTML(race.event_name || "Race")}</div>
-                  <div class="text-[11px] text-[#425466] truncate">
-                    ${escapeHTML(race.race_date || "Date TBD")}${timeTag}
-                  </div>
-                  <div>${getVignelliStatusStampHTML(race.race_status || "Scheduled")}</div>
-                </div>
-              </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" onclick="startEditRace(${idx})"
-                        title="${editBtnLabel}"
-                        aria-label="${editBtnLabel}"
-                        class="${editBtnClass}">
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5" aria-hidden="true">
-                    <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" />
-                  </svg>
-                </button>
-                <button type="button" onclick="deleteRaceRow(${idx})"
-                        title="${deleteBtnLabel}"
-                        aria-label="${deleteBtnLabel}"
-                        class="${deleteBtnClass}">
-                  ${isPendingDelete
-                    ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>`
-                    : `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5" aria-hidden="true"><polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /><path d="M10 11v6" /><path d="M14 11v6" /><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" /></svg>`
-                  }
-                </button>
-              </div>
-            </div>
-          `;
-        })
-        .join("");
-    }
-
-    function startEditRace(idx) {
-      if (!loadedRacesList[idx]) return;
-      document.getElementById("existingRaceSelect").value = String(idx);
-      setRaceMode("update");
-      document.getElementById("panelRace").scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-
-    async function deleteRaceRow(idx) {
-      const race = loadedRacesList[idx];
-      if (!race || !race.id) return;
-
-      if (pendingDeleteRaceId !== race.id) {
-        pendingDeleteRaceId = race.id;
-        renderRacesManageList();
-        showToast("Tap the checkmark button again to confirm delete.");
-        clearTimeout(window._raceRowDeleteTimer);
-        window._raceRowDeleteTimer = setTimeout(() => {
-          pendingDeleteRaceId = null;
-          renderRacesManageList();
-        }, 4000);
-        return;
-      }
-
-      clearTimeout(window._raceRowDeleteTimer);
-      pendingDeleteRaceId = null;
-      showToast("Deleting race...");
-
-      try {
-        if (sb) {
-          const { error } = await sb.from("races").delete().eq("id", race.id);
-          if (error) throw error;
-        }
-        if (editingRaceId === race.id) {
-          setRaceMode("add");
-        }
-        showToast(`Deleted ${race.event_name}`);
-        loadSheetDataIntoLogger();
-      } catch (err) {
-        showToast("Error deleting race.", true);
-        renderRacesManageList();
-      }
-    }
-
-    function getWorkoutBullet(type) {
-      const wt = String(type || "").toLowerCase();
-      if (wt.includes("long")) return `<span class="route-bullet-sm bg-[#F9461C] text-white">LR</span>`;
-      if (wt.includes("speed") || wt.includes("tempo") || wt.includes("threshold")) return `<span class="route-bullet-sm bg-[#00A1DE] text-white">SP</span>`;
-      if (wt.includes("race")) return `<span class="route-bullet-sm bg-[#C60C30] text-white">R</span>`;
-      return `<span class="route-bullet-sm bg-[#009B3A] text-white">EZ</span>`;
-    }
-
-    function renderPastRunsManageList() {
-      const list = document.getElementById("pastRunsManageList");
-      if (!loadedTrainingRuns.length) {
-        list.innerHTML = `<div class="py-3 text-xs text-[#697386]">No logged runs yet.</div>`;
-        return;
-      }
-
-      list.innerHTML = loadedTrainingRuns
-        .map((run, idx) => {
-          const isBeingEdited = editingRunRowIndex === run._rowIndex;
-          const isPendingDelete = pendingDeleteRowIdx === run._rowIndex;
-          const rowBgClass = isBeingEdited ? "bg-[#FCCC0A]/20 px-2 rounded-xs" : "";
-          const editBtnClass = isBeingEdited
-            ? "w-7 h-7 rounded-full bg-[#FCCC0A] text-[#111111] inline-flex items-center justify-center transition-colors shrink-0 cursor-pointer"
-            : "w-7 h-7 rounded-full bg-[#0039A6] hover:bg-[#002d85] text-white inline-flex items-center justify-center transition-colors shrink-0 cursor-pointer";
-          const editBtnLabel = isBeingEdited ? "Editing Run" : "Edit Run";
-
-          const deleteBtnClass = isPendingDelete
-            ? "w-7 h-7 rounded-full bg-[#111111] text-[#FCCC0A] ring-2 ring-[#EE352E] inline-flex items-center justify-center transition-all shrink-0 cursor-pointer"
-            : "w-7 h-7 rounded-full bg-[#EE352E] hover:bg-[#c92822] text-white inline-flex items-center justify-center transition-colors shrink-0 cursor-pointer";
-          const deleteBtnLabel = isPendingDelete ? "Tap again to confirm delete" : "Delete Run";
-
-          return `
-            <div class="py-2.5 flex items-center justify-between gap-3 transition-colors ${rowBgClass}">
-              <div class="flex items-center gap-2.5 min-w-0">
-                ${getWorkoutBullet(run.Workout_Type)}
-                <div class="min-w-0">
-                  <div class="text-xs font-extrabold text-[#111111] truncate">${escapeHTML(run.Workout_Title || "Run")}</div>
-                  <div class="text-[11px] text-[#425466]">
-                    ${escapeHTML(run.Date)} · <span class="font-bold text-[#111111]">${escapeHTML(run.Distance_Miles)}</span> · <span class="text-[#00933C] font-bold">${escapeHTML(run.Avg_Pace)}</span>
-                  </div>
-                </div>
-              </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" onclick="openWorkoutStoryModal(${idx})"
-                        title="Share to Instagram Story"
-                        aria-label="Share to Instagram Story"
-                        class="w-7 h-7 rounded-full bg-[#B933AD] hover:bg-[#9b2891] text-white inline-flex items-center justify-center transition-colors shrink-0 cursor-pointer">
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5" aria-hidden="true">
-                    <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
-                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-                    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
-                  </svg>
-                </button>
-                <button type="button" onclick="startEditRun(${idx})"
-                        title="${editBtnLabel}"
-                        aria-label="${editBtnLabel}"
-                        class="${editBtnClass}">
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5" aria-hidden="true">
-                    <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" />
-                  </svg>
-                </button>
-                <button type="button" onclick="deleteRunRow(${idx})"
-                        title="${deleteBtnLabel}"
-                        aria-label="${deleteBtnLabel}"
-                        class="${deleteBtnClass}">
-                  ${isPendingDelete
-                    ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>`
-                    : `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5" aria-hidden="true"><polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /><path d="M10 11v6" /><path d="M14 11v6" /><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" /></svg>`
-                  }
-                </button>
-              </div>
-            </div>
-          `;
-        })
-        .join("");
-    }
-
-    async function deleteRunRow(idx) {
-      const run = loadedTrainingRuns[idx];
-      if (!run || !run._rowIndex) return;
-
-      if (pendingDeleteRowIdx !== run._rowIndex) {
-        pendingDeleteRowIdx = run._rowIndex;
-        renderPastRunsManageList();
-        showToast("Tap the checkmark button again to confirm delete.");
-        clearTimeout(window._rowDeleteResetTimer);
-        window._rowDeleteResetTimer = setTimeout(() => {
-          pendingDeleteRowIdx = null;
-          renderPastRunsManageList();
-        }, 4000);
-        return;
-      }
-
-      clearTimeout(window._rowDeleteResetTimer);
-      pendingDeleteRowIdx = null;
-      showToast("Deleting run...");
-
-      try {
-        if (sb) {
-          const { error } = await sb.from("workouts").delete().eq("id", run._rowIndex);
-          if (error) throw error;
-          await recalculateSupabaseStats();
-        }
-        if (editingRunRowIndex === run._rowIndex) cancelEditRun();
-        showToast("Run deleted from training log.");
-        appendRecentConfirmation(`Deleted: ${run.Date || ""} · ${run.Workout_Title || "Run"}`);
-        loadSheetDataIntoLogger();
-      } catch (err) {
-        showToast("Error deleting run.", true);
-        renderPastRunsManageList();
-      }
-    }
-
-    async function handleDeleteRunClick() {
-      if (!editingRunRowIndex) return;
-      const btn = document.getElementById("btnDeleteRun");
-      const deletedLabel = document.getElementById("editRunBannerText").textContent.replace(/^Editing:\s*/i, "");
-
-      if (!confirmDeletePending) {
-        confirmDeletePending = true;
-        btn.textContent = "Confirm Delete?";
-        return;
-      }
-
-      btn.disabled = true;
-      btn.textContent = "Deleting...";
-      try {
-        if (sb) {
-          const { error } = await sb.from("workouts").delete().eq("id", editingRunRowIndex);
-          if (error) throw error;
-          await recalculateSupabaseStats();
-        }
-        showToast("Run deleted from training log.");
-        appendRecentConfirmation(`Deleted: ${deletedLabel || "Run"}`);
-        cancelEditRun();
-        loadSheetDataIntoLogger();
-      } catch (err) {
-        showToast("Error deleting run.", true);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Delete";
-        confirmDeletePending = false;
-      }
-    }
-
-    /* ========================================================================
-       FORM SUBMISSIONS (RUN, RACE, GOAL & BIB)
-       ======================================================================== */
-    function appendRecentConfirmation(text) {
-      const card = document.getElementById("recentSubmissionsCard");
-      const list = document.getElementById("recentSubmissionsList");
-      card.classList.remove("hidden", "opacity-0");
-      const li = document.createElement("li");
-      li.textContent = `• ${text}`;
-      list.prepend(li);
-
-      clearTimeout(window._recentSyncDismissTimer);
-      window._recentSyncDismissTimer = setTimeout(() => {
-        card.classList.add("opacity-0");
-        setTimeout(() => {
-          card.classList.add("hidden");
-          card.classList.remove("opacity-0");
-          list.innerHTML = "";
-        }, 300);
-      }, 15000);
-    }
-
-    async function submitRunLog(e) {
-      e.preventDefault();
-      const btn = document.getElementById("btnSubmitRun");
-      const rawDate = document.getElementById("runDate").value;
-      const distVal = parseFloat(document.getElementById("runDistance").value);
-      const paceRaw = document.getElementById("runPace").value.trim();
-      const workoutType = document.getElementById("runType").value;
-      const titleInput = document.getElementById("runTitle").value.trim();
-      const notesInput = document.getElementById("runNotes").value.trim();
-
-      if (isNaN(distVal) || distVal <= 0 || !paceRaw) return;
-
-      const displayDate = formatDisplayDate(rawDate);
-      const formattedDist = `${distVal.toFixed(1)} mi`;
-      const formattedPace = paceRaw.includes("/mi") ? paceRaw : `${paceRaw} /mi`;
-      const workoutTitle = titleInput || `${workoutType} (${formattedDist})`;
-
-      btn.disabled = true;
-      btn.querySelector("span").textContent = editingRunRowIndex ? "Updating..." : "Saving...";
-
-      try {
-        if (editingRunRowIndex) {
-          if (sb && typeof editingRunRowIndex === "number") {
-            const { error } = await sb
-              .from("workouts")
-              .update({
-                run_date: displayDate,
-                workout_title: workoutTitle,
-                distance_miles: formattedDist,
-                avg_pace: formattedPace,
-                workout_type: workoutType,
-                notes: notesInput
-              })
-              .eq("id", editingRunRowIndex);
-            if (error) throw error;
-            await recalculateSupabaseStats();
-          }
-
-          showToast(`Updated ${workoutTitle}!`);
-          appendRecentConfirmation(`Updated: ${displayDate} · ${workoutTitle} (${formattedDist} @ ${formattedPace})`);
-          cancelEditRun();
-        } else {
-          if (sb) {
-            const { error } = await sb.from("workouts").insert({
-              runner_slug: activeRunnerSlug,
-              run_date: displayDate,
-              workout_title: workoutTitle,
-              distance_miles: formattedDist,
-              avg_pace: formattedPace,
-              workout_type: workoutType,
-              notes: notesInput
-            });
-            if (error) throw error;
-            await recalculateSupabaseStats();
-          }
-
-          showToast(`Logged ${formattedDist} @ ${formattedPace}!`);
-          appendRecentConfirmation(`Logged: ${displayDate} · ${workoutTitle} (${formattedDist} @ ${formattedPace})`);
-          document.getElementById("runDistance").value = "";
-          document.getElementById("runDuration").value = "";
-          document.getElementById("runPace").value = "";
-          document.getElementById("runTitle").value = "";
-          document.getElementById("runNotes").value = "";
-        }
-
-        await loadSheetDataIntoLogger();
-      } catch (err) {
-        showToast("Error saving workout to database.", true);
-      } finally {
-        btn.disabled = false;
-        btn.querySelector("span").textContent = editingRunRowIndex ? "Update Run in Training Log" : "Save Run to Training Log";
-      }
-    }
-
-    function populateExistingRaceForm() {
-      const idx = parseInt(document.getElementById("existingRaceSelect").value, 10);
-      const race = loadedRacesList[idx];
-      if (!race) return;
-
-      editingRaceId = race.id || null;
-      document.getElementById("editRaceBannerText").textContent = `Editing: ${race.event_name || "Race"}`;
-      document.getElementById("editRaceName").value = race.event_name || "";
-      document.getElementById("editRaceDate").value = race.race_date || "";
-
-      const distSelect = document.getElementById("editRaceDistance");
-      const customWrap = document.getElementById("editCustomDistanceWrap");
-      const customInput = document.getElementById("editCustomDistanceInput");
-      const matchedDist = Array.from(distSelect.options).find(
-        (opt) => opt.value !== "Other" && opt.value.toLowerCase() === String(race.distance || "").toLowerCase()
-      );
-      if (matchedDist) {
-        distSelect.value = matchedDist.value;
-        customWrap.classList.add("hidden");
-        customInput.value = "";
-      } else {
-        distSelect.value = "Other";
-        customWrap.classList.remove("hidden");
-        customInput.value = (race.distance && race.distance !== "Other") ? race.distance : "";
-      }
-
-      const statusSelect = document.getElementById("raceStatusSelect");
-      const matchedStatus = Array.from(statusSelect.options).find(
-        (opt) => opt.value.toLowerCase() === String(race.race_status || "").toLowerCase()
-      );
-      if (matchedStatus) statusSelect.value = matchedStatus.value;
-
-      document.getElementById("raceGoalTime").value = (race.time_value && race.time_value !== "TBD") ? race.time_value : "";
-      renderRacesManageList();
-    }
-
-    async function submitRaceUpdate(e) {
-      e.preventDefault();
-      const btn = document.getElementById("btnSubmitRace");
-      const statusVal = document.getElementById("raceStatusSelect").value;
-      const goalTime = document.getElementById("raceGoalTime").value.trim();
-
-      btn.disabled = true;
-      btn.querySelector("span").textContent = "Saving...";
-      try {
-        if (currentRaceMode === "update") {
-          const idx = parseInt(document.getElementById("existingRaceSelect").value, 10);
-          const selectedRace = loadedRacesList[idx];
-          const updatedName = document.getElementById("editRaceName").value.trim() || (selectedRace && selectedRace.event_name) || "";
-          const updatedDate = document.getElementById("editRaceDate").value.trim();
-          const rawEditDist = document.getElementById("editRaceDistance").value;
-          const customEditDist = document.getElementById("editCustomDistanceInput").value.trim();
-          const updatedDist = rawEditDist === "Other" ? (customEditDist || "Other") : rawEditDist;
-
-          const updates = {
-            event_name: updatedName,
-            race_date: updatedDate,
-            distance: updatedDist,
-            status: statusVal === "Completed" ? "COMPLETED" : "UPCOMING",
-            race_status: statusVal,
-            time_value: goalTime || "TBD"
-          };
-
-          if (selectedRace && selectedRace.id) {
-            const { error } = await sb
-              .from("races")
-              .update(updates)
-              .eq("id", selectedRace.id);
-            if (error) throw error;
-          } else {
-            const { error } = await sb
-              .from("races")
-              .update(updates)
-              .eq("runner_slug", activeRunnerSlug)
-              .eq("event_name", updatedName);
-            if (error) throw error;
-          }
-
-          showToast(`Saved ${updatedName} (${statusVal})!`);
-          appendRecentConfirmation(`Race: ${updatedName} → ${statusVal}`);
-          setRaceMode("add");
-        } else {
-          const eventName = document.getElementById("newRaceName").value.trim();
-          const raceDate = document.getElementById("newRaceDate").value.trim();
-          const rawNewDist = document.getElementById("newRaceDistance").value;
-          const customNewDist = document.getElementById("newCustomDistanceInput").value.trim();
-          const distance = rawNewDist === "Other" ? (customNewDist || "Other") : rawNewDist;
-          if (!eventName) return;
-
-          const { error } = await sb.from("races").insert({
-            runner_slug: activeRunnerSlug,
-            status: statusVal === "Completed" ? "COMPLETED" : "UPCOMING",
-            event_name: eventName,
-            race_date: raceDate,
-            distance,
-            time_value: goalTime || "TBD",
-            race_status: statusVal
-          });
-          if (error) throw error;
-
-          showToast(`Added ${eventName} (${statusVal})!`);
-          appendRecentConfirmation(`Race: ${eventName} → ${statusVal}`);
-          document.getElementById("newRaceName").value = "";
-          document.getElementById("newRaceDate").value = "";
-          document.getElementById("newCustomDistanceInput").value = "";
-          document.getElementById("newCustomDistanceWrap").classList.add("hidden");
-          document.getElementById("raceGoalTime").value = "";
-        }
-
-        await loadSheetDataIntoLogger();
-      } catch (err) {
-        showToast("Error updating race.", true);
-      } finally {
-        btn.disabled = false;
-        btn.querySelector("span").textContent = currentRaceMode === "update" ? "Save Race Update" : "Add Race to Schedule";
-      }
-    }
-
-    async function submitGoalUpdate(e) {
-      e.preventDefault();
-      const btn = document.getElementById("btnSubmitGoal");
-      const entryStatus = document.getElementById("goalEntryStatus").value;
-      const bibNumber = document.getElementById("goalBibNumber").value.trim();
-      const projectedTime = document.getElementById("goalProjectedTime").value.trim();
-      const targetMiles = document.getElementById("goalTargetMiles").value.trim();
-
-      btn.disabled = true;
-      btn.querySelector("span").textContent = "Updating...";
-      try {
-        const updates = { entry_status: entryStatus };
-        if (bibNumber) updates.bib_number = bibNumber;
-        if (projectedTime) updates.projected_time = projectedTime;
-        if (targetMiles) updates.target_miles = Number(targetMiles);
-
-        if (sb) {
-          const { error } = await sb
-            .from("profiles")
-            .update(updates)
-            .eq("runner_slug", activeRunnerSlug);
-          if (error) throw error;
-        }
-
-        showToast("Goal & Bib details updated!");
-        appendRecentConfirmation(`Profile: ${entryStatus}${bibNumber ? ` · Bib #${bibNumber}` : ""}`);
-        await loadSheetDataIntoLogger();
-      } catch (err) {
-        showToast("Error updating Goal & Bib.", true);
-      } finally {
-        btn.disabled = false;
-        btn.querySelector("span").textContent = "Update Goal & Bib";
-      }
-    }
-
-    function startEditRun(idx) {
-      const run = loadedTrainingRuns[idx];
-      if (!run || !run._rowIndex) return;
-
-      editingRunRowIndex = run._rowIndex;
-      confirmDeletePending = false;
-      document.getElementById("btnDeleteRun").textContent = "Delete";
-
-      document.getElementById("editRunBanner").classList.remove("hidden");
-      document.getElementById("editRunBanner").classList.add("flex");
-      document.getElementById("editRunBannerText").textContent = `Editing: ${run.Workout_Title || run.Date}`;
-
-      const distNum = parseFloat(String(run.Distance_Miles || "").replace(/[^0-9.]/g, ""));
-      if (!isNaN(distNum)) document.getElementById("runDistance").value = distNum;
-
-      const cleanPace = String(run.Avg_Pace || "").replace(/\/mi/i, "").trim();
-      document.getElementById("runPace").value = cleanPace;
-      document.getElementById("runDuration").value = "";
-      if (distNum > 0 && cleanPace) {
-        handleMetricInput("pace");
-      }
-
-      document.getElementById("runTitle").value = run.Workout_Title || "";
-      document.getElementById("runNotes").value = run.Notes || "";
-
-      const typeSelect = document.getElementById("runType");
-      const matchedOpt = Array.from(typeSelect.options).find(
-        (opt) => opt.value.toLowerCase() === String(run.Workout_Type || "").toLowerCase()
-      );
-      if (matchedOpt) typeSelect.value = matchedOpt.value;
-
-      document.getElementById("btnSubmitRun").querySelector("span").textContent = "Update Run in Training Log";
-      renderPastRunsManageList();
-      document.getElementById("panelRun").scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-
-    function cancelEditRun() {
-      editingRunRowIndex = null;
-      confirmDeletePending = false;
-      document.getElementById("btnDeleteRun").textContent = "Delete";
-      document.getElementById("editRunBanner").classList.add("hidden");
-      document.getElementById("editRunBanner").classList.remove("flex");
-      document.getElementById("runDate").value = getTodayIsoDate();
-      document.getElementById("runDistance").value = "";
-      document.getElementById("runDuration").value = "";
-      document.getElementById("runPace").value = "";
-      document.getElementById("runTitle").value = "";
-      document.getElementById("runNotes").value = "";
-      document.getElementById("btnSubmitRun").querySelector("span").textContent = "Save Run to Training Log";
-      renderPastRunsManageList();
-    }
-
-    function drawRoundRect(ctx, x, y, w, h, r) {
-      ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.arcTo(x + w, y, x + w, y + h, r);
-      ctx.arcTo(x + w, y + h, x, y + h, r);
-      ctx.arcTo(x, y + h, x, y, r);
-      ctx.arcTo(x, y, x + w, y, r);
-      ctx.closePath();
-    }
-
-    function openWorkoutStoryModal(idx) {
-      const run = loadedTrainingRuns[idx];
-      if (!run) return;
-      openWorkoutStoryForRun(run);
-    }
-
-    function openWorkoutStoryForRun(run) {
-      document.getElementById("workoutStoryModal").classList.remove("hidden");
-
-      const canvas = document.createElement("canvas");
-      canvas.width = 1080;
-      canvas.height = 1920;
-      const ctx = canvas.getContext("2d");
-
-      // Ceramic Tile Wall
-      ctx.fillStyle = "#F7F8F9";
-      ctx.fillRect(0, 0, 1080, 1920);
-      ctx.strokeStyle = "rgba(17, 17, 17, 0.06)";
-      ctx.lineWidth = 2;
-      for (let x = 0; x <= 1080; x += 144) {
-        ctx.beginPath();
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, 1920);
-        ctx.stroke();
-      }
-      for (let y = 0; y <= 1920; y += 72) {
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(1080, y);
-        ctx.stroke();
-      }
-
-      const pad = 72;
-      const cardW = 1080 - pad * 2;
-
-      // Vignelli Matte-Black Header
-      drawRoundRect(ctx, pad, 140, cardW, 168, 22);
-      ctx.fillStyle = "#111111";
-      ctx.fill();
-      ctx.fillStyle = "#FFFFFF";
-      ctx.fillRect(pad + 36, 168, cardW - 72, 4);
-
-      ctx.font = "900 44px Inter, -apple-system, sans-serif";
-      ctx.fillStyle = "#FFFFFF";
-      ctx.textAlign = "left";
-      ctx.fillText("Train Station", pad + 36, 234);
-
-      ctx.font = "700 20px Inter, -apple-system, sans-serif";
-      ctx.fillStyle = "rgba(255, 255, 255, 0.68)";
-      const runnerMeta = getActiveRunnerMeta();
-      const stationTag = `${String(runnerMeta.Runner_Name || "Amanda").toUpperCase()} · ${String(runnerMeta.Route_Badge || "CHICAGO SUB-4").toUpperCase()}`;
-      ctx.fillText(stationTag.slice(0, 32), pad + 36, 272);
-      const wt = String(run.Workout_Type || "").toLowerCase();
-      let bulletCode = "EZ";
-      let bulletBg = "#009B3A";
-      let bulletFg = "#FFFFFF";
-      if (wt.includes("long")) { bulletCode = "LR"; bulletBg = "#F9461C"; bulletFg = "#FFFFFF"; }
-      else if (wt.includes("speed") || wt.includes("tempo") || wt.includes("threshold")) { bulletCode = "SP"; bulletBg = "#00A1DE"; bulletFg = "#FFFFFF"; }
-      else if (wt.includes("race")) { bulletCode = "R"; bulletBg = "#C60C30"; bulletFg = "#FFFFFF"; }
-
-      ctx.beginPath();
-      ctx.arc(1080 - pad - 74, 232, 38, 0, Math.PI * 2);
-      ctx.fillStyle = bulletBg;
-      ctx.fill();
-      ctx.font = "900 24px Inter, -apple-system, sans-serif";
-      ctx.fillStyle = bulletFg;
-      ctx.textAlign = "center";
-      ctx.fillText(bulletCode, 1080 - pad - 74, 241);
-
-      // Main Workout Card
-      const cardY = 350;
-      const cardH = 1230;
-      drawRoundRect(ctx, pad, cardY, cardW, cardH, 24);
-      ctx.fillStyle = "#FFFFFF";
-      ctx.fill();
-      ctx.lineWidth = 4;
-      ctx.strokeStyle = "#111111";
-      ctx.stroke();
-
-      ctx.save();
-      drawRoundRect(ctx, pad, cardY, cardW, cardH, 24);
-      ctx.clip();
-      ctx.fillStyle = "#FCCC0A";
-      ctx.fillRect(pad, cardY, cardW * 0.67, 22);
-      ctx.fillStyle = "#0039A6";
-      ctx.fillRect(pad + cardW * 0.67, cardY, cardW * 0.33, 22);
-      ctx.restore();
-
-      const innerX = pad + 56;
-      const innerW = cardW - 112;
-
-      ctx.textAlign = "left";
-      ctx.font = "800 24px Inter, -apple-system, sans-serif";
-      ctx.fillStyle = "#0039A6";
-      ctx.fillText(`${String(run.Date || "TODAY").toUpperCase()} · ${String(run.Workout_Type || "TRAINING RUN").toUpperCase()}`, innerX, cardY + 100);
-
-      ctx.font = "900 56px Inter, -apple-system, sans-serif";
-      ctx.fillStyle = "#111111";
-      ctx.fillText(String(run.Workout_Title || "Training Run").slice(0, 22), innerX, cardY + 178);
-
-      // Big Distance Box
-      drawRoundRect(ctx, innerX, cardY + 230, innerW, 380, 20);
-      ctx.fillStyle = "#111111";
-      ctx.fill();
-
-      ctx.font = "800 24px Inter, -apple-system, sans-serif";
-      ctx.fillStyle = "#FCCC0A";
-      ctx.fillText("DISTANCE COMPLETED", innerX + 44, cardY + 295);
-
-      ctx.font = "900 176px Inter, -apple-system, sans-serif";
-      ctx.fillStyle = "#FFFFFF";
-      ctx.fillText(String(run.Distance_Miles || "8.5 mi"), innerX + 44, cardY + 485);
-
-      // Pace & Goal Row
-      const rowY = cardY + 650;
-      const halfW = (innerW - 28) / 2;
-
-      drawRoundRect(ctx, innerX, rowY, halfW, 250, 18);
-      ctx.fillStyle = "#F7F8F9";
-      ctx.fill();
-      ctx.strokeStyle = "rgba(17,17,17,0.16)";
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      ctx.font = "800 22px Inter, -apple-system, sans-serif";
-      ctx.fillStyle = "#697386";
-      ctx.fillText("AVG PACE", innerX + 34, rowY + 56);
-      ctx.font = "900 64px Inter, -apple-system, sans-serif";
-      ctx.fillStyle = "#00933C";
-      ctx.fillText(String(run.Avg_Pace || "9:00 /mi"), innerX + 34, rowY + 148);
-
-      const rightX = innerX + halfW + 28;
-      drawRoundRect(ctx, rightX, rowY, halfW, 250, 18);
-      ctx.fillStyle = "#F7F8F9";
-      ctx.fill();
-      ctx.strokeStyle = "rgba(17,17,17,0.16)";
-      ctx.stroke();
-
-      ctx.font = "800 22px Inter, -apple-system, sans-serif";
-      ctx.fillStyle = "#697386";
-      ctx.fillText("RACE TARGET", rightX + 34, rowY + 56);
-      ctx.font = "900 64px Inter, -apple-system, sans-serif";
-      ctx.fillStyle = "#111111";
-      ctx.fillText(String(runnerMeta.Goal_Time || "3:59:59"), rightX + 34, rowY + 148);
-
-      if (run.Notes) {
-        drawRoundRect(ctx, innerX, cardY + 940, innerW, 180, 18);
-        ctx.fillStyle = "#F7F8F9";
-        ctx.fill();
-        ctx.font = "800 20px Inter, -apple-system, sans-serif";
-        ctx.fillStyle = "#697386";
-        ctx.fillText("SESSION NOTES", innerX + 34, cardY + 990);
-        ctx.font = "600 30px Inter, -apple-system, sans-serif";
-        ctx.fillStyle = "#111111";
-        ctx.fillText(`“${String(run.Notes).slice(0, 42)}”`, innerX + 34, cardY + 1048);
-      }
-
-      // Footer Bar
-      drawRoundRect(ctx, pad, 1630, cardW, 96, 18);
-      ctx.fillStyle = "#111111";
-      ctx.fill();
-      ctx.font = "800 28px Inter, -apple-system, sans-serif";
-      ctx.fillStyle = "#FFFFFF";
-      ctx.textAlign = "left";
-      ctx.fillText(`${runnerMeta.Runner_Name || "Amanda"} · ${runnerMeta.Route_Badge || "Chicago Sub-4"}`.slice(0, 30), pad + 36, 1688);
-      ctx.fillStyle = "#FCCC0A";
-      ctx.textAlign = "right";
-      ctx.fillText("cooltapes.com ›", 1080 - pad - 36, 1688);
-
-      document.getElementById("workoutStoryPreviewImg").src = canvas.toDataURL("image/png");
-      canvas.toBlob((blob) => {
-        workoutStoryBlob = blob;
-      }, "image/png");
-    }
-
-    function closeWorkoutStoryModal() {
-      document.getElementById("workoutStoryModal").classList.add("hidden");
-    }
-
-    async function shareWorkoutStory() {
-      if (!workoutStoryBlob) return;
-      const file = new File([workoutStoryBlob], "train-station-workout.png", { type: "image/png" });
-
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      if (sb) {
         try {
-          await navigator.share({
-            files: [file],
-            title: "Train Station — Workout Logged",
-            text: "Logged a run on Amanda’s Road to Sub-4 · cooltapes.com"
-          });
-          showToast("Workout Story card shared!");
-          return;
-        } catch (err) {
-          if (err && err.name === "AbortError") return;
-        }
+          const { data } = await sb.auth.getSession();
+          if (data && data.session && data.session.user) {
+            const operatorName = formatOperatorDisplay(data.session.user.email);
+            const sessionLabel = document.getElementById("unlockedSessionLabel");
+            if (sessionLabel && operatorName) {
+              sessionLabel.textContent = `Active Session · ${operatorName}`;
+            }
+            document.getElementById("pinGateSection").classList.add("hidden");
+            document.getElementById("unlockedLoggerSection").classList.remove("hidden");
+            loadSheetDataIntoLogger();
+            return;
+          }
+        } catch (e) {}
       }
 
-      const url = URL.createObjectURL(workoutStoryBlob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "train-station-workout.png";
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast("Workout Story graphic downloaded!");
-    }
-
-    window.addEventListener("DOMContentLoaded", () => {
-      const urlParams = new URLSearchParams(window.location.search);
-      activeRunnerSlug = (urlParams.get("runner") || sessionStorage.getItem("train_station_active_runner") || "amanda").toLowerCase();
-      const meta = getActiveRunnerMeta();
-
-      document.getElementById("loggerContextBadge").textContent = `${meta.Runner_Name || "Amanda"} · ${meta.Route_Badge || "Chicago Sub-4"}`;
-      document.getElementById("loggerContextSubtitle").textContent = `Record workouts, update race registration statuses, and manage ${meta.Route_Badge || "race"} details.`;
-
-      const hubHref = activeRunnerSlug === "amanda" ? "index.html" : `index.html?runner=${encodeURIComponent(activeRunnerSlug)}`;
-      document.getElementById("backToHubBtn").href = hubHref;
-      document.getElementById("footerMainStationLink").href = hubHref;
-
-      document.getElementById("runDate").value = getTodayIsoDate();
       const savedPin = sessionStorage.getItem("train_station_runner_pin");
       if (savedPin) {
         verifiedPin = savedPin;
