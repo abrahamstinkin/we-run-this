@@ -690,8 +690,8 @@
   <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-50 bg-[#111111] text-white border-2 border-[#FCCC0A] text-xs font-extrabold uppercase tracking-wider px-4 py-3 rounded-xs shadow-lg"></div>
 
   <script>
-    const SUPABASE_URL = "https://wblzpxqbgbpdwpxqgkcc.supabase.co";
-    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndibHpweHFiZ2JwZHdweHFna2NjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU3NTI0NjEsImV4cCI6MjA5MTMyODQ2MX0.r8i51W4x5F9l3u2s3W1rQ8k0h4A3S1m0g7l6P5t4D3E";
+    const SUPABASE_URL = "https://mipvxcplofwgqzviskcj.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_qUJQwK_f0f02v_TfVUjY3w_IB86tbtn";
     const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
     let activeRunnerSlug = "amanda";
@@ -881,7 +881,10 @@
 
         revealMainHub(null, email);
       } catch (err) {
-        statusBox.textContent = (err && err.message) || "Invalid email or password.";
+        const rawMsg = (err && err.message) || "Invalid email or password.";
+        statusBox.textContent = rawMsg.toLowerCase().includes("failed to fetch")
+          ? "Connection error (Failed to fetch): Verify SUPABASE_URL & SUPABASE_ANON_KEY in index.html or check if your Supabase project is paused."
+          : rawMsg;
         statusBox.className = "text-xs rounded-md p-3 border font-medium bg-[#EE352E]/10 border-[#EE352E] text-[#EE352E]";
         statusBox.classList.remove("hidden");
       } finally {
