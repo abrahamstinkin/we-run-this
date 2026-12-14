@@ -5,17 +5,22 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Train Station — Marathon & Race Telemetry Hub</title>
-  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%230039A6'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Inter,Helvetica,Arial,sans-serif' font-weight='900' font-size='26' letter-spacing='-1' fill='%23FFFFFF'%3ETS%3C/text%3E%3C/svg%3E" />
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&display=swap"
-    rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Supabase JS Client -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <style>
     :root {
       --bg-tile: #F7F8F9;
-      --grout-line: rgba(17, 17, 17, 0.06);
+      --grout-line: rgba(17, 17, 17, 0.055);
       --ink-black: #111111;
       --ink-slate: #425466;
       --mta-blue: #0039A6;
@@ -27,15 +32,31 @@
       --mta-cyan: #00A1DE;
     }
 
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
       background-color: var(--bg-tile);
       background-image:
         linear-gradient(to right, var(--grout-line) 1px, transparent 1px),
         linear-gradient(to bottom, var(--grout-line) 1px, transparent 1px);
-      background-size: 40px 40px;
+      background-size: 96px 48px;
       color: var(--ink-black);
       -webkit-font-smoothing: antialiased;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
     }
 
     .font-mono-tabular {
@@ -43,48 +64,38 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .tabular-nums {
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* 1970 NYCTA Graphics Standards Manual — Modular Sign Plate */
+    /* Architectural Station Card */
     .station-card {
       background: #FFFFFF;
-      border: 2px solid #111111;
-      border-radius: 6px;
-      box-shadow: 0 2px 0 #111111;
+      border: 1.5px solid #111111;
+      border-radius: 12px;
+      box-shadow: 0 14px 30px -16px rgba(17, 17, 17, 0.16);
       overflow: hidden;
-    }
-
-    .station-card-band {
-      height: 6px;
-      background: #111111;
-      width: 100%;
     }
 
     /* Official Color-Coded Line Discs */
     .route-bullet {
-      width: 34px;
-      height: 34px;
+      width: 32px;
+      height: 32px;
       border-radius: 9999px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       font-weight: 900;
-      font-size: 13px;
+      font-size: 11px;
       letter-spacing: -0.02em;
       flex-shrink: 0;
     }
 
     .route-bullet-sm {
-      width: 28px;
-      height: 28px;
+      width: 26px;
+      height: 26px;
       border-radius: 9999px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-weight: 900;
-      font-size: 10px;
+      font-weight: 800;
+      font-size: 9.5px;
       letter-spacing: -0.02em;
       flex-shrink: 0;
     }
@@ -95,24 +106,24 @@
       -webkit-appearance: none;
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23111111' stroke-width='2.8' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
       background-repeat: no-repeat;
-      background-position: right 0.85rem center;
-      background-size: 12px 12px;
-      padding-right: 2.35rem !important;
+      background-position: right 0.75rem center;
+      background-size: 11px 11px;
+      padding-right: 2.15rem !important;
     }
 
-    /* Split-Flap Vestaboard Tile Styling */
+    /* Split-Flap Vestaboard Tile Styling (12-Column Arrival Board) */
     .flap-cell {
       position: relative;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      background: #18191B;
+      background: #1C1D20;
       color: #F8FAFC;
-      font-family: 'JetBrains Mono', monospace;
+      font-family: 'Inter', -apple-system, sans-serif;
       font-weight: 800;
-      border-radius: 3px;
-      border: 1px solid #2C2E33;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 1px 2px rgba(0, 0, 0, 0.45);
+      border-radius: 5px;
+      border: 1px solid #2D2F34;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 2px 3px rgba(0, 0, 0, 0.5);
       overflow: hidden;
     }
 
@@ -122,8 +133,8 @@
       left: 0;
       right: 0;
       top: 50%;
-      height: 1px;
-      background: rgba(0, 0, 0, 0.75);
+      height: 1.5px;
+      background: rgba(0, 0, 0, 0.8);
       pointer-events: none;
     }
 
@@ -131,22 +142,10 @@
       color: #FCCC0A;
     }
 
-    .flap-cell.flap-green {
-      color: #22C55E;
-    }
-
     @keyframes flapFlip {
-      0% {
-        transform: scaleY(1);
-      }
-
-      45% {
-        transform: scaleY(0.12);
-      }
-
-      100% {
-        transform: scaleY(1);
-      }
+      0% { transform: scaleY(1); }
+      45% { transform: scaleY(0.12); }
+      100% { transform: scaleY(1); }
     }
 
     .flap-flipping {
@@ -164,7 +163,7 @@
   </style>
 </head>
 
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col selection:bg-[#FCCC0A]/40 selection:text-[#111111]">
 
   <!-- =====================================================================
        STEP 1: STATION SIGN-IN GATE (Kayanne & Carissa Operator Auth)
@@ -176,17 +175,24 @@
         <div class="h-[2px] bg-white w-full mb-3"></div>
         <div class="flex items-center justify-between">
           <div>
-            <div class="text-xl sm:text-2xl font-black tracking-tight leading-none">Train Station</div>
+            <div class="flex items-center gap-2.5">
+              <span class="text-xl sm:text-2xl font-black tracking-tight leading-none">Train Station</span>
+              <div class="flex items-center gap-1.5" aria-hidden="true">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#009B3A] shrink-0"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-[#00A1DE] shrink-0"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-[#F9461C] shrink-0"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-[#C60C30] shrink-0"></span>
+              </div>
+            </div>
             <div class="text-[11px] font-bold uppercase tracking-[0.12em] text-white/75 mt-1.5">
-              Train Tracking · Partner Entrance
+              Partner Entrance
             </div>
           </div>
-          <span class="route-bullet bg-[#FCCC0A] text-[#111111]">TS</span>
         </div>
       </div>
 
       <!-- MetroCard Gold & MTA Blue Accent Rule -->
-      <div class="h-1.5 flex w-full">
+      <div class="h-2 flex w-full">
         <div class="w-2/3 bg-[#FCCC0A]"></div>
         <div class="w-1/3 bg-[#0039A6]"></div>
       </div>
@@ -252,39 +258,38 @@
   </div>
 
   <!-- =====================================================================
-       STEP 2: MAIN TELEMETRY HUB (Revealed after Kayanne / Carissa Auth)
+       STEP 2: MAIN TELEMETRY HUB (Restored Original Design + Auth & Switcher)
        ===================================================================== -->
   <div id="mainHubApp" class="hidden min-h-screen flex flex-col">
 
-    <!-- Vignelli Matte-Black Station Header -->
-    <header class="bg-[#111111] text-white border-b-2 border-[#111111]">
-      <div class="max-w-[960px] mx-auto px-4 sm:px-6 pt-3 pb-4">
+    <!-- Vignelli Matte-Black Station Header (Matches Screenshot) -->
+    <header class="sticky top-0 z-30 bg-[#111111] text-white border-b border-white/10">
+      <div class="max-w-[960px] mx-auto px-4 sm:px-6 pt-3 pb-3.5">
         <div class="h-[2px] bg-white w-full mb-3"></div>
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-3">
-            <span id="headerLineBullet" class="route-bullet bg-[#0039A6] text-white">26.2</span>
-            <div>
-              <div class="flex items-center gap-2">
-                <span class="text-lg sm:text-xl font-black tracking-tight leading-none">Train Station</span>
-                <span
-                  class="text-[10px] font-extrabold uppercase tracking-[0.12em] bg-white/15 text-[#FCCC0A] px-2 py-0.5 rounded-xs">
-                  Express Telemetry
-                </span>
-              </div>
-              <div id="headerSubLocation" class="text-[11px] font-semibold text-white/75 mt-1">
-                Grant Park · Oct 10, 2027
-              </div>
+        <div class="flex items-center justify-between gap-4">
+          <!-- Left: Train Station + 4 Color Dots -->
+          <a href="#telemetrySection" class="flex items-center gap-2.5 text-white no-underline">
+            <span class="text-lg sm:text-xl font-black tracking-tight leading-none">Train Station</span>
+            <div class="flex items-center gap-1.5" aria-hidden="true">
+              <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#009B3A] shrink-0" title="5K"></span>
+              <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#00A1DE] shrink-0" title="10K"></span>
+              <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#F9461C] shrink-0" title="13.1"></span>
+              <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-[#C60C30] shrink-0" title="26.2"></span>
             </div>
-          </div>
+          </a>
 
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="openOnboardingModal()"
-              class="bg-white/10 hover:bg-white hover:text-[#111111] text-white text-[11px] font-bold uppercase tracking-wider px-3 py-2 rounded-xs border border-white/25 transition-colors cursor-pointer">
-              + Add Runner
-            </button>
+          <!-- Right: Section Links & + LOG RUN › -->
+          <div class="flex items-center gap-4 sm:gap-6">
+            <nav class="hidden md:flex items-center gap-5 text-[11px] font-extrabold uppercase tracking-[0.12em] text-white/80">
+              <a href="#telemetrySection" class="hover:text-white no-underline transition-colors">Telemetry</a>
+              <a href="#scheduleSection" class="hover:text-white no-underline transition-colors">Schedule</a>
+              <a href="#checkpointsSection" class="hover:text-white no-underline transition-colors">Checkpoints</a>
+              <a href="#crewSection" class="hover:text-white no-underline transition-colors">Crew</a>
+            </nav>
+
             <a id="headerLogRunLink" href="trackrun.html"
-              class="station-arrow-btn bg-[#FCCC0A] hover:bg-[#e5b800] text-[#111111] text-[11px] font-black uppercase tracking-wider px-3.5 py-2 rounded-xs transition-colors inline-flex items-center gap-1 no-underline">
-              <span>Log Progress</span>
+              class="station-arrow-btn bg-[#FCCC0A] hover:bg-[#ffe047] text-[#111111] text-[11px] font-black uppercase tracking-wider px-3.5 py-2 rounded-md transition-colors inline-flex items-center gap-1 no-underline">
+              <span>+ LOG RUN</span>
               <span class="arrow-icon">›</span>
             </a>
           </div>
@@ -292,146 +297,152 @@
       </div>
     </header>
 
-    <!-- MetroCard Gold & MTA Blue Accent Rule -->
-    <div class="h-1.5 flex w-full">
-      <div class="w-2/3 bg-[#FCCC0A]"></div>
-      <div class="w-1/3 bg-[#0039A6]"></div>
-    </div>
-
     <!-- Main Station Concourse -->
-    <main class="flex-1 max-w-[960px] w-full mx-auto px-4 sm:px-6 py-7 space-y-6">
+    <main class="flex-1 max-w-[960px] w-full mx-auto px-4 sm:px-6 py-7 sm:py-9 space-y-7">
 
-      <!-- 1. HERO IDENTIFICATION & VESTABOARD COUNTDOWN MODULE -->
-      <section class="station-card">
-        <div class="station-card-band"></div>
-        <div class="p-5 sm:p-6 space-y-5">
-          <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
-            <div class="space-y-2">
-              <div class="flex flex-wrap items-center gap-2">
-                <span id="heroRouteTag"
-                  class="inline-flex items-center gap-1.5 bg-[#111111] text-white text-[10px] font-extrabold uppercase tracking-[0.12em] px-2.5 py-1 rounded-xs">
-                  <span class="w-1.5 h-1.5 rounded-full bg-[#FCCC0A]"></span>
-                  <span id="heroRouteTagText">Chicago Sub-4</span>
-                </span>
-                <span id="heroLiveSyncBadge"
-                  class="inline-flex items-center gap-1.5 bg-[#00933C]/12 border border-[#111111] text-[#111111] text-[10px] font-extrabold uppercase tracking-[0.08em] px-2.5 py-1 rounded-xs">
-                  <span class="w-1.5 h-1.5 rounded-full bg-[#00933C]"></span>
-                  <span>Live Telemetry</span>
+      <!-- 1. UNIFIED HERO + ARRIVAL BOARD + BENTO TELEMETRY CARD (Matches Screenshot) -->
+      <section id="telemetrySection" class="station-card">
+        <!-- MetroCard Gold & MTA Blue Top Stripe -->
+        <div class="h-2.5 flex w-full" aria-hidden="true">
+          <div class="w-2/3 bg-[#FCCC0A]"></div>
+          <div class="w-1/3 bg-[#0039A6]"></div>
+        </div>
+
+        <div class="p-5 sm:p-8 space-y-6 sm:space-y-7">
+          <!-- Top Status Pill Row -->
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="inline-flex items-center gap-2 bg-[#111111] text-white text-[10px] font-extrabold uppercase tracking-[0.12em] px-3 py-1.5 rounded-xs">
+              <span class="w-2 h-2 rounded-full bg-[#FCCC0A]"></span>
+              <span id="heroRaceTopTag">2027 BANK OF AMERICA CHICAGO MARATHON</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <div id="heroEntryStatusStamp"
+                class="inline-flex items-center gap-2 bg-white border-[1.5px] border-[#111111] text-[#111111] text-[10px] font-extrabold uppercase tracking-[0.08em] px-3 py-1 rounded-xs">
+                <span id="heroEntryDot" class="w-2 h-2 rounded-full bg-[#FCCC0A] border border-[#111111]"></span>
+                <span id="heroEntryStatusText">WAITING FOR LOTTERY</span>
+              </div>
+
+              <div
+                class="inline-flex items-stretch border-[1.5px] border-[#111111] rounded-xs overflow-hidden text-[10px] font-extrabold uppercase tracking-[0.08em] tabular-nums">
+                <span class="bg-[#111111] text-white px-2.5 py-1 flex items-center">BIB</span>
+                <span id="heroBibText" class="bg-white text-[#111111] px-2.5 py-1 flex items-center font-black">#TBD</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Middle Two-Column Split: Runner Identity/Actions (Left) + Arrival Board (Right) -->
+          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+            <!-- Left Column: Runner Name, Distance Line Disc, Location, Action Buttons -->
+            <div class="space-y-3.5">
+              <h1 id="heroTitle" class="text-3xl sm:text-4xl font-black tracking-tight text-[#111111] leading-none">
+                Amanda
+              </h1>
+
+              <div class="flex items-center gap-2.5">
+                <span id="heroLineBullet" class="route-bullet bg-[#0039A6] text-white">26.2</span>
+                <span id="heroRouteBadgeText" class="text-sm sm:text-base font-black uppercase tracking-tight text-[#111111]">
+                  CHICAGO SUB-4
                 </span>
               </div>
 
-              <h1 id="heroTitle" class="text-2xl sm:text-3xl font-black tracking-tight text-[#111111] leading-tight">
-                Amanda’s Road to Chicago
-              </h1>
-              <p id="heroRaceSubtitle" class="text-xs sm:text-sm font-medium text-[#425466]">
-                2027 Bank of America Chicago Marathon · Goal: 3:59:59 (9:09 /mi)
+              <p id="heroSubLocation" class="text-sm font-medium text-[#425466]">
+                Grant Park · Oct 10, 2027
               </p>
 
-              <!-- NYCTA Architectural Status Stamp & Split Bib Plate -->
+              <!-- Action Buttons Row 1: SEND A CHEER + RACE-DAY ALERTS -->
               <div class="pt-1 flex flex-wrap items-center gap-2.5">
-                <div id="heroEntryStatusStamp"
-                  class="inline-flex items-center gap-2 bg-[#FCCC0A]/25 border-[1.5px] border-[#111111] text-[#111111] text-[11px] font-extrabold uppercase tracking-[0.08em] px-3 py-1.5 rounded-xs">
-                  <span id="heroEntryDot" class="w-2 h-2 rounded-full bg-[#FCCC0A] border border-[#111111]"></span>
-                  <span id="heroEntryStatusText">Waiting for Lottery</span>
-                </div>
+                <button type="button" onclick="sendKudosCheer()" id="btnSendKudos"
+                  class="bg-[#111111] hover:bg-[#262626] text-white text-[11px] font-extrabold uppercase tracking-wider px-3.5 py-2.5 rounded-md transition-colors inline-flex items-center gap-2 cursor-pointer">
+                  <span class="w-4 h-4 rounded-full bg-[#EE352E] text-white inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-2.5 h-2.5">
+                      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                    </svg>
+                  </span>
+                  <span>SEND A CHEER</span>
+                  <span id="kudosCountBadge"
+                    class="bg-[#FCCC0A] text-[#111111] font-extrabold tabular-nums px-1.5 py-0.5 rounded-xs text-[11px]">48</span>
+                </button>
 
-                <div
-                  class="inline-flex items-stretch border-[1.5px] border-[#111111] rounded-xs overflow-hidden text-[11px] font-extrabold uppercase tracking-[0.08em]">
-                  <span class="bg-[#111111] text-white px-2.5 py-1.5">BIB</span>
-                  <span id="heroBibText" class="bg-white text-[#111111] px-3 py-1.5 font-mono-tabular">#TBD</span>
-                </div>
+                <button type="button" onclick="openNotifyModal()"
+                  class="bg-white hover:bg-[#F7F8F9] text-[#111111] border-[1.5px] border-[#111111] text-[11px] font-extrabold uppercase tracking-wider px-3.5 py-2.5 rounded-md transition-colors inline-flex items-center gap-2 cursor-pointer">
+                  <span class="w-4 h-4 rounded-full bg-[#0039A6] text-white inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-2.5 h-2.5">
+                      <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z" />
+                    </svg>
+                  </span>
+                  <span>RACE-DAY ALERTS</span>
+                </button>
+              </div>
+
+              <!-- Action Button Row 2: SHARE STORY -->
+              <div>
+                <button type="button" onclick="openStoryCardModal()"
+                  class="bg-[#FCCC0A] hover:bg-[#ffe047] text-[#111111] border-[1.5px] border-[#111111] text-[11px] font-extrabold uppercase tracking-wider px-3.5 py-2.5 rounded-md transition-colors inline-flex items-center gap-2 cursor-pointer">
+                  <span class="w-4 h-4 rounded-full bg-[#B933AD] text-white inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="w-2.5 h-2.5">
+                      <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                      <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+                    </svg>
+                  </span>
+                  <span>SHARE STORY</span>
+                </button>
               </div>
             </div>
 
-            <!-- Cheer / Kudos & Share Story Action Bar -->
-            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
-              <button type="button" onclick="sendKudosCheer()" id="btnSendKudos"
-                class="station-arrow-btn bg-[#111111] hover:bg-[#0039A6] text-white text-xs font-extrabold uppercase tracking-wider px-3.5 py-2.5 rounded-xs transition-colors inline-flex items-center gap-2 cursor-pointer">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                  stroke-width="2.6" stroke-linecap="square" stroke-linejoin="miter" class="w-3.5 h-3.5 text-[#FCCC0A]">
-                  <polyline points="18 15 12 9 6 15"></polyline>
-                </svg>
-                <span>Send Cheer</span>
-                <span id="kudosCountBadge"
-                  class="bg-[#FCCC0A] text-[#111111] font-mono-tabular px-1.5 py-0.5 rounded-xs text-[11px]">48</span>
-              </button>
-
-              <button type="button" onclick="openStoryCardModal('summary')"
-                class="bg-white hover:bg-[#F7F8F9] text-[#111111] border-[1.5px] border-[#111111] text-xs font-extrabold uppercase tracking-wider px-3.5 py-2.5 rounded-xs transition-colors cursor-pointer">
-                Share Card
-              </button>
+            <!-- Right Column: 12-Column Split-Flap ARRIVAL BOARD (Matches Screenshot) -->
+            <div class="bg-[#111111] rounded-xl p-4 sm:p-5 space-y-3 shrink-0 shadow-md">
+              <div class="flex items-center justify-between text-[10px] font-extrabold uppercase tracking-[0.12em]">
+                <span class="text-white/60">ARRIVAL BOARD</span>
+                <span id="boardDateCaption" class="text-[#FCCC0A] tabular-nums">OCT 10, 2027 · 07:30</span>
+              </div>
+              <div id="vestaboardGrid" class="space-y-1.5 overflow-x-auto"></div>
             </div>
           </div>
 
-          <!-- Split-Flap Vestaboard Departure Board -->
-          <div class="bg-[#0F1012] border-2 border-[#111111] rounded-md p-3.5 sm:p-4 space-y-2.5">
-            <div
-              class="flex items-center justify-between text-[10px] font-extrabold uppercase tracking-[0.14em] text-white/60">
-              <span>Departure Board · Next Destination</span>
-              <span id="boardDateCaption" class="font-mono-tabular text-[#FCCC0A]">Oct 10, 2027 · 07:30</span>
+          <!-- Bottom 4 Bento Telemetry Sub-Cards Inside Hero Frame (Matches Screenshot) -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5 pt-1">
+            <div class="bg-[#F7F8F9] border border-[#111111]/15 rounded-lg p-3.5 sm:p-4 space-y-1">
+              <div class="text-[10px] font-extrabold uppercase tracking-[0.08em] text-[#697386]">GOAL TIME</div>
+              <div id="metricGoalTime" class="text-xl sm:text-2xl font-black text-[#111111] tabular-nums">3:59:59</div>
+              <div id="metricGoalPace" class="text-xs font-semibold text-[#425466]">9:09 /mi</div>
             </div>
-            <div id="vestaboardGrid" class="space-y-1.5 overflow-x-auto pb-0.5"></div>
+
+            <div class="bg-[#F7F8F9] border border-[#111111]/15 rounded-lg p-3.5 sm:p-4 space-y-1.5">
+              <div class="text-[10px] font-extrabold uppercase tracking-[0.08em] text-[#697386]">BUILD VOLUME</div>
+              <div class="text-xl sm:text-2xl font-black text-[#111111] tabular-nums">
+                <span id="metricLoggedMiles">35.5</span> <span id="metricTargetMiles" class="text-xs sm:text-sm font-semibold text-[#697386]">/ 680 mi</span>
+              </div>
+              <div class="w-full h-2 bg-[#111111]/12 rounded-full overflow-hidden">
+                <div id="metricMileageBar" class="h-full bg-[#00933C] rounded-full transition-all duration-300" style="width: 5%"></div>
+              </div>
+            </div>
+
+            <div class="bg-[#F7F8F9] border border-[#111111]/15 rounded-lg p-3.5 sm:p-4 space-y-1">
+              <div class="text-[10px] font-extrabold uppercase tracking-[0.08em] text-[#697386]">LONGEST RUN</div>
+              <div id="metricLongestRun" class="text-xl sm:text-2xl font-black text-[#111111] tabular-nums">12.0 mi</div>
+              <div id="metricLongestSub" class="text-xs font-semibold text-[#425466]">Peak build: 20.0 mi</div>
+            </div>
+
+            <div class="bg-[#F7F8F9] border border-[#111111]/15 rounded-lg p-3.5 sm:p-4 space-y-1">
+              <div id="metricBento4Label" class="text-[10px] font-extrabold uppercase tracking-[0.08em] text-[#697386]">PROJECTED FINISH</div>
+              <div id="metricProjectedTime" class="text-xl sm:text-2xl font-black text-[#00933C] tabular-nums">3:58:40</div>
+              <div id="metricProjectedSub" class="text-xs font-semibold text-[#425466]">-1:19 under Sub-4</div>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- 2. BENTO TELEMETRY METRICS GRID -->
-      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
-        <div class="station-card">
-          <div class="station-card-band"></div>
-          <div class="p-4 space-y-1.5">
-            <div class="text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#425466]">Goal Finish</div>
-            <div id="metricGoalTime" class="text-xl sm:text-2xl font-black text-[#111111] font-mono-tabular">3:59:59
-            </div>
-            <div id="metricGoalPace" class="text-xs font-bold text-[#0039A6]">9:09 /mi</div>
-          </div>
-        </div>
-
-        <div class="station-card">
-          <div class="station-card-band"></div>
-          <div class="p-4 space-y-1.5">
-            <div class="text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#425466]">Build Volume</div>
-            <div id="metricMileage" class="text-xl sm:text-2xl font-black text-[#111111] font-mono-tabular">35.5 / 680
-            </div>
-            <div class="w-full h-2 bg-[#111111]/10 rounded-xs overflow-hidden">
-              <div id="metricMileageBar" class="h-full bg-[#00933C] transition-all duration-300" style="width: 5%">
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="station-card">
-          <div class="station-card-band"></div>
-          <div class="p-4 space-y-1.5">
-            <div class="text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#425466]">Longest Run</div>
-            <div id="metricLongestRun" class="text-xl sm:text-2xl font-black text-[#111111] font-mono-tabular">12.0 mi
-            </div>
-            <div class="text-xs font-semibold text-[#425466]">Peak Single Effort</div>
-          </div>
-        </div>
-
-        <div class="station-card">
-          <div class="station-card-band"></div>
-          <div class="p-4 space-y-1.5">
-            <div id="metricBento4Label" class="text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#425466]">
-              Projected Finish</div>
-            <div id="metricProjectedTime" class="text-xl sm:text-2xl font-black text-[#00933C] font-mono-tabular">
-              3:58:40</div>
-            <div id="metricProjectedSub" class="text-xs font-semibold text-[#425466]">-1:19 under Sub-4</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 3. RECENT TRAINING LOG -->
-      <section class="station-card">
-        <div class="station-card-band"></div>
-        <div class="px-5 py-4 border-b border-[#111111]/12 flex flex-wrap items-center justify-between gap-3">
+      <!-- 2. RECENT TRAINING LOG (CHECKPOINTS) -->
+      <section id="checkpointsSection" class="station-card">
+        <div class="px-5 sm:px-6 py-4 border-b border-[#111111]/12 flex flex-wrap items-center justify-between gap-3">
           <div>
             <div class="text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#0039A6]">Trackside Logbook</div>
             <h2 class="text-base sm:text-lg font-black text-[#111111]">Recent Training Log</h2>
           </div>
           <a id="cardAddWorkoutLink" href="trackrun.html"
-            class="station-arrow-btn bg-[#111111] hover:bg-[#0039A6] text-white text-[11px] font-bold uppercase tracking-wider px-3.5 py-2 rounded-xs transition-colors inline-flex items-center gap-1.5 no-underline">
+            class="station-arrow-btn bg-[#111111] hover:bg-[#0039A6] text-white text-[11px] font-bold uppercase tracking-wider px-3.5 py-2 rounded-md transition-colors inline-flex items-center gap-1.5 no-underline">
             <span>+ Log Workout</span>
             <span class="arrow-icon text-[#FCCC0A]">›</span>
           </a>
@@ -439,16 +450,15 @@
         <div id="trainingLogContainer" class="divide-y divide-[#111111]/10"></div>
       </section>
 
-      <!-- 4. 2026–2027 RACE TIMETABLE & BENCHMARKS -->
-      <section class="station-card">
-        <div class="station-card-band"></div>
-        <div class="px-5 py-4 border-b border-[#111111]/12 flex flex-wrap items-center justify-between gap-3">
+      <!-- 3. 2026–2027 RACE TIMETABLE & BENCHMARKS (SCHEDULE) -->
+      <section id="scheduleSection" class="station-card">
+        <div class="px-5 sm:px-6 py-4 border-b border-[#111111]/12 flex flex-wrap items-center justify-between gap-3">
           <div>
             <div class="text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#0039A6]">Official Schedule</div>
-            <h2 class="text-base sm:text-lg font-black text-[#111111]">2026–2027 Race Timetable & Benchmarks</h2>
+            <h2 class="text-base sm:text-lg font-black text-[#111111]">2026–2027 Race Timetable &amp; Benchmarks</h2>
           </div>
           <a id="tableUpdateStatusLink" href="trackrun.html"
-            class="station-arrow-btn bg-white hover:bg-[#111111] text-[#111111] hover:text-white border-[1.5px] border-[#111111] text-[11px] font-bold uppercase tracking-wider px-3.5 py-2 rounded-xs transition-colors inline-flex items-center gap-1.5 no-underline">
+            class="station-arrow-btn bg-white hover:bg-[#111111] text-[#111111] hover:text-white border-[1.5px] border-[#111111] text-[11px] font-bold uppercase tracking-wider px-3.5 py-2 rounded-md transition-colors inline-flex items-center gap-1.5 no-underline">
             <span>Edit Races</span>
             <span class="arrow-icon">›</span>
           </a>
@@ -458,10 +468,10 @@
             <thead>
               <tr
                 class="bg-[#F7F8F9] border-b border-[#111111]/15 text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#425466]">
-                <th class="py-3 px-4">Line / Event</th>
+                <th class="py-3 px-5">Line / Event</th>
                 <th class="py-3 px-4">Date</th>
                 <th class="py-3 px-4">Goal / Official</th>
-                <th class="py-3 px-4">Service Status</th>
+                <th class="py-3 px-5">Service Status</th>
               </tr>
             </thead>
             <tbody id="racesTableBody" class="divide-y divide-[#111111]/10 text-xs sm:text-sm"></tbody>
@@ -469,10 +479,9 @@
         </div>
       </section>
 
-      <!-- 5. STATION DIRECTORY (OTHER RUNNERS) -->
-      <section class="station-card">
-        <div class="station-card-band"></div>
-        <div class="px-5 py-4 border-b border-[#111111]/12 flex flex-wrap items-center justify-between gap-3">
+      <!-- 4. STATION DIRECTORY (CREW / OTHER RUNNERS) -->
+      <section id="crewSection" class="station-card">
+        <div class="px-5 sm:px-6 py-4 border-b border-[#111111]/12 flex flex-wrap items-center justify-between gap-3">
           <div>
             <div class="text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#0039A6]">Connecting Lines</div>
             <h2 class="text-base sm:text-lg font-black text-[#111111]">Station Directory · Active Builds</h2>
@@ -483,8 +492,8 @@
           </button>
         </div>
 
-        <div class="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-          <div class="bg-[#F7F8F9] border border-[#111111]/15 rounded-md p-3.5 flex flex-col justify-between gap-3">
+        <div class="p-5 sm:p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          <div class="bg-[#F7F8F9] border border-[#111111]/15 rounded-lg p-4 flex flex-col justify-between gap-3">
             <div class="space-y-1.5">
               <div class="flex items-center justify-between gap-2">
                 <span class="route-bullet-sm bg-[#0039A6] text-white">26.2</span>
@@ -496,13 +505,13 @@
             </div>
             <div class="flex gap-2">
               <button type="button" onclick="loadRunnerStation('amanda')"
-                class="flex-1 bg-[#111111] hover:bg-[#0039A6] text-white text-[11px] font-bold uppercase tracking-wider py-2 px-3 rounded-xs transition-colors cursor-pointer">
+                class="flex-1 bg-[#111111] hover:bg-[#0039A6] text-white text-[11px] font-bold uppercase tracking-wider py-2 px-3 rounded-md transition-colors cursor-pointer">
                 View Board ›
               </button>
             </div>
           </div>
 
-          <div class="bg-[#F7F8F9] border border-[#111111]/15 rounded-md p-3.5 flex flex-col justify-between gap-3">
+          <div class="bg-[#F7F8F9] border border-[#111111]/15 rounded-lg p-4 flex flex-col justify-between gap-3">
             <div class="space-y-1.5">
               <div class="flex items-center justify-between gap-2">
                 <span class="route-bullet-sm bg-[#00A1DE] text-white">10K</span>
@@ -514,17 +523,17 @@
             </div>
             <div class="flex gap-2">
               <button type="button" onclick="loadRunnerStation('joy')"
-                class="flex-1 bg-[#111111] hover:bg-[#0039A6] text-white text-[11px] font-bold uppercase tracking-wider py-2 px-3 rounded-xs transition-colors cursor-pointer">
+                class="flex-1 bg-[#111111] hover:bg-[#0039A6] text-white text-[11px] font-bold uppercase tracking-wider py-2 px-3 rounded-md transition-colors cursor-pointer">
                 View Board ›
               </button>
               <button type="button" onclick="openNotifyModal('Joy — Springtime Surprise 10K')"
-                class="bg-white hover:bg-[#111111] text-[#111111] hover:text-white border border-[#111111] text-[11px] font-bold uppercase tracking-wider py-2 px-3 rounded-xs transition-colors cursor-pointer">
+                class="bg-white hover:bg-[#111111] text-[#111111] hover:text-white border border-[#111111] text-[11px] font-bold uppercase tracking-wider py-2 px-3 rounded-md transition-colors cursor-pointer">
                 Notify
               </button>
             </div>
           </div>
 
-          <div class="bg-[#F7F8F9] border border-[#111111]/15 rounded-md p-3.5 flex flex-col justify-between gap-3">
+          <div class="bg-[#F7F8F9] border border-[#111111]/15 rounded-lg p-4 flex flex-col justify-between gap-3">
             <div class="space-y-1.5">
               <div class="flex items-center justify-between gap-2">
                 <span class="route-bullet-sm bg-[#FF6319] text-white">13.1</span>
@@ -536,11 +545,11 @@
             </div>
             <div class="flex gap-2">
               <button type="button" onclick="loadRunnerStation('david')"
-                class="flex-1 bg-[#111111] hover:bg-[#0039A6] text-white text-[11px] font-bold uppercase tracking-wider py-2 px-3 rounded-xs transition-colors cursor-pointer">
+                class="flex-1 bg-[#111111] hover:bg-[#0039A6] text-white text-[11px] font-bold uppercase tracking-wider py-2 px-3 rounded-md transition-colors cursor-pointer">
                 View Board ›
               </button>
               <button type="button" onclick="openNotifyModal('David — RBC Brooklyn Half')"
-                class="bg-white hover:bg-[#111111] text-[#111111] hover:text-white border border-[#111111] text-[11px] font-bold uppercase tracking-wider py-2 px-3 rounded-xs transition-colors cursor-pointer">
+                class="bg-white hover:bg-[#111111] text-[#111111] hover:text-white border border-[#111111] text-[11px] font-bold uppercase tracking-wider py-2 px-3 rounded-md transition-colors cursor-pointer">
                 Notify
               </button>
             </div>
@@ -550,7 +559,7 @@
     </main>
 
     <!-- Footer with Persona Switcher & Signed-In Operator Badge -->
-    <footer class="border-t-2 border-[#111111] bg-white py-6 px-4 sm:px-6 mt-8">
+    <footer class="border-t border-[#111111]/12 bg-white py-6 px-4 sm:px-6 mt-8">
       <div class="max-w-[960px] mx-auto space-y-4 text-xs text-[#425466]">
         <div class="flex flex-wrap items-center justify-between gap-4">
           <div class="flex flex-wrap items-center gap-3">
@@ -560,7 +569,7 @@
             </div>
 
             <!-- Persona Switcher (Amanda, Joy, David & Custom Personas) -->
-            <div class="flex items-center gap-2 bg-[#F7F8F9] border-[1.5px] border-[#111111] rounded-xs px-2.5 py-1">
+            <div class="flex items-center gap-2 bg-[#F7F8F9] border-[1.5px] border-[#111111] rounded-md px-2.5 py-1">
               <label for="runnerSwitchSelect"
                 class="text-[10px] font-extrabold uppercase tracking-[0.08em] text-[#425466]">Persona:</label>
               <select id="runnerSwitchSelect" onchange="loadRunnerStation(this.value)"
@@ -573,7 +582,7 @@
 
             <!-- Signed-In Operator Badge (Kayanne / Carissa) -->
             <span id="signedInAccountBadge"
-              class="inline-flex items-center gap-1.5 bg-[#111111] text-white text-[10px] font-extrabold uppercase tracking-[0.08em] px-2.5 py-1.5 rounded-xs">
+              class="inline-flex items-center gap-1.5 bg-[#111111] text-white text-[10px] font-extrabold uppercase tracking-[0.08em] px-2.5 py-1.5 rounded-md">
               <span class="w-1.5 h-1.5 rounded-full bg-[#FCCC0A]"></span>
               <span id="signedInAccountText">Operator: Kayanne</span>
             </span>
@@ -587,10 +596,14 @@
             <a id="footerLoggerLink" href="trackrun.html"
               class="font-bold text-[#111111] hover:text-[#0039A6] no-underline">Logger Portal</a>
             <button type="button" onclick="lockStationSession()"
-              class="inline-flex items-center gap-1.5 bg-[#111111] hover:bg-[#EE352E] text-white text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1.5 rounded-xs transition-colors cursor-pointer">
+              class="inline-flex items-center gap-1.5 bg-[#111111] hover:bg-[#EE352E] text-white text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1.5 rounded-md transition-colors cursor-pointer">
               <span>Sign Out ›</span>
             </button>
           </div>
+        </div>
+        <div class="pt-3 border-t border-[#111111]/10 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#697386]">
+          <span>&copy; 2026 Train Station &middot; cooltapes. All Rights Reserved.</span>
+          <span>Proprietary concept, design system, and software architecture.</span>
         </div>
       </div>
     </footer>
@@ -602,24 +615,21 @@
   <div id="notifyModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div class="w-full max-w-[420px] station-card">
       <div class="bg-[#111111] text-white px-5 py-3.5 flex items-center justify-between">
-        <span id="notifyHeaderTitle" class="text-xs font-extrabold uppercase tracking-[0.12em]">Station Dispatch
-          Alerts</span>
+        <span id="notifyHeaderTitle" class="text-xs font-extrabold uppercase tracking-[0.12em]">Station Dispatch Alerts</span>
         <button type="button" onclick="closeNotifyModal()"
           class="text-white/70 hover:text-white font-bold text-sm cursor-pointer">✕</button>
       </div>
       <form onsubmit="submitNotifySignup(event)" class="p-5 space-y-4">
         <div class="space-y-1">
-          <div id="notifySourceLabel" class="text-[11px] font-extrabold uppercase tracking-wider text-[#0039A6]">Product
-            Updates</div>
-          <h3 id="notifyModalHeading" class="text-lg font-black text-[#111111]">Get Product Updates</h3>
-          <p id="notifyModalDesc" class="text-xs text-[#425466]">Enter your email to receive release notes, new
-            telemetry features, and line expansions.</p>
+          <div id="notifySourceLabel" class="text-[11px] font-extrabold uppercase tracking-wider text-[#0039A6]">Race-Day Alerts</div>
+          <h3 id="notifyModalHeading" class="text-lg font-black text-[#111111]">Get Live Race Splits</h3>
+          <p id="notifyModalDesc" class="text-xs text-[#425466]">Enter your email to receive race-day milestone alerts and finish updates.</p>
         </div>
         <input type="email" id="notifyEmailInput" required placeholder="you@example.com"
           class="w-full bg-[#F7F8F9] border-2 border-[#111111]/20 rounded-md px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:border-[#111111]" />
         <button type="submit" id="notifySubmitBtn"
-          class="w-full bg-[#111111] hover:bg-[#0039A6] text-white text-xs font-bold uppercase tracking-wider py-3 rounded-xs transition-colors cursor-pointer">
-          Subscribe to Product Alerts ›
+          class="w-full bg-[#111111] hover:bg-[#0039A6] text-white text-xs font-bold uppercase tracking-wider py-3 rounded-md transition-colors cursor-pointer">
+          Subscribe to Alerts ›
         </button>
       </form>
     </div>
@@ -656,8 +666,7 @@
         </div>
 
         <div>
-          <label for="obRaceName" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Target
-            Race Name</label>
+          <label for="obRaceName" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Target Race Name</label>
           <input type="text" id="obRaceName" required placeholder="e.g. 2027 Berlin Marathon"
             class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2 text-sm font-medium focus:outline-none focus:border-[#111111]" />
         </div>
@@ -675,8 +684,7 @@
             </select>
           </div>
           <div>
-            <label for="obRaceDate" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Race
-              Date</label>
+            <label for="obRaceDate" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Race Date</label>
             <input type="date" id="obRaceDate" required
               class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2 text-sm font-medium focus:outline-none focus:border-[#111111]" />
           </div>
@@ -684,14 +692,12 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label for="obLocation" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">City /
-              Venue</label>
+            <label for="obLocation" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">City / Venue</label>
             <input type="text" id="obLocation" placeholder="e.g. Berlin · Brandenburg Gate"
               class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2 text-sm font-medium focus:outline-none focus:border-[#111111]" />
           </div>
           <div>
-            <label for="obGoalTime" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Goal
-              Time</label>
+            <label for="obGoalTime" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Goal Time</label>
             <input type="text" id="obGoalTime" placeholder="e.g. 3:45:00"
               class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2 text-sm font-medium focus:outline-none focus:border-[#111111]" />
           </div>
@@ -705,15 +711,14 @@
               class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2 text-sm font-bold tabular-nums focus:outline-none focus:border-[#111111]" />
           </div>
           <div>
-            <label for="obRunnerPin" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Logger
-              Fallback PIN</label>
+            <label for="obRunnerPin" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Logger Fallback PIN</label>
             <input type="text" id="obRunnerPin" value="2027" maxlength="8" required
               class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2 text-sm font-bold text-[#111111] tabular-nums focus:outline-none focus:bg-white focus:border-[#111111]" />
           </div>
         </div>
 
         <button type="submit"
-          class="w-full bg-[#111111] hover:bg-[#0039A6] text-white text-xs font-bold uppercase tracking-wider py-3 rounded-xs transition-colors cursor-pointer">
+          class="w-full bg-[#111111] hover:bg-[#0039A6] text-white text-xs font-bold uppercase tracking-wider py-3 rounded-md transition-colors cursor-pointer">
           Create Runner Station ›
         </button>
       </form>
@@ -734,7 +739,7 @@
         <canvas id="storyCanvas" width="1080" height="1920"
           class="w-full max-h-[58vh] object-contain border-2 border-[#111111] bg-white mx-auto"></canvas>
         <button type="button" onclick="downloadStoryCard()"
-          class="w-full bg-[#111111] hover:bg-[#00933C] text-white text-xs font-bold uppercase tracking-wider py-3 rounded-xs transition-colors cursor-pointer">
+          class="w-full bg-[#111111] hover:bg-[#00933C] text-white text-xs font-bold uppercase tracking-wider py-3 rounded-md transition-colors cursor-pointer">
           Download PNG Story Card ›
         </button>
       </div>
@@ -743,7 +748,7 @@
 
   <!-- Toast Banner -->
   <div id="toastBanner"
-    class="hidden fixed bottom-5 right-5 z-50 bg-[#111111] text-white border-2 border-[#FCCC0A] text-xs font-extrabold uppercase tracking-wider px-4 py-3 rounded-xs shadow-lg">
+    class="hidden fixed bottom-5 right-5 z-50 bg-[#111111] text-white border-2 border-[#FCCC0A] text-xs font-extrabold uppercase tracking-wider px-4 py-3 rounded-md shadow-lg">
   </div>
 
   <script>
@@ -755,7 +760,7 @@
     let currentBundle = null;
     let countdownInterval = null;
     let _latestHubReqId = 0;
-    let activeNotifySource = "Direct";
+    let activeNotifySource = "Race-Day Alerts";
 
     const RUNNER_PRESETS = {
       amanda: {
@@ -776,6 +781,7 @@
           Logged_Miles: 35.5,
           Target_Miles: 680,
           Longest_Run: "12.0 mi",
+          Longest_Sub: "Peak build: 20.0 mi",
           Projected_Time: "3:58:40",
           Projected_Sub: "-1:19 under Sub-4",
           Bento4_Label: "Projected Finish",
@@ -812,6 +818,7 @@
           Logged_Miles: 0,
           Target_Miles: 90,
           Longest_Run: "0.0 mi",
+          Longest_Sub: "Peak build: 6.5 mi",
           Projected_Time: "On Track",
           Projected_Sub: "First Race Build",
           Bento4_Label: "Race Readiness",
@@ -849,6 +856,7 @@
           Logged_Miles: 0,
           Target_Miles: 240,
           Longest_Run: "0.0 mi",
+          Longest_Sub: "Peak build: 12.0 mi",
           Projected_Time: "On Track",
           Projected_Sub: "Half Marathon Build",
           Bento4_Label: "Projected Finish",
@@ -940,13 +948,13 @@
       } catch (err) {
         const rawMsg = (err && err.message) || "Invalid email or password.";
         statusBox.textContent = rawMsg.toLowerCase().includes("failed to fetch")
-          ? "Connection error (Failed to fetch): Verify SUPABASE_URL & SUPABASE_ANON_KEY in index.html or check if your Supabase project is paused."
+          ? "Connection error (Failed to fetch): Verify SUPABASE_URL & SUPABASE_ANON_KEY or check if your Supabase project is paused."
           : rawMsg;
         statusBox.className = "text-xs rounded-md p-3 border font-medium bg-[#EE352E]/10 border-[#EE352E] text-[#EE352E]";
         statusBox.classList.remove("hidden");
       } finally {
         btn.disabled = false;
-        btn.querySelector("span").textContent = "Sign In to Station";
+        btn.querySelector("span").textContent = "Access Train Station";
       }
     }
 
@@ -1085,28 +1093,28 @@
       const p = bundle.profile || {};
       const lineStyle = getDistanceBulletStyle(p.Distance_Line || "26.2");
 
-      const bullet = document.getElementById("headerLineBullet");
+      document.getElementById("heroRaceTopTag").textContent = String(p.Race_Title || "2027 BANK OF AMERICA CHICAGO MARATHON").toUpperCase();
+      document.getElementById("heroTitle").textContent = p.Runner_Name || "Amanda";
+
+      const bullet = document.getElementById("heroLineBullet");
       if (bullet) {
         bullet.textContent = p.Distance_Line || lineStyle.label;
         bullet.style.backgroundColor = lineStyle.bg;
       }
 
-      document.getElementById("headerSubLocation").textContent = p.Location_Date || "Grant Park · Oct 10, 2027";
-      document.getElementById("heroRouteTagText").textContent = p.Route_Badge || "Chicago Sub-4";
-      document.getElementById("heroTitle").textContent = `${p.Runner_Name || "Runner"}’s Road to ${String(p.Route_Badge || "Race Day").split(" ")[0]}`;
-      document.getElementById("heroRaceSubtitle").textContent = `${p.Race_Title || ""} · Goal: ${p.Goal_Time || "3:59:59"} (${p.Goal_Pace || ""})`;
+      document.getElementById("heroRouteBadgeText").textContent = String(p.Route_Badge || "CHICAGO SUB-4").toUpperCase();
+      document.getElementById("heroSubLocation").textContent = p.Location_Date || "Grant Park · Oct 10, 2027";
 
-      const entryText = p.Entry_Status || "Waiting for Lottery";
+      const entryText = String(p.Entry_Status || "Waiting for Lottery").toUpperCase();
       document.getElementById("heroEntryStatusText").textContent = entryText;
-      const stampEl = document.getElementById("heroEntryStatusStamp");
       const dotEl = document.getElementById("heroEntryDot");
       const lowEntry = entryText.toLowerCase();
       if (lowEntry.includes("registered") || lowEntry.includes("confirmed")) {
-        stampEl.className = "inline-flex items-center gap-2 bg-[#00933C]/12 border-[1.5px] border-[#111111] text-[#111111] text-[11px] font-extrabold uppercase tracking-[0.08em] px-3 py-1.5 rounded-xs";
         dotEl.style.backgroundColor = "#00933C";
+        dotEl.style.borderColor = "#00933C";
       } else {
-        stampEl.className = "inline-flex items-center gap-2 bg-[#FCCC0A]/25 border-[1.5px] border-[#111111] text-[#111111] text-[11px] font-extrabold uppercase tracking-[0.08em] px-3 py-1.5 rounded-xs";
         dotEl.style.backgroundColor = "#FCCC0A";
+        dotEl.style.borderColor = "#111111";
       }
 
       const rawBib = String(p.Bib_Number || "TBD").replace(/^#/, "");
@@ -1115,17 +1123,21 @@
 
       document.getElementById("metricGoalTime").textContent = p.Goal_Time || "3:59:59";
       document.getElementById("metricGoalPace").textContent = p.Goal_Pace || "9:09 /mi";
+
       const logged = Number(p.Logged_Miles) || 0;
       const target = Number(p.Target_Miles) || 680;
       const pct = Math.min(100, Math.round((logged / Math.max(1, target)) * 100));
-      document.getElementById("metricMileage").textContent = `${logged} / ${target}`;
+      document.getElementById("metricLoggedMiles").textContent = logged.toFixed(1);
+      document.getElementById("metricTargetMiles").textContent = `/ ${target} mi`;
       document.getElementById("metricMileageBar").style.width = `${pct}%`;
+
       document.getElementById("metricLongestRun").textContent = p.Longest_Run || "0.0 mi";
-      document.getElementById("metricBento4Label").textContent = p.Bento4_Label || "Projected Finish";
+      document.getElementById("metricLongestSub").textContent = p.Longest_Sub || (p.Is_First_Race ? "Peak build: 6.5 mi" : "Peak build: 20.0 mi");
+      document.getElementById("metricBento4Label").textContent = String(p.Bento4_Label || "PROJECTED FINISH").toUpperCase();
       document.getElementById("metricProjectedTime").textContent = p.Projected_Time || "On Track";
       document.getElementById("metricProjectedSub").textContent = p.Projected_Sub || "";
 
-      document.getElementById("boardDateCaption").textContent = p.Board_Date_Label || "Oct 10, 2027 · 07:30";
+      document.getElementById("boardDateCaption").textContent = String(p.Board_Date_Label || "OCT 10, 2027 · 07:30").toUpperCase();
       updateCountdownBoard(false);
 
       // Render Training Log (sorted newest to oldest)
@@ -1137,21 +1149,21 @@
       });
 
       if (!runs.length) {
-        trainingContainer.innerHTML = `<div class="p-5 text-xs text-[#425466]">No workouts logged yet for ${escapeHTML(p.Runner_Name || "this runner")}. Click <strong>+ Log Workout</strong> to add the first run.</div>`;
+        trainingContainer.innerHTML = `<div class="p-5 sm:p-6 text-xs text-[#425466]">No workouts logged yet for ${escapeHTML(p.Runner_Name || "this runner")}. Click <strong>+ Log Workout</strong> to add the first run.</div>`;
       } else {
         trainingContainer.innerHTML = runs.map((r) => {
           const type = String(r.Workout_Type || "Easy Run");
           let badgeCode = "EZ";
-          let badgeColor = "#00933C";
-          if (type.toLowerCase().includes("long")) {badgeCode = "LR"; badgeColor = "#FF6319";}
-          else if (type.toLowerCase().includes("speed") || type.toLowerCase().includes("tempo")) {badgeCode = "SP"; badgeColor = "#0039A6";}
+          let badgeColor = "#009B3A";
+          if (type.toLowerCase().includes("long")) {badgeCode = "LR"; badgeColor = "#F9461C";}
+          else if (type.toLowerCase().includes("speed") || type.toLowerCase().includes("tempo")) {badgeCode = "SP"; badgeColor = "#00A1DE";}
           return `
-            <div class="px-5 py-3.5 flex items-start justify-between gap-4 hover:bg-[#F7F8F9]/60 transition-colors">
+            <div class="px-5 sm:px-6 py-3.5 flex items-start justify-between gap-4 hover:bg-[#F7F8F9]/60 transition-colors">
               <div class="flex items-start gap-3">
                 <span class="route-bullet-sm text-white mt-0.5" style="background-color:${badgeColor};">${badgeCode}</span>
                 <div>
                   <div class="text-sm font-black text-[#111111]">${escapeHTML(r.Workout_Title)}</div>
-                  <div class="text-xs text-[#425466] mt-0.5">
+                  <div class="text-xs text-[#425466] mt-0.5 tabular-nums">
                     <span class="font-bold text-[#111111]">${escapeHTML(r.Date)}</span> · ${escapeHTML(r.Distance_Miles)}
                     ${r.Avg_Pace ? ` · <span class="font-bold text-[#00933C]">${escapeHTML(r.Avg_Pace)}</span>` : ""}
                   </div>
@@ -1170,13 +1182,13 @@
       const racesBody = document.getElementById("racesTableBody");
       const races = bundle.races || [];
       if (!races.length) {
-        racesBody.innerHTML = `<tr><td colspan="4" class="py-4 px-4 text-xs text-[#425466]">No races scheduled yet.</td></tr>`;
+        racesBody.innerHTML = `<tr><td colspan="4" class="py-4 px-5 text-xs text-[#425466]">No races scheduled yet.</td></tr>`;
       } else {
         racesBody.innerHTML = races.map((rc) => {
           const b = getDistanceBulletStyle(rc.Distance);
           return `
             <tr class="hover:bg-[#F7F8F9]/60 transition-colors">
-              <td class="py-3.5 px-4">
+              <td class="py-3.5 px-5">
                 <div class="flex items-center gap-2.5">
                   <span class="route-bullet-sm text-white" style="background-color:${b.bg};">${escapeHTML(b.label)}</span>
                   <div>
@@ -1186,11 +1198,11 @@
                 </div>
               </td>
               <td class="py-3.5 px-4 font-bold text-[#111111] whitespace-nowrap">${escapeHTML(rc.Date)}</td>
-              <td class="py-3.5 px-4 font-mono-tabular font-bold text-[#111111] whitespace-nowrap">
+              <td class="py-3.5 px-4 tabular-nums font-bold text-[#111111] whitespace-nowrap">
                 ${escapeHTML(rc.Time_Value || "—")}
                 ${rc.Pace_Value ? `<span class="block text-[11px] font-normal text-[#425466]">${escapeHTML(rc.Pace_Value)}</span>` : ""}
               </td>
-              <td class="py-3.5 px-4">${getRaceStatusPill(rc.Race_Status || rc.Status)}</td>
+              <td class="py-3.5 px-5">${getRaceStatusPill(rc.Race_Status || rc.Status)}</td>
             </tr>
           `;
         }).join("");
@@ -1267,8 +1279,8 @@
       grid.dataset.ready = "1";
       let html = "";
       for (let r = 0; r < 2; r++) {
-        html += `<div class="flex items-center gap-1 min-w-max">`;
-        for (let c = 0; c < 15; c++) {
+        html += `<div class="flex items-center gap-1.5 min-w-max">`;
+        for (let c = 0; c < 12; c++) {
           html += `<span id="flap_${r}_${c}" class="flap-cell w-6 h-8 sm:w-8 sm:h-10 text-xs sm:text-base"> </span>`;
         }
         html += `</div>`;
@@ -1279,17 +1291,18 @@
     function updateCountdownBoard(animate = false) {
       if (!currentBundle || !currentBundle.profile) return;
       const p = currentBundle.profile;
-      const row1 = String(p.Board_Row_1 || "CHICAGO 2027").toUpperCase().padEnd(15, " ").slice(0, 15);
+      const row1 = String(p.Board_Row_1 || "CHICAGO 2027").toUpperCase().padEnd(12, " ").slice(0, 12);
 
       const targetMs = Date.parse(p.Race_Date_ISO || "2027-10-10T07:30:00-05:00");
       const diffMs = Math.max(0, targetMs - Date.now());
       const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
       const hours = Math.floor((diffMs / (1000 * 60 * 60)) % 24);
       const mins = Math.floor((diffMs / (1000 * 60)) % 60);
-      const row2 = `T-${String(days).padStart(3, "0")}D ${String(hours).padStart(2, "0")}H ${String(mins).padStart(2, "0")}M`.padEnd(15, " ").slice(0, 15);
+      // 12-character format matching screenshot: "117D 07H 56M" with D, H, M in gold
+      const row2 = `${String(days).padStart(3, "0")}D ${String(hours).padStart(2, "0")}H ${String(mins).padStart(2, "0")}M`.padEnd(12, " ").slice(0, 12);
 
       [row1, row2].forEach((text, rIdx) => {
-        for (let c = 0; c < 15; c++) {
+        for (let c = 0; c < 12; c++) {
           const cell = document.getElementById(`flap_${rIdx}_${c}`);
           if (!cell) continue;
           const ch = text[c] || " ";
@@ -1301,8 +1314,9 @@
               cell.classList.add("flap-flipping");
             }
           }
-          cell.classList.toggle("flap-gold", rIdx === 0);
-          cell.classList.toggle("flap-green", rIdx === 1);
+          const isUnitTile = rIdx === 1 && (c === 3 || c === 7 || c === 11);
+          const isRow1LastAccent = rIdx === 0 && c === 9 && row1.startsWith("DISNEY");
+          cell.classList.toggle("flap-gold", isUnitTile || isRow1LastAccent);
         }
       });
     }
@@ -1320,7 +1334,8 @@
     }
 
     function openNotifyModal(source) {
-      activeNotifySource = source || "Product Updates";
+      const p = (currentBundle && currentBundle.profile) || {};
+      activeNotifySource = source || `${p.Runner_Name || "Runner"} — ${p.Route_Badge || "Race-Day Alerts"}`;
       const isProduct = activeNotifySource.toLowerCase().includes("product");
       document.getElementById("notifyHeaderTitle").textContent = isProduct ? "System Bulletins" : "Station Dispatch Alerts";
       document.getElementById("notifySourceLabel").textContent = activeNotifySource;
@@ -1349,22 +1364,6 @@
       document.getElementById("notifyEmailInput").value = "";
       closeNotifyModal();
       showToast(isProduct ? "Subscribed to Product Updates" : "Subscribed to Race Alerts");
-    }
-
-    function closeNotifyModal() {
-      document.getElementById("notifyModal").classList.add("hidden");
-    }
-
-    async function submitNotifySignup(e) {
-      e.preventDefault();
-      const email = document.getElementById("notifyEmailInput").value.trim();
-      if (!email) return;
-      if (sb) {
-        await sb.from("subscribers").insert({email, source: activeNotifySource});
-      }
-      document.getElementById("notifyEmailInput").value = "";
-      closeNotifyModal();
-      showToast("Subscribed to Station Alerts!");
     }
 
     function openOnboardingModal() {
@@ -1402,7 +1401,7 @@
           Route_Badge: raceName,
           Location_Date: `${location || "Race Course"} · ${prettyDate}`,
           Race_Title: raceName,
-          Board_Row_1: `${name.toUpperCase().slice(0, 8)} ${distanceLine}`.padEnd(15, " ").slice(0, 15),
+          Board_Row_1: `${name.toUpperCase().slice(0, 7)} ${distanceLine}`.padEnd(12, " ").slice(0, 12),
           Board_Date_Label: `${prettyDate} · 07:00`,
           Race_Date_ISO: dateObj.toISOString(),
           Goal_Time: goalTime,
