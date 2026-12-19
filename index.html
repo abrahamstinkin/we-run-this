@@ -633,7 +633,7 @@
     <div class="w-full max-w-[480px] station-card my-8">
       <div class="bg-[#111111] text-white px-5 py-3.5 flex items-center justify-between">
         <span class="text-xs font-extrabold uppercase tracking-[0.12em]">Set Up Your Race Profile</span>
-        <button type="button" onclick="closeOnboardingModal()"
+        <button type="button" onclick="skipOnboardingModal()"
           class="text-white/70 hover:text-white font-bold text-sm cursor-pointer">✕</button>
       </div>
       <form onsubmit="submitNewRunnerStation(event)" class="p-5 space-y-3.5">
@@ -644,18 +644,23 @@
               class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2 text-sm font-medium focus:outline-none focus:border-[#111111]" />
           </div>
           <div>
-            <label for="obExperienceMode" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Build Type</label>
-            <select id="obExperienceMode"
+            <label for="obExperienceMode" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Goal / Reason</label>
+            <select id="obExperienceMode" onchange="toggleRaceVenueVisibility()"
               class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2 text-sm font-bold focus:outline-none focus:border-[#111111]">
-              <option value="goal_time">Time Goal Build</option>
+              <option value="goal_time">Chasing a PR</option>
               <option value="first_race">First-Time Finisher</option>
+              <option value="base_build">Base Builder / Just Logging</option>
+              <option value="frequent_flyer">Frequent Flyer (Multi-Race)</option>
+              <option value="spectator" disabled>Supporter / Spectator (Coming Soon)</option>
             </select>
           </div>
         </div>
 
         <div>
-          <label for="obRaceName" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Target Race Name</label>
-          <input type="text" id="obRaceName" required placeholder="e.g. 2027 Berlin Marathon"
+          <label for="obRaceName" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">
+            Target Goal Name <span class="text-[#697386] font-normal lowercase">(optional)</span>
+          </label>
+          <input type="text" id="obRaceName" oninput="toggleRaceVenueVisibility()" placeholder="e.g. 2027 Berlin Marathon or Run 500 miles"
             class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2 text-sm font-medium focus:outline-none focus:border-[#111111]" />
         </div>
 
@@ -668,44 +673,45 @@
               <option value="13.1">13.1 · Half Marathon</option>
               <option value="10K">10K · 6.2 mi</option>
               <option value="5K">5K · 3.1 mi</option>
+              <option value="Other">Other · Base / Custom</option>
             </select>
           </div>
           <div>
-            <label for="obRaceDate" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Race Date</label>
-            <input type="date" id="obRaceDate" required
+            <label for="obRaceDate" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">
+              Race Date <span class="text-[#697386] font-normal lowercase">(optional)</span>
+            </label>
+            <input type="date" id="obRaceDate"
               class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2 text-sm font-medium focus:outline-none focus:border-[#111111]" />
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
+          <div id="obLocationWrap" class="hidden">
             <label for="obLocation" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">City / Venue</label>
             <input type="text" id="obLocation" placeholder="e.g. Berlin · Brandenburg Gate"
               class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2 text-sm font-medium focus:outline-none focus:border-[#111111]" />
           </div>
-          <div>
+          <div id="obGoalTimeWrap" class="sm:col-span-2">
             <label for="obGoalTime" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Goal Time</label>
             <input type="text" id="obGoalTime" placeholder="e.g. 3:45:00"
               class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2 text-sm font-medium focus:outline-none focus:border-[#111111]" />
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label for="obTargetMiles" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Build Mileage Target</label>
-            <input type="number" id="obTargetMiles" value="400"
-              class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2 text-sm font-bold tabular-nums focus:outline-none focus:border-[#111111]" />
-          </div>
-          <div>
-            <label for="obRunnerPin" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Logger Fallback PIN</label>
-            <input type="text" id="obRunnerPin" value="2027" maxlength="8" required
-              class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2 text-sm font-bold text-[#111111] tabular-nums focus:outline-none focus:bg-white focus:border-[#111111]" />
-          </div>
+        <div>
+          <label for="obTargetMiles" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Build Mileage Target</label>
+          <input type="number" id="obTargetMiles" value="400"
+            class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2 text-sm font-bold tabular-nums focus:outline-none focus:border-[#111111]" />
         </div>
 
         <button type="submit"
           class="w-full bg-[#111111] hover:bg-[#0039A6] text-white text-xs font-bold uppercase tracking-wider py-3 rounded-xs transition-colors cursor-pointer">
-          Create Runner Station ›
+          Save Profile &amp; Continue ›
+        </button>
+
+        <button type="button" onclick="skipOnboardingModal()"
+          class="w-full bg-white hover:bg-[#F7F8F9] text-[#425466] border border-[#111111]/20 text-[11px] font-bold uppercase tracking-wider py-2.5 rounded-xs transition-colors cursor-pointer">
+          Skip for now — just log miles
         </button>
       </form>
     </div>
@@ -887,12 +893,42 @@
         crewSection.classList.toggle("hidden", !isAdmin);
       }
       document.querySelectorAll('a[href="#crew"]').forEach((link) => {
-        link.classList.toggle("hidden", !isAdmin);
+        link.style.display = isAdmin ? "" : "none";
       });
 
       document.querySelectorAll('button[onclick="openOnboardingModal()"]').forEach((btn) => {
         btn.classList.toggle("hidden", !isAdmin);
       });
+    }
+
+    function getBlankRunnerBundle() {
+      return {
+        profile: {
+          Runner_Slug: "new-runner",
+          Runner_Name: "Welcome",
+          Distance_Line: "—",
+          Route_Badge: "Set Up Your Build",
+          Location_Date: "Race details coming soon",
+          Race_Title: "No Target Race Yet",
+          Board_Row_1: "READY TO RUN",
+          Board_Date_Label: "TBD",
+          Race_Date_ISO: "",
+          Goal_Time: "—",
+          Goal_Pace: "Set a goal to start",
+          Bib_Number: "TBD",
+          Entry_Status: "Pending Setup",
+          Logged_Miles: 0,
+          Target_Miles: 0,
+          Longest_Run: "0.0 mi",
+          Projected_Time: "—",
+          Projected_Sub: "Log a run to project",
+          Bento4_Label: "Projected Finish",
+          Kudos_Count: 0,
+          Is_First_Race: false
+        },
+        training: [],
+        races: []
+      };
     }
 
     function getCustomRunnersMap() {
@@ -986,6 +1022,12 @@
           : `Runner: ${formatOperatorDisplay(emailLabel)}`;
       }
 
+      // Immediately clear static Amanda HTML for non-admin beta testers before async fetch
+      if (!isAdmin) {
+        initVestaboard();
+        renderHubData(getBlankRunnerBundle());
+      }
+
       const urlParams = new URLSearchParams(window.location.search);
       let requestedSlug = (
         forcedSlug
@@ -1001,13 +1043,36 @@
           if (uid) {
             const { data: ownProf } = await sb
               .from("profiles")
-              .select("runner_slug")
+              .select("runner_slug, runner_name, entry_status")
               .eq("owner_user_id", uid)
               .maybeSingle();
 
             if (ownProf && ownProf.runner_slug) {
               requestedSlug = ownProf.runner_slug;
+              const skippedKey = `ts_skip_onboarding_${uid}`;
+              const hasSkipped = localStorage.getItem(skippedKey) === "1";
+
+              if (ownProf.entry_status === "Base Building" && !hasSkipped) {
+                activeRunnerSlug = ownProf.runner_slug;
+                populateRunnerSwitcherOptions();
+                initVestaboard();
+                loadRunnerStation(activeRunnerSlug);
+                const nameInput = document.getElementById("obRunnerName");
+                if (nameInput && !nameInput.value) {
+                  nameInput.value = ownProf.runner_name || formatOperatorDisplay(emailLabel);
+                }
+                openOnboardingModal();
+                return;
+              }
             } else {
+              // Show the onboarding popup for first-time beta testers (with optional race fields + Skip button)
+              activeRunnerSlug = "new-runner";
+              initVestaboard();
+              renderHubData(getBlankRunnerBundle());
+              const nameInput = document.getElementById("obRunnerName");
+              if (nameInput && !nameInput.value) {
+                nameInput.value = formatOperatorDisplay(emailLabel);
+              }
               openOnboardingModal();
               return;
             }
@@ -1031,13 +1096,19 @@
       const sel = document.getElementById("runnerSwitchSelect");
       if (sel) sel.value = slug;
 
-      const url = new URL(window.location.href);
-      if (slug === "amanda") {
-        url.searchParams.delete("runner");
-      } else {
-        url.searchParams.set("runner", slug);
+      try {
+        if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+          const url = new URL(window.location.href);
+          if (slug === "amanda") {
+            url.searchParams.delete("runner");
+          } else {
+            url.searchParams.set("runner", slug);
+          }
+          window.history.replaceState({}, "", url);
+        }
+      } catch (err) {
+        console.warn("Skipped URL history update:", err);
       }
-      window.history.replaceState({}, "", url);
 
       const loggerHref = `trackrun.html?runner=${encodeURIComponent(slug)}`;
       ["headerLogRunLink", "cardAddWorkoutLink", "tableUpdateStatusLink", "footerLoggerLink"].forEach((id) => {
@@ -1142,9 +1213,11 @@
       document.getElementById("metricGoalTime").textContent = p.Goal_Time || "TBD";
       document.getElementById("metricGoalPace").textContent = p.Goal_Pace || "";
       const logged = Number(p.Logged_Miles) || 0;
-      const target = Number(p.Target_Miles) || 100;
-      const pct = Math.min(100, Math.round((logged / Math.max(1, target)) * 100));
-      document.getElementById("metricMileage").innerHTML = `${logged} <span class="text-xs font-semibold text-[#425466]">/ ${target} mi</span>`;
+      const target = Number(p.Target_Miles) || 0;
+      const pct = target > 0 ? Math.min(100, Math.round((logged / target) * 100)) : 0;
+      document.getElementById("metricMileage").innerHTML = target > 0
+        ? `${logged} <span class="text-xs font-semibold text-[#425466]">/ ${target} mi</span>`
+        : `${logged} <span class="text-xs font-semibold text-[#425466]">mi logged</span>`;
       document.getElementById("metricMileageBar").style.width = `${pct}%`;
       document.getElementById("metricLongestRun").textContent = p.Longest_Run || "0.0 mi";
       document.getElementById("metricBento4Label").textContent = p.Bento4_Label || "Projected Finish";
@@ -1194,7 +1267,8 @@
       const racesBody = document.getElementById("racesTableBody");
       const races = bundle.races || [];
       if (!races.length) {
-        racesBody.innerHTML = `<tr><td colspan="4" class="py-4 px-4 text-xs text-[#425466]">No races scheduled yet.</td></tr>`;
+        const loggerHref = `trackrun.html?runner=${encodeURIComponent(activeRunnerSlug)}`;
+        racesBody.innerHTML = `<tr><td colspan="4" class="py-5 px-4 text-xs text-[#425466]">Not signed up for a race yet? <button type="button" onclick="openOnboardingModal()" class="font-extrabold text-[#0039A6] hover:underline cursor-pointer">Set up profile</button> or <a href="${loggerHref}" class="font-extrabold text-[#0039A6] hover:underline">add a race anytime ›</a></td></tr>`;
       } else {
         racesBody.innerHTML = races.map((rc) => {
           const b = getDistanceBulletStyle(rc.Distance);
@@ -1301,16 +1375,23 @@
     function updateCountdownBoard(animate = false) {
       if (!currentBundle || !currentBundle.profile) return;
       const p = currentBundle.profile;
-      const row1 = String(p.Board_Row_1 || "CHICAGO 2027").toUpperCase().padEnd(12, " ").slice(0, 12);
+      const row1 = String(p.Board_Row_1 || "BASE BUILD  ").toUpperCase().padEnd(12, " ").slice(0, 12);
 
-      const targetMs = Date.parse(p.Race_Date_ISO || "2027-10-10T07:30:00-05:00");
-      const diffMs = Math.max(0, targetMs - Date.now());
-      const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((diffMs / (1000 * 60 * 60)) % 24);
-      const mins = Math.floor((diffMs / (1000 * 60)) % 60);
-      const row2 = `${String(days).padStart(3, "0")}D ${String(hours).padStart(2, "0")}H ${String(mins).padStart(2, "0")}M`.padEnd(12, " ").slice(0, 12);
+      let row2 = "NO RACE SET ";
+      let isCountdown = false;
+      if (p.Race_Date_ISO) {
+        const targetMs = Date.parse(p.Race_Date_ISO);
+        if (!isNaN(targetMs)) {
+          const diffMs = Math.max(0, targetMs - Date.now());
+          const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+          const hours = Math.floor((diffMs / (1000 * 60 * 60)) % 24);
+          const mins = Math.floor((diffMs / (1000 * 60)) % 60);
+          row2 = `${String(days).padStart(3, "0")}D ${String(hours).padStart(2, "0")}H ${String(mins).padStart(2, "0")}M`.padEnd(12, " ").slice(0, 12);
+          isCountdown = true;
+        }
+      }
 
-      const goldColsRow2 = new Set([3, 7, 11]);
+      const goldColsRow2 = isCountdown ? new Set([3, 7, 11]) : new Set();
       [row1, row2].forEach((text, rIdx) => {
         for (let c = 0; c < 12; c++) {
           const cell = document.getElementById(`flap_${rIdx}_${c}`);
@@ -1365,20 +1446,124 @@
       const email = document.getElementById("notifyEmailInput").value.trim();
       if (!email) return;
       if (sb) {
-        await sb.from("subscribers").insert({ email, source: activeNotifySource });
+        try {
+          await sb.from("subscribers").insert({ email, source: activeNotifySource });
+        } catch (err) {
+          console.warn("Could not save subscriber:", err);
+        }
       }
-      const isProduct = activeNotifySource.toLowerCase().includes("product");
       document.getElementById("notifyEmailInput").value = "";
       closeNotifyModal();
-      showToast(isProduct ? "Subscribed to Product Updates" : "Subscribed to Race Alerts");
+      showToast("Subscribed to alerts");
+    }
+
+    function toggleRaceVenueVisibility() {
+      const raceNameEl = document.getElementById("obRaceName");
+      const modeEl = document.getElementById("obExperienceMode");
+      const locationWrap = document.getElementById("obLocationWrap");
+      const goalTimeWrap = document.getElementById("obGoalTimeWrap");
+      if (!locationWrap || !goalTimeWrap) return;
+
+      const hasRaceName = Boolean((raceNameEl && raceNameEl.value || "").trim());
+      const isBaseBuild = modeEl && modeEl.value === "base_build";
+      const showLocation = hasRaceName && !isBaseBuild;
+
+      locationWrap.classList.toggle("hidden", !showLocation);
+      goalTimeWrap.classList.toggle("sm:col-span-2", !showLocation);
     }
 
     function openOnboardingModal() {
+      toggleRaceVenueVisibility();
       document.getElementById("onboardingModal").classList.remove("hidden");
     }
 
     function closeOnboardingModal() {
       document.getElementById("onboardingModal").classList.add("hidden");
+    }
+
+    async function skipOnboardingModal() {
+      const emailLabel = sessionStorage.getItem("train_station_user_email") || "";
+      const isAdmin = isAdminOperatorEmail(emailLabel);
+      closeOnboardingModal();
+
+      if (isAdmin || !sb) return;
+
+      try {
+        const { data: authData } = await sb.auth.getUser();
+        const uid = authData && authData.user ? authData.user.id : null;
+        if (uid) {
+          localStorage.setItem(`ts_skip_onboarding_${uid}`, "1");
+        }
+        if (activeRunnerSlug && activeRunnerSlug !== "new-runner") return;
+        if (!uid) return;
+
+        const enteredName = (document.getElementById("obRunnerName").value || "").trim();
+        const displayName = enteredName || formatOperatorDisplay(emailLabel) || "Runner";
+        const baseSlug = displayName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "runner";
+        const newSlug = `${baseSlug}-${uid.slice(0, 6)}`;
+
+        const defaultProfile = {
+          runner_slug: newSlug,
+          owner_user_id: uid,
+          runner_name: displayName,
+          distance_line: "RUN",
+          route_badge: "Base Building",
+          location_date: "No target race set",
+          race_title: "Base Building · No Race Set",
+          board_row_1: "BASE BUILD  ",
+          board_date_label: "No race date",
+          race_date_iso: "",
+          goal_time: "—",
+          goal_pace: "Add a race anytime",
+          bib_number: "TBD",
+          entry_status: "Base Building",
+          logged_miles: 0,
+          target_miles: 0,
+          longest_run: "0.0 mi",
+          projected_time: "Ready",
+          projected_sub: "Log your first run",
+          bento4_label: "Current Focus",
+          kudos_count: 0,
+          is_first_race: false,
+          runner_pin: "2027"
+        };
+
+        await sb.from("profiles").upsert(defaultProfile);
+        saveCustomRunnerData(newSlug, {
+          profile: {
+            Runner_Slug: defaultProfile.runner_slug,
+            Runner_Name: defaultProfile.runner_name,
+            Distance_Line: defaultProfile.distance_line,
+            Route_Badge: defaultProfile.route_badge,
+            Location_Date: defaultProfile.location_date,
+            Race_Title: defaultProfile.race_title,
+            Board_Row_1: defaultProfile.board_row_1,
+            Board_Date_Label: defaultProfile.board_date_label,
+            Race_Date_ISO: defaultProfile.race_date_iso,
+            Goal_Time: defaultProfile.goal_time,
+            Goal_Pace: defaultProfile.goal_pace,
+            Bib_Number: defaultProfile.bib_number,
+            Entry_Status: defaultProfile.entry_status,
+            Logged_Miles: defaultProfile.logged_miles,
+            Target_Miles: defaultProfile.target_miles,
+            Longest_Run: defaultProfile.longest_run,
+            Projected_Time: defaultProfile.projected_time,
+            Projected_Sub: defaultProfile.projected_sub,
+            Bento4_Label: defaultProfile.bento4_label,
+            Kudos_Count: defaultProfile.kudos_count,
+            Is_First_Race: defaultProfile.is_first_race,
+            Runner_PIN: defaultProfile.runner_pin
+          },
+          training: [],
+          races: []
+        });
+
+        activeRunnerSlug = newSlug;
+        loadRunnerStation(newSlug);
+        showToast("Welcome! Your station is ready.");
+      } catch (err) {
+        console.warn("Could not skip onboarding:", err);
+      }
     }
 
     async function submitNewRunnerStation(e) {
@@ -1389,54 +1574,84 @@
       const distanceLine = document.getElementById("obDistanceLine").value;
       const rawDate = document.getElementById("obRaceDate").value;
       const location = document.getElementById("obLocation").value.trim();
-      const goalTime = document.getElementById("obGoalTime").value.trim() || `First ${distanceLine}`;
-      const targetMiles = parseFloat(document.getElementById("obTargetMiles").value) || 90;
-      const fallbackPin = document.getElementById("obRunnerPin").value.trim() || "2027";
+      const goalTime = document.getElementById("obGoalTime").value.trim() || (raceName ? `First ${distanceLine}` : "—");
+      const targetMiles = parseFloat(document.getElementById("obTargetMiles").value) || (raceName ? 90 : 0);
+      const fallbackPin = "2027";
 
-      if (!name || !raceName) return;
+      if (!name) return;
 
-      const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "runner";
+      const emailLabel = sessionStorage.getItem("train_station_user_email") || "";
+      const isAdmin = isAdminOperatorEmail(emailLabel);
+      let ownerUserId = null;
+      if (sb) {
+        try {
+          const { data: authData } = await sb.auth.getUser();
+          if (authData && authData.user) ownerUserId = authData.user.id;
+        } catch (err) {}
+      }
+
+      const baseSlug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "runner";
+      // Reuse existing slug for non-admin updates; otherwise create a unique slug
+      const slug = (!isAdmin && activeRunnerSlug && activeRunnerSlug !== "new-runner")
+        ? activeRunnerSlug
+        : (!isAdmin && ownerUserId ? `${baseSlug}-${ownerUserId.slice(0, 6)}` : baseSlug);
+
+      const hasRace = Boolean(raceName);
       const isFirstRace = mode === "first_race";
-      const dateObj = rawDate ? new Date(`${rawDate}T07:00:00`) : new Date("2027-06-01T07:00:00");
-      const prettyDate = dateObj.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+      const isFrequentFlyer = mode === "frequent_flyer";
+      const modeLabel = isFirstRace
+        ? "First Race Build"
+        : isFrequentFlyer
+          ? "Multi-Race Season"
+          : mode === "base_build"
+            ? "Base Building"
+            : "PR Chase";
+      const dateObj = rawDate ? new Date(`${rawDate}T07:00:00`) : null;
+      const prettyDate = dateObj
+        ? dateObj.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+        : "Date TBD";
 
       const newBundle = {
         profile: {
           Runner_Slug: slug,
           Runner_Name: name,
-          Distance_Line: distanceLine,
-          Route_Badge: raceName,
-          Location_Date: `${location || "Race Course"} · ${prettyDate}`,
-          Race_Title: raceName,
-          Board_Row_1: `${name.toUpperCase().slice(0, 8)} ${distanceLine}`.padEnd(12, " ").slice(0, 12),
-          Board_Date_Label: `${prettyDate} · 07:00`,
-          Race_Date_ISO: dateObj.toISOString(),
+          Distance_Line: (hasRace && distanceLine !== "Other") ? distanceLine : "RUN",
+          Route_Badge: hasRace ? raceName : modeLabel,
+          Location_Date: hasRace ? `${location || "Race Course"} · ${prettyDate}` : (location || "No target race set"),
+          Race_Title: hasRace ? raceName : `${modeLabel} · No Race Set`,
+          Board_Row_1: hasRace
+            ? `${name.toUpperCase().slice(0, 8)} ${distanceLine === "Other" ? "RUN" : distanceLine}`.padEnd(12, " ").slice(0, 12)
+            : `${name.toUpperCase().slice(0, 12)}`.padEnd(12, " ").slice(0, 12),
+          Board_Date_Label: hasRace ? `${prettyDate} · 07:00` : "No race date",
+          Race_Date_ISO: dateObj ? dateObj.toISOString() : "",
           Goal_Time: goalTime,
-          Goal_Pace: isFirstRace ? "Finish Strong" : "Goal Pace",
+          Goal_Pace: hasRace ? (isFirstRace ? "Finish Strong" : "Goal Pace") : "Add a race anytime",
           Bib_Number: "TBD",
-          Entry_Status: "Registered · Confirmed",
-          Logged_Miles: 0,
+          Entry_Status: hasRace ? "Registered · Confirmed" : modeLabel,
+          Logged_Miles: (currentBundle && currentBundle.profile && currentBundle.profile.Runner_Slug === slug) ? Number(currentBundle.profile.Logged_Miles) || 0 : 0,
           Target_Miles: targetMiles,
-          Longest_Run: "0.0 mi",
-          Projected_Time: "On Track",
-          Projected_Sub: isFirstRace ? "First Race Build" : "Target Build",
-          Bento4_Label: isFirstRace ? "Race Readiness" : "Projected Finish",
-          Kudos_Count: 1,
+          Longest_Run: (currentBundle && currentBundle.profile && currentBundle.profile.Runner_Slug === slug) ? (currentBundle.profile.Longest_Run || "0.0 mi") : "0.0 mi",
+          Projected_Time: hasRace ? "On Track" : "Ready",
+          Projected_Sub: hasRace ? modeLabel : "Log your first run",
+          Bento4_Label: hasRace ? (isFirstRace ? "Race Readiness" : "Projected Finish") : "Current Focus",
+          Kudos_Count: (currentBundle && currentBundle.profile && currentBundle.profile.Runner_Slug === slug) ? Number(currentBundle.profile.Kudos_Count) || 0 : 1,
           Is_First_Race: isFirstRace,
           Runner_PIN: fallbackPin
         },
-        training: [],
-        races: [
-          {
-            Status: "UPCOMING",
-            Event_Name: isFirstRace ? `${raceName} (First Race)` : `${raceName} (Goal Race)`,
-            Date: prettyDate,
-            Distance: distanceLine === "10K" ? "6.2 mi" : distanceLine === "5K" ? "3.1 mi" : `${distanceLine} mi`,
-            Time_Value: goalTime,
-            Pace_Value: "",
-            Race_Status: "Registered"
-          }
-        ]
+        training: (currentBundle && currentBundle.profile && currentBundle.profile.Runner_Slug === slug) ? (currentBundle.training || []) : [],
+        races: hasRace
+          ? [
+              {
+                Status: "UPCOMING",
+                Event_Name: isFirstRace ? `${raceName} (First Race)` : `${raceName} (Goal Race)`,
+                Date: prettyDate,
+                Distance: distanceLine === "10K" ? "6.2 mi" : distanceLine === "5K" ? "3.1 mi" : distanceLine === "Other" ? "Custom" : `${distanceLine} mi`,
+                Time_Value: goalTime,
+                Pace_Value: "",
+                Race_Status: "Registered"
+              }
+            ]
+          : []
       };
 
       saveCustomRunnerData(slug, newBundle);
@@ -1445,13 +1660,6 @@
 
       if (sb) {
         const p = newBundle.profile;
-        const r = newBundle.races[0];
-        let ownerUserId = null;
-        try {
-          const { data: authData } = await sb.auth.getUser();
-          if (authData && authData.user) ownerUserId = authData.user.id;
-        } catch (err) {}
-
         await sb.from("profiles").upsert({
           runner_slug: p.Runner_Slug,
           owner_user_id: ownerUserId,
@@ -1477,20 +1685,24 @@
           is_first_race: p.Is_First_Race,
           runner_pin: p.Runner_PIN
         });
-        await sb.from("races").insert({
-          runner_slug: p.Runner_Slug,
-          status: r.Status,
-          event_name: r.Event_Name,
-          race_date: r.Date,
-          distance: r.Distance,
-          time_value: r.Time_Value,
-          pace_value: r.Pace_Value,
-          race_status: r.Race_Status
-        });
+
+        if (hasRace && newBundle.races.length) {
+          const r = newBundle.races[0];
+          await sb.from("races").insert({
+            runner_slug: p.Runner_Slug,
+            status: r.Status,
+            event_name: r.Event_Name,
+            race_date: r.Date,
+            distance: r.Distance,
+            time_value: r.Time_Value,
+            pace_value: r.Pace_Value,
+            race_status: r.Race_Status
+          });
+        }
       }
 
       loadRunnerStation(slug);
-      showToast(`${name} station created`);
+      showToast(`${name} station saved`);
     }
 
     function openStoryCardModal() {
