@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Train Station — Marathon & Race Telemetry Hub</title>
+  <title>Train Station — Race &amp; Training Hub</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%230039A6'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Inter,Helvetica,Arial,sans-serif' font-weight='900' font-size='26' letter-spacing='-1' fill='%23FFFFFF'%3ETS%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -53,7 +53,6 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Crisp Architectural Station Card */
     .station-card {
       background: #FFFFFF;
       border: 1.5px solid #111111;
@@ -68,7 +67,6 @@
       width: 100%;
     }
 
-    /* Official Color-Coded Line Discs */
     .route-bullet {
       width: 34px;
       height: 34px;
@@ -95,7 +93,6 @@
       flex-shrink: 0;
     }
 
-    /* Architectural Chevron for Select Dropdowns */
     select {
       appearance: none;
       -webkit-appearance: none;
@@ -106,7 +103,6 @@
       padding-right: 2.15rem !important;
     }
 
-    /* Split-Flap Arrival Board Tile Styling */
     .flap-cell {
       position: relative;
       display: inline-flex;
@@ -161,12 +157,9 @@
 
 <body class="min-h-screen flex flex-col selection:bg-[#FCCC0A]/40 selection:text-[#111111]">
 
-  <!-- =====================================================================
-       STEP 1: STATION SIGN-IN GATE (Operator & Beta Tester Auth)
-       ===================================================================== -->
+  <!-- STEP 1: STATION SIGN-IN GATE -->
   <div id="siteLoginGate" class="min-h-screen flex items-center justify-center p-4 sm:p-6">
     <div class="w-full max-w-[440px] station-card">
-      <!-- Vignelli Matte-Black Station Header Plate -->
       <div class="bg-[#111111] text-white px-5 pt-4 pb-5">
         <div class="h-[2px] bg-white w-full mb-3"></div>
         <div class="flex items-center justify-between gap-3">
@@ -187,7 +180,6 @@
         </div>
       </div>
 
-      <!-- MetroCard Gold & MTA Blue Accent Rule -->
       <div class="h-2 flex w-full">
         <div class="w-2/3 bg-[#FCCC0A]"></div>
         <div class="w-1/3 bg-[#0039A6]"></div>
@@ -204,11 +196,10 @@
                 Station Sign In
               </h1>
               <p class="text-xs text-[#425466] leading-relaxed">
-                Sign in with your account email and password to access your race telemetry hub.
+                Sign in with your account email and password to access your training hub.
               </p>
             </div>
 
-            <!-- Lock Vector Icon -->
             <div id="gateLockBadge"
               class="w-10 h-10 rounded-full bg-[#111111] text-white flex items-center justify-center shrink-0 transition-colors"
               title="Station Locked" aria-label="Station Locked">
@@ -253,17 +244,13 @@
     </div>
   </div>
 
-  <!-- =====================================================================
-       STEP 2: MAIN TELEMETRY HUB (Restored Layout)
-       ===================================================================== -->
+  <!-- STEP 2: MAIN TRAINING HUB -->
   <div id="mainHubApp" class="hidden min-h-screen flex flex-col">
 
-    <!-- Vignelli Matte-Black Station Header -->
     <header class="sticky top-0 z-30 bg-[#111111] text-white border-b border-white/10">
       <div class="max-w-[1040px] mx-auto px-4 sm:px-6 pt-2.5 pb-3">
         <div class="h-[2px] bg-white w-full mb-2.5"></div>
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <!-- Left: Wordmark + 4 Solid Horizontal Line Dots -->
           <div class="flex items-center gap-2.5">
             <a href="#telemetry" class="text-white no-underline flex items-center gap-2.5">
               <span class="text-lg sm:text-xl font-black tracking-tight leading-none">Train Station</span>
@@ -276,9 +263,8 @@
             </div>
           </div>
 
-          <!-- Right: Nav Links + Log Run CTA -->
           <nav class="flex items-center gap-4 sm:gap-6">
-            <a href="#telemetry" class="hidden md:inline text-[11px] font-extrabold uppercase tracking-[0.1em] text-white/80 hover:text-white no-underline">Telemetry</a>
+            <a href="#telemetry" class="hidden md:inline text-[11px] font-extrabold uppercase tracking-[0.1em] text-white/80 hover:text-white no-underline">Dashboard</a>
             <a href="#schedule" class="hidden md:inline text-[11px] font-extrabold uppercase tracking-[0.1em] text-white/80 hover:text-white no-underline">Schedule</a>
             <a href="#checkpoints" class="hidden md:inline text-[11px] font-extrabold uppercase tracking-[0.1em] text-white/80 hover:text-white no-underline">Checkpoints</a>
             <a href="#crew" class="hidden md:inline text-[11px] font-extrabold uppercase tracking-[0.1em] text-white/80 hover:text-white no-underline">Crew</a>
@@ -292,19 +278,16 @@
       </div>
     </header>
 
-    <!-- Main Station Concourse -->
     <main class="flex-1 max-w-[1040px] w-full mx-auto px-4 sm:px-6 py-7 space-y-6">
 
-      <!-- 1. UNIFIED HERO + ARRIVAL BOARD + 4-CARD BENTO TELEMETRY MODULE -->
+      <!-- 1. UNIFIED HERO + ARRIVAL BOARD + 4-CARD BENTO DASHBOARD -->
       <section id="telemetry" class="station-card">
-        <!-- MetroCard Gold & MTA Blue Top Stripe -->
         <div class="h-2.5 flex w-full" aria-hidden="true">
           <div class="w-2/3 bg-[#FCCC0A]"></div>
           <div class="w-1/3 bg-[#0039A6]"></div>
         </div>
 
         <div class="p-5 sm:p-7 space-y-6">
-          <!-- Top Status Row -->
           <div class="flex flex-wrap items-center justify-between gap-3">
             <span id="heroRouteTag"
               class="inline-flex items-center gap-2 bg-[#111111] text-white text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.12em] px-3 py-1.5 rounded-xs">
@@ -327,9 +310,7 @@
             </div>
           </div>
 
-          <!-- Split Hero: Runner Identity Left + 12-Col Arrival Board Right -->
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-            <!-- Left Column -->
             <div class="lg:col-span-6 space-y-3.5">
               <h1 id="heroTitle" class="text-4xl sm:text-5xl font-black tracking-tight text-[#111111] leading-none">
                 Amanda
@@ -346,7 +327,6 @@
                 Grant Park · Oct 10, 2027
               </p>
 
-              <!-- Action Buttons -->
               <div class="pt-1 flex flex-wrap items-center gap-2.5">
                 <button type="button" onclick="sendKudosCheer()" id="btnSendKudos"
                   class="bg-[#111111] hover:bg-[#262626] text-white text-xs font-extrabold uppercase tracking-wider px-3.5 py-2.5 rounded-md transition-colors inline-flex items-center gap-2 cursor-pointer">
@@ -385,7 +365,6 @@
               </div>
             </div>
 
-            <!-- Right Column: 12-Column Split-Flap Arrival Board -->
             <div class="lg:col-span-6">
               <div class="bg-[#0F1012] border-2 border-[#111111] rounded-lg p-4 space-y-2.5 shadow-md">
                 <div class="flex items-center justify-between text-[10px] font-extrabold uppercase tracking-[0.14em] text-white/60">
@@ -397,7 +376,6 @@
             </div>
           </div>
 
-          <!-- 4-Card Bento Telemetry Row -->
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 pt-2">
             <div class="bg-[#F7F8F9] border border-[#111111]/12 rounded-lg p-4 space-y-1">
               <div class="text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#425466]">Goal Time</div>
@@ -476,7 +454,7 @@
         </div>
       </section>
 
-      <!-- 4. STATION DIRECTORY / CREW (Admin Only — Hidden for Beta Testers) -->
+      <!-- 4. STATION DIRECTORY / CREW (Admin Only) -->
       <section id="crew" class="station-card">
         <div class="station-card-band"></div>
         <div class="px-5 py-4 border-b border-[#111111]/12 flex flex-wrap items-center justify-between gap-3">
@@ -553,17 +531,15 @@
       </section>
     </main>
 
-    <!-- Footer with Persona Switcher (Admin Only) & Signed-In Operator Badge -->
     <footer class="border-t-2 border-[#111111] bg-white py-6 px-4 sm:px-6 mt-8">
       <div class="max-w-[1040px] mx-auto space-y-4 text-xs text-[#425466]">
         <div class="flex flex-wrap items-center justify-between gap-4">
           <div class="flex flex-wrap items-center gap-3">
             <div class="flex items-center gap-2 font-bold text-[#111111]">
               <span class="w-2 h-2 rounded-full bg-[#00933C]"></span>
-              <span>Train Station</span>
+              <span>Train Station · Training Hub</span>
             </div>
 
-            <!-- Persona Switcher (Hidden for non-admin beta testers) -->
             <div class="flex items-center gap-2 bg-[#F7F8F9] border-[1.5px] border-[#111111] rounded-xs px-2.5 py-1">
               <label for="runnerSwitchSelect"
                 class="text-[10px] font-extrabold uppercase tracking-[0.08em] text-[#425466]">Persona:</label>
@@ -575,7 +551,6 @@
               </select>
             </div>
 
-            <!-- Signed-In Operator / Runner Badge -->
             <span id="signedInAccountBadge"
               class="inline-flex items-center gap-1.5 bg-[#111111] text-white text-[10px] font-extrabold uppercase tracking-[0.08em] px-2.5 py-1.5 rounded-xs">
               <span class="w-1.5 h-1.5 rounded-full bg-[#FCCC0A]"></span>
@@ -600,9 +575,7 @@
     </footer>
   </div>
 
-  <!-- =====================================================================
-       MODAL 1: RACE DAY / PRODUCT NOTIFICATIONS
-       ===================================================================== -->
+  <!-- MODAL 1: RACE DAY / PRODUCT NOTIFICATIONS -->
   <div id="notifyModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
     <div class="w-full max-w-[420px] station-card">
       <div class="bg-[#111111] text-white px-5 py-3.5 flex items-center justify-between">
@@ -614,7 +587,7 @@
         <div class="space-y-1">
           <div id="notifySourceLabel" class="text-[11px] font-extrabold uppercase tracking-wider text-[#0039A6]">Product Updates</div>
           <h3 id="notifyModalHeading" class="text-lg font-black text-[#111111]">Get Product Updates</h3>
-          <p id="notifyModalDesc" class="text-xs text-[#425466]">Enter your email to receive release notes, new telemetry features, and line expansions.</p>
+          <p id="notifyModalDesc" class="text-xs text-[#425466]">Enter your email to receive release notes, new dashboard features, and line expansions.</p>
         </div>
         <input type="email" id="notifyEmailInput" required placeholder="you@example.com"
           class="w-full bg-[#F7F8F9] border-2 border-[#111111]/20 rounded-md px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:border-[#111111]" />
@@ -626,9 +599,7 @@
     </div>
   </div>
 
-  <!-- =====================================================================
-       MODAL 2: RUNNER ONBOARDING / ADD RUNNER
-       ===================================================================== -->
+  <!-- MODAL 2: RUNNER ONBOARDING / ADD RUNNER -->
   <div id="onboardingModal"
     class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 overflow-y-auto">
     <div class="w-full max-w-[480px] station-card my-8">
@@ -718,9 +689,7 @@
     </div>
   </div>
 
-  <!-- =====================================================================
-       MODAL 3: 9:16 SOCIAL STORY CARD PREVIEW
-       ===================================================================== -->
+  <!-- MODAL 3: 9:16 SOCIAL STORY CARD PREVIEW -->
   <div id="storyCardModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
     <div class="w-full max-w-[380px] station-card">
       <div class="bg-[#111111] text-white px-4 py-3 flex items-center justify-between">
@@ -739,7 +708,6 @@
     </div>
   </div>
 
-  <!-- Toast Banner -->
   <div id="toastBanner"
     class="hidden fixed bottom-5 right-5 z-50 bg-[#111111] text-white border-2 border-[#FCCC0A] text-xs font-extrabold uppercase tracking-wider px-4 py-3 rounded-xs shadow-lg">
   </div>
@@ -1023,7 +991,6 @@
           : `Runner: ${formatOperatorDisplay(emailLabel)}`;
       }
 
-      // Immediately clear static Amanda HTML for non-admin beta testers before async fetch
       if (!isAdmin) {
         initVestaboard();
         renderHubData(getBlankRunnerBundle());
@@ -1066,7 +1033,6 @@
                 return;
               }
             } else {
-              // Show the onboarding popup for first-time beta testers (with optional race fields + Skip button)
               activeRunnerSlug = "new-runner";
               initVestaboard();
               renderHubData(getBlankRunnerBundle());
@@ -1430,7 +1396,7 @@
       document.getElementById("notifySourceLabel").textContent = activeNotifySource;
       document.getElementById("notifyModalHeading").textContent = isProduct ? "Get Product Updates" : "Get Live Race Splits";
       document.getElementById("notifyModalDesc").textContent = isProduct
-        ? "Enter your email to receive release notes, new telemetry features, and line expansions."
+        ? "Enter your email to receive release notes, new dashboard features, and line expansions."
         : "Enter your email to receive race-day milestone alerts and finish updates.";
       document.getElementById("notifySubmitBtn").textContent = isProduct
         ? "Subscribe to Product Alerts ›"
@@ -1592,7 +1558,6 @@
       }
 
       const baseSlug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "runner";
-      // Reuse existing slug for non-admin updates; otherwise create a unique slug
       const slug = (!isAdmin && activeRunnerSlug && activeRunnerSlug !== "new-runner")
         ? activeRunnerSlug
         : (!isAdmin && ownerUserId ? `${baseSlug}-${ownerUserId.slice(0, 6)}` : baseSlug);
@@ -1742,19 +1707,19 @@
       ctx.fillStyle = "#111111";
       ctx.font = "800 30px Inter, sans-serif";
       ctx.fillText("GOAL TIME", 128, 720);
-      ctx.font = "900 96px monospace";
+      ctx.font = "900 96px Inter, sans-serif";
       ctx.fillText(p.Goal_Time || "3:59:59", 128, 825);
 
       ctx.font = "800 30px Inter, sans-serif";
       ctx.fillText("LOGGED BUILD VOLUME", 128, 980);
-      ctx.font = "900 84px monospace";
+      ctx.font = "900 84px Inter, sans-serif";
       ctx.fillStyle = "#00933C";
       ctx.fillText(`${p.Logged_Miles || 0} / ${p.Target_Miles || 680} MI`, 128, 1080);
 
       ctx.fillStyle = "#111111";
       ctx.font = "800 30px Inter, sans-serif";
       ctx.fillText("LONGEST SINGLE RUN", 128, 1240);
-      ctx.font = "900 84px monospace";
+      ctx.font = "900 84px Inter, sans-serif";
       ctx.fillText(p.Longest_Run || "0.0 mi", 128, 1340);
 
       ctx.fillStyle = "#425466";
