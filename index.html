@@ -280,6 +280,36 @@
 
     <main class="flex-1 max-w-[1040px] w-full mx-auto px-4 sm:px-6 py-7 space-y-6">
 
+      <!-- SETUP ACCOUNT BANNER (visible until user sets a goal/race OR logs their first run) -->
+      <section id="setupAccountBanner" class="hidden bg-[#111111] text-white border-[1.5px] border-[#111111] rounded-[10px] shadow-[0_14px_30px_-16px_rgba(17,17,17,0.3)] overflow-hidden">
+        <div class="px-5 sm:px-6 pt-3 pb-5 space-y-3">
+          <div class="h-[2px] bg-white w-full"></div>
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div class="space-y-2">
+              <div class="flex flex-wrap items-center gap-3">
+                <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-white leading-tight">
+                  Finish setting up your account
+                </h2>
+                <div class="flex flex-wrap items-center gap-1.5" aria-hidden="true">
+                  <span class="route-bullet-sm bg-[#009B3A] text-white">5K</span>
+                  <span class="route-bullet-sm bg-[#00A1DE] text-white">10K</span>
+                  <span class="route-bullet-sm bg-[#F9461C] text-white">13.1</span>
+                  <span class="route-bullet-sm bg-[#C60C30] text-white">26.2</span>
+                </div>
+              </div>
+              <p class="text-xs font-medium text-white/80 pt-0.5">
+                Add your name, running goal, or target race anytime—or jump straight in and log your first run.
+              </p>
+            </div>
+            <button type="button" onclick="openOnboardingModal()"
+              class="station-arrow-btn bg-white hover:bg-[#F7F8F9] text-[#111111] text-[11px] font-black uppercase tracking-wider px-4 py-2.5 rounded-md transition-colors inline-flex items-center gap-1.5 cursor-pointer shrink-0">
+              <span>Set Up Profile</span>
+              <span class="arrow-icon">›</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
       <!-- 1. UNIFIED HERO + ARRIVAL BOARD + 4-CARD BENTO DASHBOARD -->
       <section id="telemetry" class="station-card">
         <div class="h-2.5 flex w-full" aria-hidden="true">
@@ -1148,6 +1178,17 @@
       currentBundle = bundle;
       const p = bundle.profile || {};
       const lineStyle = getDistanceBulletStyle(p.Distance_Line || "26.2");
+
+      // Show "Set Up Profile" banner until the user either sets a goal/race OR logs their first run
+      const setupBanner = document.getElementById("setupAccountBanner");
+      if (setupBanner) {
+        const emailLabel = sessionStorage.getItem("train_station_user_email") || "";
+        const isAdmin = isAdminOperatorEmail(emailLabel);
+        const hasRuns = (bundle.training && bundle.training.length > 0) || (Number(p.Logged_Miles) || 0) > 0;
+        const hasGoalOrRace = (bundle.races && bundle.races.length > 0)
+          || (p.Entry_Status && p.Entry_Status !== "Base Building" && p.Entry_Status !== "Pending Setup");
+        setupBanner.classList.toggle("hidden", isAdmin || hasRuns || hasGoalOrRace);
+      }
 
       document.getElementById("heroRaceTitleTag").textContent = p.Race_Title || "Target Race";
       document.getElementById("heroTitle").textContent = p.Runner_Name || "Runner";
