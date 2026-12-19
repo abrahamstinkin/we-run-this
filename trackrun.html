@@ -161,13 +161,13 @@
     <div class="space-y-1.5">
       <div class="inline-flex items-center gap-2 bg-[#111111] text-white text-[10px] font-extrabold uppercase tracking-[0.12em] px-2.5 py-1 rounded-xs">
         <span class="w-1.5 h-1.5 rounded-full bg-[#FCCC0A]"></span>
-        <span id="loggerContextBadge">Amanda · Chicago Sub-4</span>
+        <span id="loggerContextBadge">Loading Station...</span>
       </div>
       <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-[#111111]">
         Log Progress
       </h1>
       <p id="loggerContextSubtitle" class="text-xs sm:text-sm text-[#425466]">
-        Record workouts, update race registration statuses, and manage Chicago Marathon bib details.
+        Record workouts, update race registration statuses, and manage your goal details.
       </p>
     </div>
 
@@ -181,50 +181,27 @@
 
       <div class="p-5 sm:p-7 space-y-6">
 
-        <!-- STEP 1: PASSCODE GATE (Fallback if not already signed in via Kayanne/Carissa Auth) -->
-        <form id="pinGateSection" onsubmit="unlockLogger(event)" class="space-y-5">
-          <div class="flex items-start justify-between gap-3">
-            <div class="space-y-1">
-              <div class="text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#0039A6]">
-                Authorized Personnel Only
-              </div>
-              <h2 class="text-lg sm:text-xl font-extrabold tracking-tight text-[#111111]">
-                Unlock Telemetry Logger
-              </h2>
-              <p class="text-xs text-[#425466] leading-relaxed">
-                Enter your runner PIN to log runs, edit workouts, or update race entries.
-              </p>
+        <!-- STEP 1: SIGN-IN REQUIRED BANNER (Replaces PIN Gate) -->
+        <div id="pinGateSection" class="space-y-4">
+          <div class="space-y-1">
+            <div class="text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#0039A6]">
+              Account Required
             </div>
-
-            <!-- Lock Vector Badge -->
-            <div class="w-10 h-10 rounded-full bg-[#111111] text-white flex items-center justify-center shrink-0"
-                 title="Logger Locked" aria-label="Logger Locked">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
-                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-              </svg>
-            </div>
+            <h2 class="text-lg sm:text-xl font-extrabold tracking-tight text-[#111111]">
+              Sign In to Log Runs
+            </h2>
+            <p class="text-xs text-[#425466] leading-relaxed">
+              Please sign in through Train Station with your account email and password to unlock your personal logger.
+            </p>
           </div>
-
-          <div>
-            <label for="runnerPinInput" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1.5">
-              Runner Passcode (PIN)
-            </label>
-            <input type="password" id="runnerPinInput" required placeholder="Enter runner PIN"
-                   class="w-full bg-[#F7F8F9] border-2 border-[#111111]/20 rounded-md px-3.5 py-2.5 text-base sm:text-sm font-medium text-[#111111] tracking-wider focus:outline-none focus:bg-white focus:border-[#111111]" />
-          </div>
-
-          <button type="submit" id="btnUnlockLogger"
-                  class="station-arrow-btn w-full bg-[#111111] hover:bg-[#262626] text-white text-xs sm:text-sm font-bold uppercase tracking-wider py-3.5 px-4 rounded-md shadow-xs transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer">
-            <span>Unlock Logger</span>
+          <a href="index.html"
+             class="station-arrow-btn w-full bg-[#111111] hover:bg-[#262626] text-white text-xs sm:text-sm font-bold uppercase tracking-wider py-3.5 px-4 rounded-md shadow-xs transition-colors inline-flex items-center justify-center gap-1.5 no-underline">
+            <span>Go to Sign In</span>
             <span class="arrow-icon text-[#FCCC0A]">›</span>
-          </button>
+          </a>
+        </div>
 
-          <!-- Inline Status Feedback -->
-          <div id="pinGateStatus" class="hidden text-xs rounded-md p-3 border font-medium"></div>
-        </form>
-
-        <!-- STEP 2: UNLOCKED LOGGER (Auto-unlocked for Kayanne/Carissa or after PIN) -->
+        <!-- STEP 2: UNLOCKED LOGGER (Auto-unlocked via Supabase Auth) -->
         <div id="unlockedLoggerSection" class="hidden space-y-6">
           <div class="flex items-center justify-between border-b-[1.5px] border-[#111111] pb-3.5">
             <span class="inline-flex items-center gap-1.5 bg-[#00933C]/12 border-[1.5px] border-[#111111] text-[#111111] text-[10px] font-extrabold uppercase tracking-[0.08em] px-2.5 py-1 rounded-xs">
@@ -232,14 +209,11 @@
               <span id="unlockedSessionLabel">Active Session · Unlocked</span>
             </span>
 
-            <!-- Lock Session Button (Icon Only) -->
-            <button type="button" onclick="lockLogger()"
-                    title="Lock Logger" aria-label="Lock Logger"
-                    class="w-8 h-8 rounded-full bg-[#F7F8F9] hover:bg-[#111111] text-[#111111] hover:text-white border-[1.5px] border-[#111111] inline-flex items-center justify-center transition-colors cursor-pointer">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4" aria-hidden="true">
-                <path d="M14.5 1A4.5 4.5 0 0010 5.5V9H3a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2h-1.5V5.5a3 3 0 116 0v2.75a.75.75 0 001.5 0V5.5A4.5 4.5 0 0014.5 1z" />
-              </svg>
-            </button>
+            <a href="index.html"
+               title="Back to Station Hub" aria-label="Back to Station Hub"
+               class="text-[11px] font-extrabold uppercase tracking-wider text-[#0039A6] hover:underline no-underline">
+              Switch Account ›
+            </a>
           </div>
 
           <!-- 3-Tab Segmented Switcher -->
@@ -397,7 +371,7 @@
                   <label for="existingRaceSelect" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Select Race to Edit</label>
                   <select id="existingRaceSelect" onchange="populateExistingRaceForm()"
                           class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2.5 text-base sm:text-sm font-semibold text-[#111111] focus:outline-none focus:bg-white focus:border-[#111111]">
-                    <option value="0">Bank of America Chicago Marathon (Goal Race)</option>
+                    <option value="">No races added yet</option>
                   </select>
                 </div>
 
@@ -716,11 +690,20 @@
           Runner_PIN: "2027"
         };
       }
+      if (activeRunnerSlug === "amanda") {
+        return {
+          Runner_Slug: "amanda",
+          Runner_Name: "Amanda",
+          Route_Badge: "Chicago Sub-4",
+          Goal_Time: "3:59:59",
+          Runner_PIN: "2027"
+        };
+      }
       return {
-        Runner_Slug: "amanda",
-        Runner_Name: "Amanda",
-        Route_Badge: "Chicago Sub-4",
-        Goal_Time: "3:59:59",
+        Runner_Slug: activeRunnerSlug || "runner",
+        Runner_Name: "Runner",
+        Route_Badge: "Base Building",
+        Goal_Time: "—",
         Runner_PIN: "2027"
       };
     }
@@ -732,6 +715,11 @@
       if (clean.startsWith("carissa")) return "Carissa";
       const prefix = clean.split("@")[0] || "";
       return prefix ? prefix.charAt(0).toUpperCase() + prefix.slice(1) : "";
+    }
+
+    function isAdminOperatorEmail(email) {
+      const clean = String(email || "").trim().toLowerCase();
+      return clean.startsWith("kayanne@") || clean.startsWith("carissa@");
     }
 
     function showToast(msg, isError = false) {
@@ -982,8 +970,10 @@
 
     async function loadSheetDataIntoLogger() {
       const customMap = getCustomRunnersMap();
+      const emailLabel = sessionStorage.getItem("train_station_user_email") || "";
+      const isAdmin = isAdminOperatorEmail(emailLabel);
       const localFallbackRuns = (customMap[activeRunnerSlug] && customMap[activeRunnerSlug].training)
-        || (activeRunnerSlug === "amanda" ? [
+        || (isAdmin && activeRunnerSlug === "amanda" ? [
           { _rowIndex: "local-1", Date: "Nov 29", Workout_Title: "Sunday Lakefront Long Run", Distance_Miles: "12.0 mi", Avg_Pace: "9:18 /mi", Workout_Type: "Long Run", Notes: "Negative split final 3 miles" },
           { _rowIndex: "local-2", Date: "Nov 26", Workout_Title: "Prospect Park Tempo Loops", Distance_Miles: "7.5 mi", Avg_Pace: "8:42 /mi", Workout_Type: "Tempo / Threshold", Notes: "4x1 mile at threshold effort" },
           { _rowIndex: "local-3", Date: "Nov 24", Workout_Title: "Hudson River Easy Shakeout", Distance_Miles: "6.0 mi", Avg_Pace: "9:35 /mi", Workout_Type: "Easy Run", Notes: "Conversational aerobic pace" },
@@ -1071,11 +1061,11 @@
       const meta = getActiveRunnerMeta();
       const p = loadedProfileData || {};
 
-      const raceName = p.route_badge || meta.Route_Badge || "Goal Race";
-      const entryStatus = p.entry_status || document.getElementById("goalEntryStatus").value || "Waiting for Lottery";
+      const raceName = p.route_badge || meta.Route_Badge || "Base Building";
+      const entryStatus = p.entry_status || document.getElementById("goalEntryStatus").value || "Base Building";
       const rawBib = String(p.bib_number || document.getElementById("goalBibNumber").value || "TBD").replace(/^#/, "");
-      const projectedTime = p.projected_time || document.getElementById("goalProjectedTime").value || meta.Goal_Time || "TBD";
-      const targetMiles = p.target_miles || document.getElementById("goalTargetMiles").value || "680";
+      const projectedTime = p.projected_time || document.getElementById("goalProjectedTime").value || meta.Goal_Time || "—";
+      const targetMiles = p.target_miles || document.getElementById("goalTargetMiles").value || "0";
       const loggedMiles = p.logged_miles != null ? Number(p.logged_miles).toFixed(1) : "0.0";
 
       list.innerHTML = `
@@ -1773,7 +1763,7 @@
       ctx.font = "700 20px Inter, -apple-system, sans-serif";
       ctx.fillStyle = "rgba(255, 255, 255, 0.68)";
       const runnerMeta = getActiveRunnerMeta();
-      const stationTag = `${String(runnerMeta.Runner_Name || "Amanda").toUpperCase()} · ${String(runnerMeta.Route_Badge || "CHICAGO SUB-4").toUpperCase()}`;
+      const stationTag = `${String(runnerMeta.Runner_Name || "Runner").toUpperCase()} · ${String(runnerMeta.Route_Badge || "BASE BUILDING").toUpperCase()}`;
       ctx.fillText(stationTag.slice(0, 32), pad + 36, 272);
       const wt = String(run.Workout_Type || "").toLowerCase();
       let bulletCode = "EZ";
@@ -1867,7 +1857,7 @@
       ctx.fillText("RACE TARGET", rightX + 34, rowY + 56);
       ctx.font = "900 64px Inter, -apple-system, sans-serif";
       ctx.fillStyle = "#111111";
-      ctx.fillText(String(runnerMeta.Goal_Time || "3:59:59"), rightX + 34, rowY + 148);
+      ctx.fillText(String(runnerMeta.Goal_Time || "—"), rightX + 34, rowY + 148);
 
       if (run.Notes) {
         drawRoundRect(ctx, innerX, cardY + 940, innerW, 180, 18);
@@ -1888,7 +1878,7 @@
       ctx.font = "800 28px Inter, -apple-system, sans-serif";
       ctx.fillStyle = "#FFFFFF";
       ctx.textAlign = "left";
-      ctx.fillText(`${runnerMeta.Runner_Name || "Amanda"} · ${runnerMeta.Route_Badge || "Chicago Sub-4"}`.slice(0, 30), pad + 36, 1688);
+      ctx.fillText(`${runnerMeta.Runner_Name || "Runner"} · ${runnerMeta.Route_Badge || "Base Building"}`.slice(0, 30), pad + 36, 1688);
       ctx.fillStyle = "#FCCC0A";
       ctx.textAlign = "right";
       ctx.fillText("cooltapes.com ›", 1080 - pad - 36, 1688);
@@ -1925,33 +1915,52 @@
       const link = document.createElement("a");
       link.href = url;
       link.download = "train-station-workout.png";
-      document.body.appendChild(link);
       link.click();
-      document.body.removeChild(link);
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast("Workout Story graphic downloaded!");
+      showToast("Workout Story image saved!");
     }
 
     window.addEventListener("DOMContentLoaded", async () => {
       const urlParams = new URLSearchParams(window.location.search);
-      activeRunnerSlug = (urlParams.get("runner") || sessionStorage.getItem("train_station_active_runner") || "amanda").toLowerCase();
-      const meta = getActiveRunnerMeta();
+      const requestedSlug = urlParams.get("runner") || sessionStorage.getItem("train_station_active_runner") || "amanda";
+      activeRunnerSlug = requestedSlug.toLowerCase();
 
-      document.getElementById("loggerContextBadge").textContent = `${meta.Runner_Name || "Amanda"} · ${meta.Route_Badge || "Chicago Sub-4"}`;
-      document.getElementById("loggerContextSubtitle").textContent = `Record workouts, update race registration statuses, and manage ${meta.Route_Badge || "race"} details.`;
+      const runDateEl = document.getElementById("runDate");
+      if (runDateEl) runDateEl.value = getTodayIsoDate();
 
-      const hubHref = activeRunnerSlug === "amanda" ? "index.html" : `index.html?runner=${encodeURIComponent(activeRunnerSlug)}`;
-      document.getElementById("backToHubBtn").href = hubHref;
-      document.getElementById("footerMainStationLink").href = hubHref;
-
-      document.getElementById("runDate").value = getTodayIsoDate();
-
-      // Auto-unlock logger when Kayanne or Carissa is signed in via Supabase Auth
+      // Auto-unlock logger when signed in via Supabase Auth
       if (sb) {
         try {
           const { data } = await sb.auth.getSession();
           if (data && data.session && data.session.user) {
-            const operatorName = formatOperatorDisplay(data.session.user.email);
+            const user = data.session.user;
+            const userEmail = user.email || "";
+            const isAdmin = isAdminOperatorEmail(userEmail);
+
+            // Non-admin beta testers are always scoped to their own profile (ignoring ?runner=)
+            if (!isAdmin) {
+              const { data: ownProf } = await sb
+                .from("profiles")
+                .select("runner_slug, runner_name, route_badge, goal_time")
+                .eq("owner_user_id", user.id)
+                .maybeSingle();
+
+              if (ownProf && ownProf.runner_slug) {
+                activeRunnerSlug = ownProf.runner_slug;
+                sessionStorage.setItem("train_station_active_runner", activeRunnerSlug);
+                document.getElementById("loggerContextBadge").textContent = `${ownProf.runner_name || "Runner"} · ${ownProf.route_badge || "Race Build"}`;
+                document.getElementById("loggerContextSubtitle").textContent = `Record workouts, update race registration statuses, and manage ${ownProf.route_badge || "race"} details.`;
+                document.getElementById("backToHubBtn").href = "index.html";
+                document.getElementById("footerMainStationLink").href = "index.html";
+              }
+            } else {
+              const meta = getActiveRunnerMeta();
+              document.getElementById("loggerContextBadge").textContent = `${meta.Runner_Name || "Runner"} · ${meta.Route_Badge || "Race Build"}`;
+              document.getElementById("backToHubBtn").href = `index.html?runner=${encodeURIComponent(activeRunnerSlug)}`;
+              document.getElementById("footerMainStationLink").href = `index.html?runner=${encodeURIComponent(activeRunnerSlug)}`;
+            }
+
+            const operatorName = formatOperatorDisplay(userEmail);
             const sessionLabel = document.getElementById("unlockedSessionLabel");
             if (sessionLabel && operatorName) {
               sessionLabel.textContent = `Active Session · ${operatorName}`;
@@ -1962,14 +1971,6 @@
             return;
           }
         } catch (e) {}
-      }
-
-      const savedPin = sessionStorage.getItem("train_station_runner_pin");
-      if (savedPin) {
-        verifiedPin = savedPin;
-        document.getElementById("pinGateSection").classList.add("hidden");
-        document.getElementById("unlockedLoggerSection").classList.remove("hidden");
-        loadSheetDataIntoLogger();
       }
     });
   </script>
