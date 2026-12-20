@@ -884,9 +884,9 @@
           Runner_Name: "Welcome",
           Distance_Line: "—",
           Route_Badge: "Set Up Your Build",
-          Location_Date: "Race details coming soon",
+          Location_Date: "No goals or targets set yet",
           Race_Title: "No Target Race Yet",
-          Board_Row_1: "READY TO RUN",
+          Board_Row_1: "NO GOALS YET",
           Board_Date_Label: "TBD",
           Race_Date_ISO: "",
           Goal_Time: "—",
@@ -1181,26 +1181,37 @@
       const hasBib = Boolean(rawBib) && rawBib.toUpperCase() !== "TBD";
 
       const routeTagEl = document.getElementById("heroRouteTag");
-      if (routeTagEl) routeTagEl.classList.toggle("hidden", !hasRaceTitle);
+      if (routeTagEl) routeTagEl.style.display = hasRaceTitle ? "" : "none";
+
+      // Hide "BASE BUILDING" badge row and "No target race set" line when no race/goal is set
+      const routeSubEl = document.getElementById("heroRouteSubtitle");
+      if (routeSubEl && routeSubEl.parentElement) {
+        routeSubEl.parentElement.style.display = hasRaceTitle ? "" : "none";
+      }
+      const locDateEl = document.getElementById("heroLocationDate");
+      if (locDateEl) {
+        const isEmptyLoc = !p.Location_Date || p.Location_Date === "No target race set" || p.Location_Date === "Race details coming soon";
+        locDateEl.style.display = (isEmptyLoc && !hasRaceTitle) ? "none" : "";
+      }
 
       const stampEl = document.getElementById("heroEntryStatusStamp");
       const dotEl = document.getElementById("heroEntryDot");
       if (stampEl) {
-        stampEl.classList.toggle("hidden", !hasCustomEntry);
+        stampEl.style.display = hasCustomEntry ? "" : "none";
         document.getElementById("heroEntryStatusText").textContent = entryText;
         const lowEntry = entryText.toLowerCase();
         if (lowEntry.includes("registered") || lowEntry.includes("confirmed")) {
-          stampEl.className = `inline-flex items-center gap-2 bg-[#00933C]/12 border-[1.5px] border-[#111111] text-[#111111] text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.08em] px-3 py-1 rounded-xs${hasCustomEntry ? "" : " hidden"}`;
+          stampEl.className = "inline-flex items-center gap-2 bg-[#00933C]/12 border-[1.5px] border-[#111111] text-[#111111] text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.08em] px-3 py-1 rounded-xs";
           dotEl.style.backgroundColor = "#00933C";
         } else {
-          stampEl.className = `inline-flex items-center gap-2 bg-[#FCCC0A]/25 border-[1.5px] border-[#111111] text-[#111111] text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.08em] px-3 py-1 rounded-xs${hasCustomEntry ? "" : " hidden"}`;
+          stampEl.className = "inline-flex items-center gap-2 bg-[#FCCC0A]/25 border-[1.5px] border-[#111111] text-[#111111] text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.08em] px-3 py-1 rounded-xs";
           dotEl.style.backgroundColor = "#FCCC0A";
         }
       }
 
       const bibStampEl = document.getElementById("heroBibStamp");
       if (bibStampEl) {
-        bibStampEl.classList.toggle("hidden", !hasBib);
+        bibStampEl.style.display = hasBib ? "" : "none";
         document.getElementById("heroBibText").textContent = `#${rawBib}`;
       }
 
@@ -1372,9 +1383,10 @@
     function updateCountdownBoard(animate = false) {
       if (!currentBundle || !currentBundle.profile) return;
       const p = currentBundle.profile;
-      const row1 = String(p.Board_Row_1 || "BASE BUILD  ").toUpperCase().padEnd(12, " ").slice(0, 12);
+      const rawRow1 = String(p.Board_Row_1 || "").trim();
+      const row1 = (rawRow1 && rawRow1 !== "BASE BUILD" ? rawRow1 : "NO GOALS YET").toUpperCase().padEnd(12, " ").slice(0, 12);
 
-      let row2 = "NO RACE SET ";
+      let row2 = "LOG A RUN   ";
       let isCountdown = false;
       if (p.Race_Date_ISO) {
         const targetMs = Date.parse(p.Race_Date_ISO);
@@ -1505,9 +1517,9 @@
           runner_name: displayName,
           distance_line: "RUN",
           route_badge: "Base Building",
-          location_date: "No target race set",
+          location_date: "No goals or targets set yet",
           race_title: "Base Building · No Race Set",
-          board_row_1: "BASE BUILD  ",
+          board_row_1: "NO GOALS YET",
           board_date_label: "No race date",
           race_date_iso: "",
           goal_time: "—",
