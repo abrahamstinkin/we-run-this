@@ -294,21 +294,21 @@
                 <div class="flex flex-wrap items-center gap-1.5" aria-hidden="true">
                   <span class="route-bullet-sm bg-[#009B3A] text-white">5K</span>
                   <span class="route-bullet-sm bg-[#00A1DE] text-white">10K</span>
-                  <span class="route-bullet-sm bg-[#F9461C] text-white">13.1</span>
-                  <span class="route-bullet-sm bg-[#C60C30] text-white">26.2</span>
-                </div>
-              </div>
-              <p class="text-xs font-medium text-white/80 pt-0.5">
-                Add your name, running goal, or target race anytime—or jump straight in and log your first run.
-              </p>
-            </div>
-            <button type="button" onclick="openOnboardingModal()"
-              class="station-arrow-btn bg-white hover:bg-[#F7F8F9] text-[#111111] text-[11px] font-black uppercase tracking-wider px-4 py-2.5 rounded-md transition-colors inline-flex items-center gap-1.5 cursor-pointer shrink-0">
-              <span>Set Up Profile</span>
-              <span class="arrow-icon">›</span>
-            </button>
-          </div>
+        <div class="hidden md:block overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-[#F7F8F9] border-b border-[#111111]/15 text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#425466]">
+                <th class="py-3 px-4">Line / Runner</th>
+                <th class="py-3 px-4">Next Race</th>
+                <th class="py-3 px-4">Departure</th>
+                <th class="py-3 px-4">Status</th>
+                <th class="py-3 px-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="followBoardBody" class="divide-y divide-[#111111]/10 text-xs sm:text-sm"></tbody>
+          </table>
         </div>
+        <div id="followBoardMobile" class="md:hidden divide-y divide-[#111111]/10"></div>
       </section>
 
       <!-- 1. UNIFIED HERO + ARRIVAL BOARD + 4-CARD BENTO DASHBOARD -->
@@ -969,643 +969,109 @@
 
     function renderFollowBoard() {
       const body = document.getElementById("followBoardBody");
-      if (!body) return;
+      const mobile = document.getElementById("followBoardMobile");
+      if (!body && !mobile) return;
 
       const followMap = getFollowStateMap();
       const cheerMap = getCheerCountsMap();
       const runners = getDirectoryRunners().filter((r) => followMap[r.slug] === "following" || followMap[r.slug] === "pending");
 
       if (!runners.length) {
-        body.innerHTML = `<tr><td colspan="5" class="py-5 px-4 text-xs text-[#425466]">You're not following anyone yet. Click <strong>+ Find Runners</strong> to search for friends and family and request updates.</td></tr>`;
+        if (body) {
+          body.innerHTML = `<tr><td colspan="5" class="py-5 px-4 text-xs text-[#425466]">You're not following anyone yet. Click <strong>+ Find Runners</strong> to search for friends and family and request updates.</td></tr>`;
+        }
+        if (mobile) {
+          mobile.innerHTML = `<div class="p-4 text-xs text-[#425466]">You're not following anyone yet. Click <strong>+ Find Runners</strong> to search for friends and family and request updates.</div>`;
+        }
         return;
       }
 
-      body.innerHTML = runners.map((r) => {
-        const bullet = getDistanceBulletStyle(r.distance);
-        const state = followMap[r.slug];
-        const isPending = state === "pending";
-        const totalCheers = cheerMap[r.slug] ?? r.kudos;
-        const hasFundraisers = r.fundraisers && r.fundraisers.length > 0;
+      if (body) {
+        body.innerHTML = runners.map((r) => {
+          const bullet = getDistanceBulletStyle(r.distance);
+          const state = followMap[r.slug];
+          const isPending = state === "pending";
+          const totalCheers = cheerMap[r.slug] ?? r.kudos;
+          const hasFundraisers = r.fundraisers && r.fundraisers.length > 0;
 
-        return `
-          <tr class="hover:bg-[#F7F8F9]/60 transition-colors">
-            <td class="py-3.5 px-4">
-              <div class="flex items-center gap-2.5">
-                <span class="route-bullet-sm text-white" style="background-color:${bullet.bg};">${escapeHTML(bullet.label)}</span>
-                <div>
-                  <div class="font-black text-[#111111]">${escapeHTML(r.name)}</div>
-                  ${isPending ? `<div class="text-[10px] font-extrabold uppercase tracking-wider text-[#F9461C]">Request Pending</div>` : ""}
-                </div>
-              </div>
-            </td>
-            <td class="py-3.5 px-4 text-xs font-semibold text-[#111111]">${escapeHTML(r.race)}</td>
-            <td class="py-3.5 px-4 font-mono-tabular font-extrabold text-[#111111] whitespace-nowrap">
-              ${isPending ? "—" : escapeHTML(formatCountdownShort(r.raceDateISO))}
-              <span class="block text-[10px] font-medium text-[#425466]">${escapeHTML(r.dateLabel)}</span>
-            </td>
-            <td class="py-3.5 px-4">${isPending ? getRaceStatusPill("Pending") : getRaceStatusPill(r.status)}</td>
-            <td class="py-3.5 px-4 text-right whitespace-nowrap">
-              <div class="inline-flex items-center gap-1.5">
-                <button type="button" onclick="sendFollowCheer('${escapeHTML(r.slug)}', '${escapeHTML(r.name)}')"
-                  ${isPending ? "disabled" : ""}
-                  class="bg-[#111111] hover:bg-[#EE352E] disabled:opacity-40 text-white text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1.5 rounded-xs transition-colors cursor-pointer">
-                  Cheer · ${totalCheers}
-                </button>
-                ${hasFundraisers && !isPending ? `
-                  <button type="button" onclick="openFundraiserModal('${escapeHTML(r.slug)}')"
-                    class="bg-[#FCCC0A] hover:bg-[#ffe047] text-[#111111] border border-[#111111] text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1.5 rounded-xs transition-colors cursor-pointer">
-                    Support (${r.fundraisers.length})
-                  </button>
-                ` : ""}
-              </div>
-            </td>
-          </tr>
-        `;
-      }).join("");
-    }
-
-    function sendFollowCheer(slug, name) {
-      const cheerMap = getCheerCountsMap();
-      const runners = getDirectoryRunners();
-      const target = runners.find((r) => r.slug === slug);
-      const current = cheerMap[slug] ?? (target ? target.kudos : 0);
-      cheerMap[slug] = current + 1;
-      saveCheerCountsMap(cheerMap);
-      renderFollowBoard();
-      showToast(`Cheer sent to ${name}!`);
-    }
-
-    function openFindRunnersModal() {
-      const modal = document.getElementById("findRunnersModal");
-      if (modal) modal.classList.remove("hidden");
-      const input = document.getElementById("runnerSearchInput");
-      if (input) input.value = "";
-      renderRunnerSearchResults();
-    }
-
-    function closeFindRunnersModal() {
-      const modal = document.getElementById("findRunnersModal");
-      if (modal) modal.classList.add("hidden");
-    }
-
-    function renderRunnerSearchResults() {
-      const container = document.getElementById("runnerSearchResults");
-      if (!container) return;
-      const q = String((document.getElementById("runnerSearchInput") || {}).value || "").trim().toLowerCase();
-      const followMap = getFollowStateMap();
-      const matches = getDirectoryRunners().filter((r) => {
-        if (!q) return true;
-        return r.name.toLowerCase().includes(q) || r.race.toLowerCase().includes(q) || r.distance.toLowerCase().includes(q);
-      });
-
-      if (!matches.length) {
-        container.innerHTML = `<div class="p-4 text-xs text-[#425466]">No runners matched "${escapeHTML(q)}".</div>`;
-        return;
-      }
-
-      container.innerHTML = matches.map((r) => {
-        const bullet = getDistanceBulletStyle(r.distance);
-        const state = followMap[r.slug] || "";
-        let actionHtml = `<button type="button" onclick="toggleFollowRequest('${escapeHTML(r.slug)}', '${escapeHTML(r.name)}')" class="bg-[#111111] hover:bg-[#0039A6] text-white text-[10px] font-extrabold uppercase tracking-wider px-3 py-1.5 rounded-xs cursor-pointer">Request Follow ›</button>`;
-        if (state === "following") {
-          actionHtml = `<span class="text-[10px] font-extrabold uppercase tracking-wider text-[#00933C] px-2">Following</span>`;
-        } else if (state === "pending") {
-          actionHtml = `<button type="button" onclick="toggleFollowRequest('${escapeHTML(r.slug)}', '${escapeHTML(r.name)}')" class="bg-[#FCCC0A]/30 border border-[#111111] text-[#111111] text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1.5 rounded-xs cursor-pointer">Pending ✕</button>`;
-        }
-
-        return `
-          <div class="p-3 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <span class="route-bullet-sm text-white shrink-0" style="background-color:${bullet.bg};">${escapeHTML(bullet.label)}</span>
-              <div class="min-w-0">
-                <div class="text-sm font-black text-[#111111] truncate">${escapeHTML(r.name)}</div>
-                <div class="text-[11px] text-[#425466] truncate">${escapeHTML(r.race)}</div>
-              </div>
-            </div>
-            <div class="shrink-0">${actionHtml}</div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function toggleFollowRequest(slug, name) {
-      const followMap = getFollowStateMap();
-      if (followMap[slug] === "pending") {
-        delete followMap[slug];
-        showToast(`Canceled request to ${name}`);
-      } else {
-        followMap[slug] = "pending";
-        showToast(`Follow request sent to ${name}`);
-      }
-      saveFollowStateMap(followMap);
-      renderRunnerSearchResults();
-      renderFollowBoard();
-    }
-
-    function openFundraiserModal(slug) {
-      const target = getDirectoryRunners().find((r) => r.slug === slug);
-      if (!target) return;
-      document.getElementById("fundraiserRunnerTag").textContent = `${target.name} · ${target.race}`;
-      const listEl = document.getElementById("fundraiserLinksList");
-      if (!target.fundraisers.length) {
-        listEl.innerHTML = `<div class="text-xs text-[#425466]">No fundraising links added yet.</div>`;
-      } else {
-        listEl.innerHTML = target.fundraisers.map((f) => `
-          <div class="bg-[#F7F8F9] border-[1.5px] border-[#111111]/15 rounded-md p-3.5 flex items-center justify-between gap-3">
-            <div class="min-w-0">
-              <div class="text-xs font-black text-[#111111] leading-snug">${escapeHTML(f.title)}</div>
-              ${f.org ? `<div class="text-[11px] font-semibold text-[#425466] mt-0.5">${escapeHTML(f.org)}</div>` : ""}
-            </div>
-            <a href="${escapeHTML(f.url)}" target="_blank" rel="noopener noreferrer"
-              class="shrink-0 bg-[#00933C] hover:bg-[#007A31] text-white text-[10px] font-extrabold uppercase tracking-wider px-3 py-2 rounded-xs no-underline transition-colors">
-              Donate ›
-            </a>
-          </div>
-        `).join("");
-      }
-      document.getElementById("fundraiserModal").classList.remove("hidden");
-    }
-
-    function closeFundraiserModal() {
-      document.getElementById("fundraiserModal").classList.add("hidden");
-    }
-
-    function escapeHTML(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function showToast(msg) {
-      const el = document.getElementById("toastBanner");
-      if (!el) return;
-      el.textContent = msg;
-      el.classList.remove("hidden");
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.add("hidden"), 3200);
-    }
-
-    function formatOperatorDisplay(email) {
-      const clean = String(email || "").trim().toLowerCase();
-      if (!clean) return "Operator";
-      if (clean.startsWith("kayanne")) return "Kayanne";
-      if (clean.startsWith("carissa")) return "Carissa";
-      const prefix = clean.split("@")[0] || "Operator";
-      return prefix.charAt(0).toUpperCase() + prefix.slice(1);
-    }
-
-    function isAdminOperatorEmail(email) {
-      const clean = String(email || "").trim().toLowerCase();
-      return clean.startsWith("kayanne@") || clean.startsWith("carissa@");
-    }
-
-    function applyRoleVisibility(isAdmin) {
-      const switcher = document.getElementById("runnerSwitchSelect");
-      if (switcher && switcher.parentElement) {
-        switcher.parentElement.classList.toggle("hidden", !isAdmin);
-      }
-
-      const crewSection = document.getElementById("crew");
-      if (crewSection) {
-        crewSection.classList.toggle("hidden", !isAdmin);
-      }
-      document.querySelectorAll('a[href="#crew"]').forEach((link) => {
-        link.style.display = isAdmin ? "" : "none";
-      });
-
-      document.querySelectorAll('button[onclick="openOnboardingModal()"]').forEach((btn) => {
-        btn.classList.toggle("hidden", !isAdmin);
-      });
-    }
-
-    function getBlankRunnerBundle() {
-      return {
-        profile: {
-          Runner_Slug: "new-runner",
-          Runner_Name: "Welcome",
-          Distance_Line: "—",
-          Route_Badge: "Set Up Your Build",
-          Location_Date: "No goals or targets set yet",
-          Race_Title: "No Target Race Yet",
-          Board_Row_1: "NO GOALS YET",
-          Board_Date_Label: "TBD",
-          Race_Date_ISO: "",
-          Goal_Time: "—",
-          Goal_Pace: "Set a goal to start",
-          Bib_Number: "TBD",
-          Entry_Status: "Pending Setup",
-          Logged_Miles: 0,
-          Target_Miles: 0,
-          Longest_Run: "0.0 mi",
-          Projected_Time: "—",
-          Projected_Sub: "Log a run to project",
-          Bento4_Label: "Projected Finish",
-          Kudos_Count: 0,
-          Is_First_Race: false
-        },
-        training: [],
-        races: []
-      };
-    }
-
-    function getCustomRunnersMap() {
-      try {
-        return JSON.parse(sessionStorage.getItem("train_station_custom_runners") || "{}");
-      } catch (e) {
-        return {};
-      }
-    }
-
-    function saveCustomRunnerData(slug, bundle) {
-      const map = getCustomRunnersMap();
-      map[slug] = bundle;
-      sessionStorage.setItem("train_station_custom_runners", JSON.stringify(map));
-    }
-
-    function getRunnerBundle(slug) {
-      const custom = getCustomRunnersMap();
-      if (custom[slug]) return custom[slug];
-      return RUNNER_PRESETS[slug] || RUNNER_PRESETS.amanda;
-    }
-
-    async function verifySiteAccess(e) {
-      e.preventDefault();
-      const email = document.getElementById("siteEmailInput").value.trim().toLowerCase();
-      const password = document.getElementById("sitePasscodeInput").value;
-      const btn = document.getElementById("btnEnterStation");
-      const statusBox = document.getElementById("siteLoginStatus");
-      if (!email || !password) return;
-
-      btn.disabled = true;
-      btn.querySelector("span").textContent = "Signing In...";
-      statusBox.classList.add("hidden");
-
-      try {
-        if (!sb) throw new Error("Database client unavailable.");
-        const { error } = await sb.auth.signInWithPassword({ email, password });
-        if (error) throw error;
-
-        sessionStorage.setItem("train_station_unlocked", "true");
-        sessionStorage.setItem("train_station_user_email", email);
-        revealMainHub(null, email);
-      } catch (err) {
-        const rawMsg = (err && err.message) || "Invalid email or password.";
-        statusBox.textContent = rawMsg.toLowerCase().includes("failed to fetch")
-          ? "Connection error (Failed to fetch): Verify SUPABASE_URL & SUPABASE_ANON_KEY in index.html or check if your Supabase project is paused."
-          : rawMsg;
-        statusBox.className = "text-xs rounded-md p-3 border font-medium bg-[#EE352E]/10 border-[#EE352E] text-[#EE352E]";
-        statusBox.classList.remove("hidden");
-      } finally {
-        btn.disabled = false;
-        btn.querySelector("span").textContent = "Access Train Station";
-      }
-    }
-
-    function populateRunnerSwitcherOptions() {
-      const sel = document.getElementById("runnerSwitchSelect");
-      if (!sel) return;
-      const baseOptions = [
-        { slug: "amanda", label: "Amanda (Chicago Sub-4)" },
-        { slug: "joy", label: "Joy (Springtime 10K)" },
-        { slug: "david", label: "David (Brooklyn Half)" }
-      ];
-      const customMap = getCustomRunnersMap();
-      Object.keys(customMap).forEach((slug) => {
-        if (!baseOptions.some((o) => o.slug === slug)) {
-          const p = customMap[slug].profile || {};
-          baseOptions.push({
-            slug,
-            label: `${p.Runner_Name || slug} (${p.Route_Badge || p.Distance_Line || "Build"})`
-          });
-        }
-      });
-      sel.innerHTML = baseOptions
-        .map((o) => `<option value="${escapeHTML(o.slug)}">${escapeHTML(o.label)}</option>`)
-        .join("");
-    }
-
-    async function revealMainHub(forcedSlug = null, userEmail = "") {
-      document.getElementById("siteLoginGate").classList.add("hidden");
-      document.getElementById("mainHubApp").classList.remove("hidden");
-
-      const emailLabel = userEmail || sessionStorage.getItem("train_station_user_email") || "";
-      const isAdmin = isAdminOperatorEmail(emailLabel);
-      applyRoleVisibility(isAdmin);
-
-      const acctEl = document.getElementById("signedInAccountText");
-      if (acctEl) {
-        acctEl.textContent = isAdmin
-          ? `Operator: ${formatOperatorDisplay(emailLabel)}`
-          : `Runner: ${formatOperatorDisplay(emailLabel)}`;
-      }
-
-      if (!isAdmin) {
-        initVestaboard();
-        renderHubData(getBlankRunnerBundle());
-      }
-
-      const urlParams = new URLSearchParams(window.location.search);
-      let requestedSlug = (
-        forcedSlug
-        || urlParams.get("runner")
-        || sessionStorage.getItem("train_station_active_runner")
-        || "amanda"
-      ).toLowerCase();
-
-      if (!isAdmin && sb) {
-        try {
-          const { data: authData } = await sb.auth.getUser();
-          const uid = authData && authData.user ? authData.user.id : null;
-          if (uid) {
-            const { data: ownProf } = await sb
-              .from("profiles")
-              .select("runner_slug, runner_name, entry_status")
-              .eq("owner_user_id", uid)
-              .maybeSingle();
-
-            if (ownProf && ownProf.runner_slug) {
-              requestedSlug = ownProf.runner_slug;
-              const skippedKey = `ts_skip_onboarding_${uid}`;
-              const hasSkipped = localStorage.getItem(skippedKey) === "1";
-
-              if (ownProf.entry_status === "Base Building" && !hasSkipped) {
-                activeRunnerSlug = ownProf.runner_slug;
-                populateRunnerSwitcherOptions();
-                initVestaboard();
-                loadRunnerStation(activeRunnerSlug);
-                const nameInput = document.getElementById("obRunnerName");
-                if (nameInput && !nameInput.value) {
-                  nameInput.value = ownProf.runner_name || formatOperatorDisplay(emailLabel);
-                }
-                openOnboardingModal();
-                return;
-              }
-            } else {
-              activeRunnerSlug = "new-runner";
-              initVestaboard();
-              renderHubData(getBlankRunnerBundle());
-              const nameInput = document.getElementById("obRunnerName");
-              if (nameInput && !nameInput.value) {
-                nameInput.value = formatOperatorDisplay(emailLabel);
-              }
-              openOnboardingModal();
-              return;
-            }
-          }
-        } catch (err) {
-          console.warn("Could not resolve beta tester profile:", err);
-        }
-      }
-
-      activeRunnerSlug = requestedSlug;
-      populateRunnerSwitcherOptions();
-      initVestaboard();
-      renderFollowBoard();
-      loadRunnerStation(activeRunnerSlug);
-      if (countdownInterval) clearInterval(countdownInterval);
-      countdownInterval = setInterval(() => updateCountdownBoard(true), 15000);
-    }
-
-    function updateRunnerSwitcherUI(slug) {
-      activeRunnerSlug = slug;
-      sessionStorage.setItem("train_station_active_runner", slug);
-      const sel = document.getElementById("runnerSwitchSelect");
-      if (sel) sel.value = slug;
-
-      try {
-        if (window.location.protocol === "http:" || window.location.protocol === "https:") {
-          const url = new URL(window.location.href);
-          if (slug === "amanda") {
-            url.searchParams.delete("runner");
-          } else {
-            url.searchParams.set("runner", slug);
-          }
-          window.history.replaceState({}, "", url);
-        }
-      } catch (err) {
-        console.warn("Skipped URL history update:", err);
-      }
-
-      const loggerHref = `trackrun.html?runner=${encodeURIComponent(slug)}`;
-      ["headerLogRunLink", "cardAddWorkoutLink", "tableUpdateStatusLink", "footerLoggerLink"].forEach((id) => {
-        const el = document.getElementById(id);
-        if (el) el.href = loggerHref;
-      });
-    }
-
-    function loadRunnerStation(slug) {
-      updateRunnerSwitcherUI(slug);
-      const bundle = getRunnerBundle(slug);
-      renderHubData(bundle);
-      fetchLiveHubData(slug);
-    }
-
-    async function lockStationSession() {
-      if (sb) {
-        try { await sb.auth.signOut(); } catch (e) {}
-      }
-      sessionStorage.removeItem("train_station_unlocked");
-      sessionStorage.removeItem("train_station_active_runner");
-      sessionStorage.removeItem("train_station_user_email");
-      document.getElementById("sitePasscodeInput").value = "";
-      document.getElementById("mainHubApp").classList.add("hidden");
-      document.getElementById("siteLoginGate").classList.remove("hidden");
-      if (countdownInterval) clearInterval(countdownInterval);
-      showToast("Signed out of station");
-    }
-
-    function parseChronologicalDate(dateStr) {
-      const clean = String(dateStr || "").trim();
-      if (!clean) return 0;
-      const direct = Date.parse(clean);
-      if (!isNaN(direct)) return direct;
-      const nowYear = new Date().getFullYear();
-      const withYear = Date.parse(`${clean}, ${nowYear}`);
-      return isNaN(withYear) ? 0 : withYear;
-    }
-
-    function getDistanceBulletStyle(distStr) {
-      const d = String(distStr || "").toLowerCase();
-      if (d.includes("26.2") || d.includes("marathon")) return { label: "26.2", bg: "#C60C30" };
-      if (d.includes("13.1") || d.includes("half")) return { label: "13.1", bg: "#F9461C" };
-      if (d.includes("10k") || d.includes("6.2")) return { label: "10K", bg: "#00A1DE" };
-      if (d.includes("5k") || d.includes("3.1")) return { label: "5K", bg: "#009B3A" };
-      const shortTag = String(distStr || "RUN").replace(/[^a-zA-Z0-9.]/g, "").slice(0, 4).toUpperCase() || "RUN";
-      return { label: shortTag, bg: "#B933AD" };
-    }
-
-    function getRaceStatusPill(status) {
-      const s = String(status || "Upcoming").toLowerCase();
-      let dotColor = "#FCCC0A";
-      let bgClass = "bg-[#FCCC0A]/25";
-      if (s.includes("registered") || s.includes("completed") || s.includes("rsvp") || s.includes("confirmed")) {
-        dotColor = "#00933C";
-        bgClass = "bg-[#00933C]/12";
-      } else if (s.includes("training") || s.includes("run club") || s.includes("building")) {
-        dotColor = "#0039A6";
-        bgClass = "bg-[#0039A6]/12";
-      }
-      return `
-        <span class="inline-flex items-center gap-1.5 ${bgClass} border-[1.5px] border-[#111111] text-[#111111] text-[10px] font-extrabold uppercase tracking-[0.08em] px-2.5 py-1 rounded-xs whitespace-nowrap">
-          <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color:${dotColor}; border:1px solid #111111;"></span>
-          <span>${escapeHTML(status || "Upcoming")}</span>
-        </span>
-      `;
-    }
-
-    function renderHubData(bundle) {
-      currentBundle = bundle;
-      const p = bundle.profile || {};
-      const lineStyle = getDistanceBulletStyle(p.Distance_Line || "26.2");
-
-      // Show "Set Up Profile" banner until the user either sets a goal/race OR logs their first run
-      const setupBanner = document.getElementById("setupAccountBanner");
-      if (setupBanner) {
-        const emailLabel = sessionStorage.getItem("train_station_user_email") || "";
-        const isAdmin = isAdminOperatorEmail(emailLabel);
-        const hasRuns = (bundle.training && bundle.training.length > 0) || (Number(p.Logged_Miles) || 0) > 0;
-        const hasGoalOrRace = Boolean(p.Race_Title) && !String(p.Race_Title).includes("No Race Set") && p.Race_Title !== "No Target Race Yet";
-        setupBanner.classList.toggle("hidden", isAdmin || hasRuns || hasGoalOrRace);
-      }
-
-      document.getElementById("heroRaceTitleTag").textContent = p.Race_Title || "";
-      document.getElementById("heroTitle").textContent = p.Runner_Name || "Runner";
-      const bulletEl = document.getElementById("heroLineBullet");
-      bulletEl.textContent = lineStyle.label;
-      bulletEl.style.backgroundColor = lineStyle.bg;
-      document.getElementById("heroRouteSubtitle").textContent = p.Route_Badge || "";
-      document.getElementById("heroLocationDate").textContent = p.Location_Date || "";
-
-      const entryText = p.Entry_Status || "";
-      const hasCustomEntry = Boolean(entryText) && entryText !== "Base Building" && entryText !== "Pending Setup";
-      const hasRaceTitle = Boolean(p.Race_Title) && !String(p.Race_Title).includes("No Race Set") && p.Race_Title !== "No Target Race Yet";
-      const rawBib = String(p.Bib_Number || "").replace(/^#/, "").trim();
-      const hasBib = Boolean(rawBib) && rawBib.toUpperCase() !== "TBD";
-
-      const routeTagEl = document.getElementById("heroRouteTag");
-      if (routeTagEl) routeTagEl.style.display = hasRaceTitle ? "" : "none";
-
-      // Hide "BASE BUILDING" badge row and "No target race set" line when no race/goal is set
-      const routeSubEl = document.getElementById("heroRouteSubtitle");
-      if (routeSubEl && routeSubEl.parentElement) {
-        routeSubEl.parentElement.style.display = hasRaceTitle ? "" : "none";
-      }
-      const locDateEl = document.getElementById("heroLocationDate");
-      if (locDateEl) {
-        const isEmptyLoc = !p.Location_Date || p.Location_Date === "No target race set" || p.Location_Date === "Race details coming soon";
-        locDateEl.style.display = (isEmptyLoc && !hasRaceTitle) ? "none" : "";
-      }
-
-      const stampEl = document.getElementById("heroEntryStatusStamp");
-      const dotEl = document.getElementById("heroEntryDot");
-      if (stampEl) {
-        stampEl.style.display = hasCustomEntry ? "" : "none";
-        document.getElementById("heroEntryStatusText").textContent = entryText;
-        const lowEntry = entryText.toLowerCase();
-        if (lowEntry.includes("registered") || lowEntry.includes("confirmed")) {
-          stampEl.className = "inline-flex items-center gap-2 bg-[#00933C]/12 border-[1.5px] border-[#111111] text-[#111111] text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.08em] px-3 py-1 rounded-xs";
-          dotEl.style.backgroundColor = "#00933C";
-        } else {
-          stampEl.className = "inline-flex items-center gap-2 bg-[#FCCC0A]/25 border-[1.5px] border-[#111111] text-[#111111] text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[0.08em] px-3 py-1 rounded-xs";
-          dotEl.style.backgroundColor = "#FCCC0A";
-        }
-      }
-
-      const bibStampEl = document.getElementById("heroBibStamp");
-      if (bibStampEl) {
-        bibStampEl.style.display = hasBib ? "" : "none";
-        document.getElementById("heroBibText").textContent = `#${rawBib}`;
-      }
-
-      const kudosBadgeEl = document.getElementById("kudosCountBadge");
-      if (kudosBadgeEl) kudosBadgeEl.textContent = p.Kudos_Count ?? 0;
-
-      document.getElementById("metricGoalTime").textContent = p.Goal_Time || "TBD";
-      document.getElementById("metricGoalPace").textContent = p.Goal_Pace || "";
-      const logged = Number(p.Logged_Miles) || 0;
-      const target = Number(p.Target_Miles) || 0;
-      const pct = target > 0 ? Math.min(100, Math.round((logged / target) * 100)) : 0;
-      document.getElementById("metricMileage").innerHTML = target > 0
-        ? `${logged} <span class="text-xs font-semibold text-[#425466]">/ ${target} mi</span>`
-        : `${logged} <span class="text-xs font-semibold text-[#425466]">mi logged</span>`;
-      document.getElementById("metricMileageBar").style.width = `${pct}%`;
-      document.getElementById("metricLongestRun").textContent = p.Longest_Run || "0.0 mi";
-      document.getElementById("metricBento4Label").textContent = p.Bento4_Label || "Projected Finish";
-      document.getElementById("metricProjectedTime").textContent = p.Projected_Time || "On Track";
-      document.getElementById("metricProjectedSub").textContent = p.Projected_Sub || "";
-
-      document.getElementById("boardDateCaption").textContent = p.Board_Date_Label || "Race Day";
-      updateCountdownBoard(false);
-
-      const trainingContainer = document.getElementById("trainingLogContainer");
-      const runs = [...(bundle.training || [])].sort((a, b) => {
-        const diff = parseChronologicalDate(b.Date) - parseChronologicalDate(a.Date);
-        if (diff !== 0) return diff;
-        return (Number(b._id) || 0) - (Number(a._id) || 0);
-      });
-
-      if (!runs.length) {
-        trainingContainer.innerHTML = `<div class="p-5 text-xs text-[#425466]">No runs logged yet for ${escapeHTML(p.Runner_Name || "this runner")}. Click <strong>+ Log Run</strong> to add the first run.</div>`;
-      } else {
-        trainingContainer.innerHTML = runs.map((r) => {
-          const type = String(r.Workout_Type || "Easy Run");
-          const rawDist = String(r.Distance_Miles || "").trim();
-          const distDisplay = rawDist ? (/(mi|km)/i.test(rawDist) ? rawDist : `${rawDist} mi`) : "";
-          const rawPace = String(r.Avg_Pace || "").trim();
-          const paceDisplay = rawPace ? (/(\/mi|\/km|mi|km)/i.test(rawPace) ? rawPace : `${rawPace} /mi`) : "";
-          let badgeCode = "EZ";
-          let badgeColor = "#009B3A";
-          if (type.toLowerCase().includes("long")) { badgeCode = "LR"; badgeColor = "#F9461C"; }
-          else if (type.toLowerCase().includes("speed") || type.toLowerCase().includes("tempo")) { badgeCode = "SP"; badgeColor = "#00A1DE"; }
-          return `
-            <div class="px-5 py-3.5 flex items-start justify-between gap-4 hover:bg-[#F7F8F9]/60 transition-colors">
-              <div class="flex items-start gap-3">
-                <span class="route-bullet-sm text-white mt-0.5" style="background-color:${badgeColor};">${badgeCode}</span>
-                <div>
-                  <div class="text-sm font-black text-[#111111]">${escapeHTML(r.Workout_Title)}</div>
-                  <div class="text-xs text-[#425466] mt-0.5">
-                    <span class="font-bold text-[#111111]">${escapeHTML(r.Date)}</span> · ${escapeHTML(distDisplay)}
-                    ${paceDisplay ? ` · <span class="font-bold text-[#00933C]">${escapeHTML(paceDisplay)}</span>` : ""}
-                  </div>
-                  ${r.Notes ? `<div class="text-xs text-[#697386] mt-1">${escapeHTML(r.Notes)}</div>` : ""}
-                </div>
-              </div>
-              <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#425466] bg-[#F7F8F9] border border-[#111111]/15 px-2 py-0.5 rounded-xs shrink-0">
-                ${escapeHTML(type)}
-              </span>
-            </div>
-          `;
-        }).join("");
-      }
-
-      const racesBody = document.getElementById("racesTableBody");
-      const races = bundle.races || [];
-      if (!races.length) {
-        const loggerHref = `trackrun.html?runner=${encodeURIComponent(activeRunnerSlug)}`;
-        racesBody.innerHTML = `<tr><td colspan="4" class="py-5 px-4 text-xs text-[#425466]">Not signed up for a race yet? <button type="button" onclick="openOnboardingModal()" class="font-extrabold text-[#0039A6] hover:underline cursor-pointer">Set up profile</button> or <a href="${loggerHref}" class="font-extrabold text-[#0039A6] hover:underline">add a race anytime ›</a></td></tr>`;
-      } else {
-        racesBody.innerHTML = races.map((rc) => {
-          const b = getDistanceBulletStyle(rc.Distance);
           return `
             <tr class="hover:bg-[#F7F8F9]/60 transition-colors">
               <td class="py-3.5 px-4">
                 <div class="flex items-center gap-2.5">
-                  <span class="route-bullet-sm text-white" style="background-color:${b.bg};">${escapeHTML(b.label)}</span>
+                  <span class="route-bullet-sm text-white" style="background-color:${bullet.bg};">${escapeHTML(bullet.label)}</span>
                   <div>
-                    <div class="font-black text-[#111111]">${escapeHTML(rc.Event_Name)}</div>
-                    ${rc.Badge ? `<div class="text-[10px] font-extrabold uppercase tracking-wider text-[#0039A6]">${escapeHTML(rc.Badge)}</div>` : ""}
+                    <div class="font-black text-[#111111]">${escapeHTML(r.name)}</div>
+                    ${isPending ? `<div class="text-[10px] font-extrabold uppercase tracking-wider text-[#F9461C]">Request Pending</div>` : ""}
                   </div>
                 </div>
               </td>
-              <td class="py-3.5 px-4 font-bold text-[#111111] whitespace-nowrap">${escapeHTML(rc.Date)}</td>
-              <td class="py-3.5 px-4 font-mono-tabular font-bold text-[#111111] whitespace-nowrap">
-                ${escapeHTML(rc.Time_Value || "—")}
-                ${rc.Pace_Value ? `<span class="block text-[11px] font-normal text-[#425466]">${escapeHTML(rc.Pace_Value)}</span>` : ""}
+              <td class="py-3.5 px-4 text-xs font-semibold text-[#111111]">${escapeHTML(r.race)}</td>
+              <td class="py-3.5 px-4 font-mono-tabular font-extrabold text-[#111111] whitespace-nowrap">
+                ${isPending ? "—" : escapeHTML(formatCountdownShort(r.raceDateISO))}
+                <span class="block text-[10px] font-medium text-[#425466]">${escapeHTML(r.dateLabel)}</span>
               </td>
-              <td class="py-3.5 px-4">${getRaceStatusPill(rc.Race_Status || rc.Status)}</td>
+              <td class="py-3.5 px-4">${isPending ? getRaceStatusPill("Pending") : getRaceStatusPill(r.status)}</td>
+              <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                <div class="inline-flex items-center gap-1.5">
+                  <button type="button" onclick="sendFollowCheer('${escapeHTML(r.slug)}', '${escapeHTML(r.name)}')"
+                    ${isPending ? "disabled" : ""}
+                    class="bg-[#111111] hover:bg-[#EE352E] disabled:opacity-40 text-white text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1.5 rounded-xs transition-colors cursor-pointer">
+                    Cheer · ${totalCheers}
+                  </button>
+                  ${hasFundraisers && !isPending ? `
+                    <button type="button" onclick="openFundraiserModal('${escapeHTML(r.slug)}')"
+                      class="bg-[#FCCC0A] hover:bg-[#ffe047] text-[#111111] border border-[#111111] text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1.5 rounded-xs transition-colors cursor-pointer">
+                      Support (${r.fundraisers.length})
+                    </button>
+                  ` : ""}
+                </div>
+              </td>
             </tr>
+          `;
+        }).join("");
+      }
+
+      if (mobile) {
+        mobile.innerHTML = runners.map((r) => {
+          const bullet = getDistanceBulletStyle(r.distance);
+          const state = followMap[r.slug];
+          const isPending = state === "pending";
+          const totalCheers = cheerMap[r.slug] ?? r.kudos;
+          const hasFundraisers = r.fundraisers && r.fundraisers.length > 0;
+
+          return `
+            <div class="p-4 space-y-3 bg-white">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="route-bullet-sm text-white shrink-0" style="background-color:${bullet.bg};">${escapeHTML(bullet.label)}</span>
+                  <div class="min-w-0">
+                    <div class="text-sm font-black text-[#111111] truncate">${escapeHTML(r.name)}</div>
+                    <div class="text-xs font-semibold text-[#425466] truncate">${escapeHTML(r.race)}</div>
+                  </div>
+                </div>
+                <div class="shrink-0">${isPending ? getRaceStatusPill("Pending") : getRaceStatusPill(r.status)}</div>
+              </div>
+              <div class="flex items-center justify-between gap-2 bg-[#F7F8F9] rounded-md px-3 py-2 text-xs">
+                <span class="font-bold uppercase tracking-wider text-[10px] text-[#425466]">Departure</span>
+                <span class="font-mono-tabular font-extrabold text-[#111111]">
+                  ${isPending ? "—" : escapeHTML(formatCountdownShort(r.raceDateISO))}
+                  <span class="text-[#425466] font-medium">· ${escapeHTML(r.dateLabel)}</span>
+                </span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="sendFollowCheer('${escapeHTML(r.slug)}', '${escapeHTML(r.name)}')"
+                  ${isPending ? "disabled" : ""}
+                  class="flex-1 bg-[#111111] hover:bg-[#EE352E] disabled:opacity-40 text-white text-[11px] font-extrabold uppercase tracking-wider py-2.5 px-3 rounded-xs transition-colors cursor-pointer">
+                  Cheer · ${totalCheers}
+                </button>
+                ${hasFundraisers && !isPending ? `
+                  <button type="button" onclick="openFundraiserModal('${escapeHTML(r.slug)}')"
+                    class="flex-1 bg-[#FCCC0A] hover:bg-[#ffe047] text-[#111111] border border-[#111111] text-[11px] font-extrabold uppercase tracking-wider py-2.5 px-3 rounded-xs transition-colors cursor-pointer">
+                    Support (${r.fundraisers.length})
+                  </button>
+                ` : ""}
+              </div>
+            </div>
           `;
         }).join("");
       }
