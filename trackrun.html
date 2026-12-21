@@ -100,6 +100,10 @@
           class="inline-flex items-center justify-center w-full bg-[#111111] hover:bg-[#0039A6] text-white text-xs font-bold uppercase tracking-wider py-3 px-4 rounded-md no-underline transition-colors">
           Go to Sign In ›
         </a>
+        <button type="button" onclick="enterPreviewDemoMode()"
+          class="inline-flex items-center justify-center w-full bg-white hover:bg-[#F7F8F9] text-[#425466] border border-[#111111]/20 text-[11px] font-bold uppercase tracking-wider py-2.5 px-4 rounded-md cursor-pointer transition-colors">
+          Preview Demo Mode (Offline)
+        </button>
       </div>
     </section>
 
@@ -120,10 +124,6 @@
             <h1 id="runnerHeading" class="text-xl sm:text-2xl font-black text-[#111111]">Log Progress</h1>
             <p id="runnerSubtitle" class="text-xs text-[#425466]">Add workouts, update races, or adjust your target build.</p>
           </div>
-          <span class="inline-flex items-center gap-1.5 bg-[#00933C]/12 border-[1.5px] border-[#111111] text-[#111111] text-[10px] font-extrabold uppercase tracking-[0.08em] px-2.5 py-1 rounded-xs">
-            <span class="w-1.5 h-1.5 rounded-full bg-[#00933C]"></span>
-            <span>Active Session · Unlocked</span>
-          </span>
         </div>
       </section>
 
@@ -135,11 +135,11 @@
         </button>
         <button type="button" onclick="switchLoggerTab('race')" id="tabBtnRace"
           class="bg-white border-[1.5px] border-[#111111] text-[#111111] text-xs font-extrabold uppercase tracking-wider px-4 py-2.5 rounded-md cursor-pointer">
-          Races &amp; Status
+          Races &amp; Goals
         </button>
-        <button type="button" onclick="switchLoggerTab('goal')" id="tabBtnGoal"
+        <button type="button" onclick="switchLoggerTab('fundraising')" id="tabBtnFundraising"
           class="bg-white border-[1.5px] border-[#111111] text-[#111111] text-xs font-extrabold uppercase tracking-wider px-4 py-2.5 rounded-md cursor-pointer">
-          Goal &amp; Bib
+          Fundraising Links
         </button>
       </div>
 
@@ -205,16 +205,21 @@
           </form>
 
           <div class="border-t border-[#111111]/12 pt-4">
-            <h2 class="text-xs font-extrabold uppercase tracking-[0.12em] text-[#425466] mb-3">Logged Workouts</h2>
+            <h2 class="text-xs font-extrabold uppercase tracking-[0.12em] text-[#425466] mb-3">Recent Workouts</h2>
             <div id="workoutsList" class="divide-y divide-[#111111]/10"></div>
           </div>
         </div>
       </section>
 
-      <!-- TAB 2: RACES & STATUS -->
+      <!-- TAB 2: RACES & GOALS -->
       <section id="panelRace" class="hidden station-card">
-        <div class="p-5 space-y-5">
+        <div class="p-5 space-y-6">
           <form onsubmit="submitRace(event)" class="space-y-4">
+            <div class="space-y-1">
+              <div class="text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#0039A6]">Race Schedule</div>
+              <p class="text-xs text-[#425466]">Add upcoming or past races along with your bib number. You can always add or update a bib later.</p>
+            </div>
+
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
                 <label for="raceEventName" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Event Name</label>
@@ -228,7 +233,7 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
               <div>
                 <label for="raceDistance" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Distance</label>
                 <select id="raceDistance"
@@ -255,6 +260,11 @@
                   <option value="Completed">Completed</option>
                 </select>
               </div>
+              <div>
+                <label for="raceBib" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Bib # (optional)</label>
+                <input type="text" id="raceBib" placeholder="e.g. 4281"
+                  class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2 text-sm font-bold tabular-nums focus:outline-none focus:border-[#111111]" />
+              </div>
             </div>
 
             <button type="submit"
@@ -267,43 +277,82 @@
             <h2 class="text-xs font-extrabold uppercase tracking-[0.12em] text-[#425466] mb-3">Your Race Schedule</h2>
             <div id="racesList" class="divide-y divide-[#111111]/10"></div>
           </div>
+
+          <div class="border-t-2 border-[#111111]/12 pt-5">
+            <form onsubmit="submitGoalUpdate(event)" class="space-y-4">
+              <div class="space-y-1">
+                <div class="text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#0039A6]">General Training Goal</div>
+                <p class="text-xs text-[#425466]">No upcoming race yet? Set a build mileage target, focus status, or goal time here.</p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                <div>
+                  <label for="goalTargetMiles" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Build Target (mi)</label>
+                  <input type="number" id="goalTargetMiles" placeholder="0"
+                    class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2 text-sm font-bold tabular-nums focus:outline-none focus:border-[#111111]" />
+                </div>
+                <div>
+                  <label for="goalEntryStatus" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Focus / Status</label>
+                  <input type="text" id="goalEntryStatus" placeholder="e.g. Base Building"
+                    class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2 text-sm font-medium focus:outline-none focus:border-[#111111]" />
+                </div>
+                <div>
+                  <label for="goalTimeInput" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Goal Time</label>
+                  <input type="text" id="goalTimeInput" placeholder="e.g. 3:59:59 or —"
+                    class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2 text-sm font-medium tabular-nums focus:outline-none focus:border-[#111111]" />
+                </div>
+              </div>
+
+              <button type="submit"
+                class="w-full bg-[#111111] hover:bg-[#00933C] text-white text-xs font-bold uppercase tracking-wider py-3 rounded-md transition-colors cursor-pointer">
+                Save Goal ›
+              </button>
+            </form>
+          </div>
         </div>
       </section>
 
-      <!-- TAB 3: GOAL & BIB -->
-      <section id="panelGoal" class="hidden station-card">
-        <form onsubmit="submitGoalUpdate(event)" class="p-5 space-y-4">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <div>
-              <label for="goalBib" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Bib Number</label>
-              <input type="text" id="goalBib" placeholder="TBD"
-                class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2 text-sm font-bold tabular-nums focus:outline-none focus:border-[#111111]" />
+      <!-- TAB 3: FUNDRAISING / FOUNDATION URLS -->
+      <section id="panelFundraising" class="hidden station-card">
+        <div class="p-5 space-y-5">
+          <form onsubmit="submitFundraiser(event)" class="space-y-4">
+            <div class="space-y-1">
+              <div class="text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#0039A6]">Community Support</div>
+              <p class="text-xs text-[#425466]">
+                Add one or more foundation or fundraising pages. Supporters following you can launch these directly from the Follow Board.
+              </p>
             </div>
-            <div>
-              <label for="goalTargetMiles" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Build Target (mi)</label>
-              <input type="number" id="goalTargetMiles" placeholder="0"
-                class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2 text-sm font-bold tabular-nums focus:outline-none focus:border-[#111111]" />
-            </div>
-          </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label for="fundTitle" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Fundraiser Title</label>
+                <input type="text" id="fundTitle" required placeholder="e.g. Chicago Marathon Charity Team"
+                  class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2 text-sm font-medium focus:outline-none focus:border-[#111111]" />
+              </div>
+              <div>
+                <label for="fundOrg" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Foundation / Charity</label>
+                <input type="text" id="fundOrg" required placeholder="e.g. American Cancer Society"
+                  class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2 text-sm font-medium focus:outline-none focus:border-[#111111]" />
+              </div>
+            </div>
+
             <div>
-              <label for="goalEntryStatus" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Entry Status</label>
-              <input type="text" id="goalEntryStatus" placeholder="e.g. Base Building or Registered"
+              <label for="fundUrl" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Fundraising Page URL</label>
+              <input type="url" id="fundUrl" required placeholder="https://..."
                 class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2 text-sm font-medium focus:outline-none focus:border-[#111111]" />
             </div>
-            <div>
-              <label for="goalTimeInput" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Goal Time</label>
-              <input type="text" id="goalTimeInput" placeholder="e.g. 3:59:59 or —"
-                class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2 text-sm font-medium tabular-nums focus:outline-none focus:border-[#111111]" />
-            </div>
-          </div>
 
-          <button type="submit"
-            class="w-full bg-[#111111] hover:bg-[#00933C] text-white text-xs font-bold uppercase tracking-wider py-3 rounded-md transition-colors cursor-pointer">
-            Save Goal &amp; Bib ›
-          </button>
-        </form>
+            <button type="submit"
+              class="w-full bg-[#111111] hover:bg-[#00933C] text-white text-xs font-bold uppercase tracking-wider py-3 rounded-md transition-colors cursor-pointer">
+              + Add Fundraising Link ›
+            </button>
+          </form>
+
+          <div class="border-t border-[#111111]/12 pt-4">
+            <h2 class="text-xs font-extrabold uppercase tracking-[0.12em] text-[#425466] mb-3">Your Fundraising Pages</h2>
+            <div id="fundraisersList" class="divide-y divide-[#111111]/10"></div>
+          </div>
+        </div>
       </section>
 
     </div>
@@ -322,6 +371,29 @@
     let activeProfile = null;
     let workoutsCache = [];
     let racesCache = [];
+    let fundraisersCache = [];
+    let isPreviewDemo = false;
+
+    function enterPreviewDemoMode() {
+      isPreviewDemo = true;
+      activeSlug = "demo";
+      document.getElementById("authRequiredCard").classList.add("hidden");
+      document.getElementById("loggerWorkspace").classList.remove("hidden");
+      document.getElementById("runnerStatusTag").textContent = "Preview Demo Mode · Offline";
+      document.getElementById("runnerHeading").textContent = "Log Progress — Demo Runner";
+      document.getElementById("runnerSubtitle").textContent = "Test all 3 tabs locally without signing in.";
+      workoutsCache = [
+        { id: 1, run_date: "Dec 21", workout_title: "Morning Loop around Pond", distance_miles: "3.4 mi", avg_pace: "8:55 /mi", workout_type: "Easy Run", notes: "Felt smooth." }
+      ];
+      racesCache = [
+        { id: 1, event_name: "Spring 10K", race_date: "Apr 12, 2027", distance: "6.2 mi", race_status: "Registered", status: "UPCOMING" }
+      ];
+      fundraisersCache = getCustomFundraisersMap()[activeSlug] || [];
+      renderWorkoutsList();
+      renderRacesList();
+      renderFundraisersList();
+      showToast("Preview Demo Mode unlocked");
+    }
 
     function escapeHTML(str) {
       return String(str || "")
@@ -346,7 +418,7 @@
     }
 
     function switchLoggerTab(tab) {
-      ["run", "race", "goal"].forEach((t) => {
+      ["run", "race", "fundraising"].forEach((t) => {
         document.getElementById(`panel${t.charAt(0).toUpperCase() + t.slice(1)}`).classList.toggle("hidden", t !== tab);
         const btn = document.getElementById(`tabBtn${t.charAt(0).toUpperCase() + t.slice(1)}`);
         btn.className = t === tab
@@ -355,17 +427,110 @@
       });
     }
 
+    function getCustomFundraisersMap() {
+      try {
+        return JSON.parse(localStorage.getItem("ts_fundraisers_v1") || "{}");
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveCustomFundraisersMap(map) {
+      try { localStorage.setItem("ts_fundraisers_v1", JSON.stringify(map)); } catch (e) {}
+    }
+
+    function renderFundraisersList() {
+      const container = document.getElementById("fundraisersList");
+      if (!container) return;
+      if (!fundraisersCache.length) {
+        container.innerHTML = `<div class="py-4 text-xs text-[#425466]">No fundraising links added yet. Add a foundation or charity URL above.</div>`;
+        return;
+      }
+      container.innerHTML = fundraisersCache.map((f, idx) => `
+        <div class="py-3 flex flex-wrap items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-sm font-black text-[#111111]">${escapeHTML(f.title)}</div>
+            <div class="text-xs text-[#425466]">${escapeHTML(f.org)}</div>
+            <a href="${escapeHTML(f.url)}" target="_blank" rel="noopener noreferrer"
+              class="text-[11px] font-semibold text-[#0039A6] hover:underline break-all">${escapeHTML(f.url)}</a>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <a href="${escapeHTML(f.url)}" target="_blank" rel="noopener noreferrer"
+              class="bg-[#FCCC0A] hover:bg-[#ffe047] text-[#111111] border border-[#111111] text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1.5 rounded-xs no-underline">
+              Open ›
+            </a>
+            <button type="button" onclick="deleteFundraiser(${f.id ? f.id : "null"}, ${idx})"
+              class="text-[11px] font-bold text-[#EE352E] hover:underline cursor-pointer">Delete</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function submitFundraiser(e) {
+      e.preventDefault();
+      if (!activeSlug) return;
+      const title = document.getElementById("fundTitle").value.trim();
+      const org = document.getElementById("fundOrg").value.trim();
+      const url = document.getElementById("fundUrl").value.trim();
+      if (!title || !org || !url) return;
+
+      if (!isPreviewDemo && sb) {
+        const { error } = await sb.from("fundraisers").insert({
+          runner_slug: activeSlug,
+          title,
+          org,
+          url
+        });
+        if (error) {
+          showToast("Error saving fundraising link");
+          return;
+        }
+        await loadLoggerData();
+      } else {
+        const map = getCustomFundraisersMap();
+        if (!Array.isArray(map[activeSlug])) map[activeSlug] = [];
+        map[activeSlug].push({ title, org, url });
+        saveCustomFundraisersMap(map);
+        fundraisersCache = map[activeSlug];
+        renderFundraisersList();
+      }
+
+      document.getElementById("fundTitle").value = "";
+      document.getElementById("fundOrg").value = "";
+      document.getElementById("fundUrl").value = "";
+      showToast("Fundraising link saved!");
+    }
+
+    async function deleteFundraiser(id, idx) {
+      if (!activeSlug) return;
+      if (!isPreviewDemo && sb && id) {
+        await sb.from("fundraisers").delete().eq("id", id);
+        await loadLoggerData();
+      } else {
+        const map = getCustomFundraisersMap();
+        if (Array.isArray(map[activeSlug])) {
+          map[activeSlug].splice(idx, 1);
+          saveCustomFundraisersMap(map);
+          fundraisersCache = map[activeSlug];
+        }
+        renderFundraisersList();
+      }
+      showToast("Fundraising link removed");
+    }
+
     async function loadLoggerData() {
       if (!sb || !activeSlug) return;
-      const [{ data: prof }, { data: wRows }, { data: rRows }] = await Promise.all([
+      const [{ data: prof }, { data: wRows }, { data: rRows }, { data: fRows }] = await Promise.all([
         sb.from("profiles").select("*").eq("runner_slug", activeSlug).maybeSingle(),
         sb.from("workouts").select("*").eq("runner_slug", activeSlug).order("id", { ascending: false }),
-        sb.from("races").select("*").eq("runner_slug", activeSlug).order("id", { ascending: true })
+        sb.from("races").select("*").eq("runner_slug", activeSlug).order("id", { ascending: true }),
+        sb.from("fundraisers").select("*").eq("runner_slug", activeSlug).order("id", { ascending: true })
       ]);
 
       activeProfile = prof || null;
       workoutsCache = wRows || [];
       racesCache = rRows || [];
+      fundraisersCache = fRows || [];
 
       const backHref = `index.html?runner=${encodeURIComponent(activeSlug)}`;
       document.getElementById("backToHubLink").href = backHref;
@@ -375,17 +540,91 @@
         document.getElementById("runnerStatusTag").textContent = `${activeProfile.runner_name || "Runner"} · ${activeProfile.route_badge || "Base Building"}`;
         document.getElementById("runnerHeading").textContent = `Log Progress — ${activeProfile.runner_name || "Runner"}`;
         document.getElementById("runnerSubtitle").textContent = activeProfile.race_title || "No target race set yet.";
-        document.getElementById("goalBib").value = activeProfile.bib_number || "TBD";
         document.getElementById("goalTargetMiles").value = activeProfile.target_miles ?? 0;
         document.getElementById("goalEntryStatus").value = activeProfile.entry_status || "";
         document.getElementById("goalTimeInput").value = activeProfile.goal_time || "";
-      } else {
-        document.getElementById("runnerStatusTag").textContent = "Blank Slate · Ready";
-        document.getElementById("runnerSubtitle").textContent = "Log your first run to get started.";
       }
 
       renderWorkoutsList();
       renderRacesList();
+      renderFundraisersList();
+    }
+
+    function getRaceBibsMap() {
+      try {
+        return JSON.parse(localStorage.getItem("ts_race_bibs_v1") || "{}");
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveRaceBib(raceId, bibValue) {
+      const map = getRaceBibsMap();
+      if (bibValue) map[String(raceId)] = bibValue;
+      else delete map[String(raceId)];
+      try { localStorage.setItem("ts_race_bibs_v1", JSON.stringify(map)); } catch (e) {}
+    }
+
+    function promptUpdateRaceBib(raceId) {
+      const bibs = getRaceBibsMap();
+      const current = bibs[String(raceId)] || "";
+      const row = document.getElementById(`raceBibEdit_${raceId}`);
+      if (!row) return;
+      row.classList.toggle("hidden");
+      const input = document.getElementById(`raceBibInput_${raceId}`);
+      if (input) {
+        input.value = current;
+        input.focus();
+      }
+    }
+
+    async function applyRaceBib(raceId) {
+      const input = document.getElementById(`raceBibInput_${raceId}`);
+      if (!input) return;
+      const val = input.value.trim();
+      saveRaceBib(raceId, val);
+      if (sb && activeSlug && val && !isPreviewDemo) {
+        await sb.from("profiles").update({ bib_number: val }).eq("runner_slug", activeSlug);
+      }
+      renderRacesList();
+      showToast(val ? `Bib #${val} saved!` : "Bib cleared");
+    }
+
+    function renderRacesList() {
+      const container = document.getElementById("racesList");
+      if (!racesCache.length) {
+        container.innerHTML = `<div class="py-4 text-xs text-[#425466]">No races added yet. Use the form above whenever you sign up for one.</div>`;
+        return;
+      }
+      const bibs = getRaceBibsMap();
+      container.innerHTML = racesCache.map((r) => {
+        const bib = bibs[String(r.id)] || "";
+        return `
+        <div class="py-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="text-sm font-black text-[#111111]">${escapeHTML(r.event_name)}</div>
+                ${bib ? `<span class="text-[10px] font-extrabold uppercase tracking-wider bg-[#111111] text-white px-2 py-0.5 rounded-xs tabular-nums">BIB #${escapeHTML(bib)}</span>` : ""}
+              </div>
+              <div class="text-xs text-[#425466]">${escapeHTML(r.race_date)} · ${escapeHTML(r.distance)} · ${escapeHTML(r.race_status || r.status)}</div>
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
+              <button type="button" onclick="promptUpdateRaceBib(${r.id})"
+                class="text-[11px] font-bold text-[#0039A6] hover:underline cursor-pointer">${bib ? "Edit Bib" : "+ Bib"}</button>
+              <button type="button" onclick="deleteRace(${r.id})"
+                class="text-[11px] font-bold text-[#EE352E] hover:underline cursor-pointer">Delete</button>
+            </div>
+          </div>
+          <div id="raceBibEdit_${r.id}" class="hidden flex items-center gap-2 max-w-[260px]">
+            <input type="text" id="raceBibInput_${r.id}" placeholder="Enter bib #"
+              class="flex-1 bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-2.5 py-1.5 text-xs font-bold tabular-nums focus:outline-none focus:border-[#111111]" />
+            <button type="button" onclick="applyRaceBib(${r.id})"
+              class="bg-[#111111] hover:bg-[#00933C] text-white text-[10px] font-extrabold uppercase tracking-wider px-3 py-1.5 rounded-xs cursor-pointer">Save</button>
+          </div>
+        </div>
+      `;
+      }).join("");
     }
 
     function renderWorkoutsList() {
@@ -406,26 +645,8 @@
       `).join("");
     }
 
-    function renderRacesList() {
-      const container = document.getElementById("racesList");
-      if (!racesCache.length) {
-        container.innerHTML = `<div class="py-4 text-xs text-[#425466]">No races added yet. Use the form above whenever you sign up for one.</div>`;
-        return;
-      }
-      container.innerHTML = racesCache.map((r) => `
-        <div class="py-3 flex items-center justify-between gap-3">
-          <div>
-            <div class="text-sm font-black text-[#111111]">${escapeHTML(r.event_name)}</div>
-            <div class="text-xs text-[#425466]">${escapeHTML(r.race_date)} · ${escapeHTML(r.distance)} · ${escapeHTML(r.race_status || r.status)}</div>
-          </div>
-          <button type="button" onclick="deleteRace(${r.id})"
-            class="text-[11px] font-bold text-[#EE352E] hover:underline cursor-pointer">Delete</button>
-        </div>
-      `).join("");
-    }
-
     async function recalcProfileTotals() {
-      if (!sb || !activeSlug) return;
+      if (!sb || !activeSlug || isPreviewDemo) return;
       let total = 0;
       let longest = 0;
       workoutsCache.forEach((w) => {
@@ -441,7 +662,7 @@
 
     async function submitWorkout(e) {
       e.preventDefault();
-      if (!sb || !activeSlug) return;
+      if (!sb || !activeSlug || isPreviewDemo) return;
       const distNum = parseFloat(document.getElementById("runDistance").value) || 0;
       const unit = (document.getElementById("runUnit") && document.getElementById("runUnit").value) || "mi";
       const rawPace = document.getElementById("runPace").value.trim();
@@ -474,7 +695,7 @@
     }
 
     async function deleteWorkout(id) {
-      if (!sb) return;
+      if (!sb || isPreviewDemo) return;
       await sb.from("workouts").delete().eq("id", id);
       await loadLoggerData();
       await recalcProfileTotals();
@@ -483,8 +704,9 @@
 
     async function submitRace(e) {
       e.preventDefault();
-      if (!sb || !activeSlug) return;
+      if (!sb || !activeSlug || isPreviewDemo) return;
       const status = document.getElementById("raceStatus").value;
+      const bibVal = (document.getElementById("raceBib") && document.getElementById("raceBib").value.trim()) || "";
       const payload = {
         runner_slug: activeSlug,
         status: status === "Completed" ? "COMPLETED" : "UPCOMING",
@@ -496,41 +718,46 @@
         race_status: status
       };
 
-      const { error } = await sb.from("races").insert(payload);
+      const { data: inserted, error } = await sb.from("races").insert(payload).select().maybeSingle();
       if (error) {
         showToast("Error adding race");
         return;
       }
+      if (bibVal) {
+        if (inserted && inserted.id) saveRaceBib(inserted.id, bibVal);
+        await sb.from("profiles").update({ bib_number: bibVal }).eq("runner_slug", activeSlug);
+      }
       document.getElementById("raceEventName").value = "";
       document.getElementById("raceDate").value = "";
       document.getElementById("raceTimeVal").value = "";
+      if (document.getElementById("raceBib")) document.getElementById("raceBib").value = "";
       await loadLoggerData();
       showToast("Race added!");
     }
 
     async function deleteRace(id) {
-      if (!sb) return;
+      if (!sb || isPreviewDemo) return;
       await sb.from("races").delete().eq("id", id);
+      saveRaceBib(id, "");
       await loadLoggerData();
       showToast("Race removed");
     }
 
     async function submitGoalUpdate(e) {
       e.preventDefault();
-      if (!sb || !activeSlug) return;
+      if (!sb || !activeSlug || isPreviewDemo) return;
       const { error } = await sb.from("profiles").update({
-        bib_number: document.getElementById("goalBib").value.trim() || "TBD",
         target_miles: parseFloat(document.getElementById("goalTargetMiles").value) || 0,
         entry_status: document.getElementById("goalEntryStatus").value.trim() || "Base Building",
         goal_time: document.getElementById("goalTimeInput").value.trim() || "—"
       }).eq("runner_slug", activeSlug);
 
       if (error) {
-        showToast("Error updating profile");
+        showToast("Error updating goal");
         return;
       }
       await loadLoggerData();
-      showToast("Goal & Bib saved!");
+      showToast("Goal saved!");
     }
 
     window.addEventListener("DOMContentLoaded", async () => {
