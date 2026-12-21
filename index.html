@@ -265,6 +265,7 @@
 
           <nav class="flex items-center gap-4 sm:gap-6">
             <a href="#telemetry" class="hidden md:inline text-[11px] font-extrabold uppercase tracking-[0.1em] text-white/80 hover:text-white no-underline">Dashboard</a>
+            <a href="#following" class="hidden md:inline text-[11px] font-extrabold uppercase tracking-[0.1em] text-white/80 hover:text-white no-underline">Following</a>
             <a href="#schedule" class="hidden md:inline text-[11px] font-extrabold uppercase tracking-[0.1em] text-white/80 hover:text-white no-underline">Schedule</a>
             <a href="#checkpoints" class="hidden md:inline text-[11px] font-extrabold uppercase tracking-[0.1em] text-white/80 hover:text-white no-underline">Checkpoints</a>
             <a href="#crew" class="hidden md:inline text-[11px] font-extrabold uppercase tracking-[0.1em] text-white/80 hover:text-white no-underline">Crew</a>
@@ -425,11 +426,43 @@
           </div>
           <a id="cardAddWorkoutLink" href="trackrun.html"
             class="station-arrow-btn bg-[#111111] hover:bg-[#0039A6] text-white text-[11px] font-bold uppercase tracking-wider px-3.5 py-2 rounded-xs transition-colors inline-flex items-center gap-1.5 no-underline">
-            <span>+ Log Workout</span>
+            <span>+ Log Run</span>
             <span class="arrow-icon text-[#FCCC0A]">›</span>
           </a>
         </div>
         <div id="trainingLogContainer" class="divide-y divide-[#111111]/10"></div>
+      </section>
+
+      <!-- 2.5. ARRIVAL / DEPARTURE FOLLOW BOARD (Friends, Family & Fundraising) -->
+      <section id="following" class="station-card">
+        <div class="bg-[#111111] text-white px-5 py-4 border-b border-white/10">
+          <div class="h-[2px] bg-white w-full mb-3"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#FCCC0A]">Live Connections</div>
+              <h2 class="text-base sm:text-lg font-black tracking-tight text-white">Arrival / Departure Follow Board</h2>
+            </div>
+            <button type="button" onclick="openFindRunnersModal()"
+              class="station-arrow-btn bg-[#FCCC0A] hover:bg-[#ffe047] text-[#111111] text-[11px] font-black uppercase tracking-wider px-3.5 py-2 rounded-xs transition-colors inline-flex items-center gap-1.5 cursor-pointer">
+              <span>+ Find Runners</span>
+              <span class="arrow-icon">›</span>
+            </button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-[#F7F8F9] border-b border-[#111111]/15 text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#425466]">
+                <th class="py-3 px-4">Line / Runner</th>
+                <th class="py-3 px-4">Next Race</th>
+                <th class="py-3 px-4">Departure</th>
+                <th class="py-3 px-4">Status</th>
+                <th class="py-3 px-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="followBoardBody" class="divide-y divide-[#111111]/10 text-xs sm:text-sm"></tbody>
+          </table>
+        </div>
       </section>
 
       <!-- 3. 2026–2027 RACE TIMETABLE & BENCHMARKS -->
@@ -715,6 +748,47 @@
     </div>
   </div>
 
+  <!-- MODAL 4: FIND RUNNERS & REQUEST TO FOLLOW -->
+  <div id="findRunnersModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="w-full max-w-[460px] station-card">
+      <div class="bg-[#111111] text-white px-5 py-3.5 flex items-center justify-between">
+        <span class="text-xs font-extrabold uppercase tracking-[0.12em]">Find Runners &amp; Request Updates</span>
+        <button type="button" onclick="closeFindRunnersModal()"
+          class="text-white/70 hover:text-white font-bold text-sm cursor-pointer">✕</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div>
+          <label for="runnerSearchInput" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1.5">
+            Search by Name or Race
+          </label>
+          <input type="text" id="runnerSearchInput" oninput="renderRunnerSearchResults()"
+            placeholder="e.g. Amanda, Joy, Chicago, Disney..."
+            class="w-full bg-[#F7F8F9] border-2 border-[#111111]/20 rounded-md px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:bg-white focus:border-[#111111]" />
+        </div>
+        <div id="runnerSearchResults" class="divide-y divide-[#111111]/10 max-h-[300px] overflow-y-auto border border-[#111111]/12 rounded-md"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: SUPPORT / MULTI-FUNDRAISER LINKS -->
+  <div id="fundraiserModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="w-full max-w-[460px] station-card">
+      <div class="bg-[#111111] text-white px-5 py-3.5 flex items-center justify-between">
+        <span class="text-xs font-extrabold uppercase tracking-[0.12em]">Support a Fundraiser</span>
+        <button type="button" onclick="closeFundraiserModal()"
+          class="text-white/70 hover:text-white font-bold text-sm cursor-pointer">✕</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="space-y-1">
+          <div id="fundraiserRunnerTag" class="text-[11px] font-extrabold uppercase tracking-wider text-[#0039A6]">Runner</div>
+          <h3 class="text-lg font-black text-[#111111]">Active Fundraising Pages</h3>
+          <p class="text-xs text-[#425466]">Each button opens the runner's official fundraising page in a new window.</p>
+        </div>
+        <div id="fundraiserLinksList" class="space-y-2.5"></div>
+      </div>
+    </div>
+  </div>
+
   <div id="toastBanner"
     class="hidden fixed bottom-5 right-5 z-50 bg-[#111111] text-white border-2 border-[#FCCC0A] text-xs font-extrabold uppercase tracking-wider px-4 py-3 rounded-xs shadow-lg">
   </div>
@@ -756,14 +830,14 @@
           Is_First_Race: false
         },
         training: [
-          { Date: "Nov 29", Workout_Title: "Sunday Lakefront Long Run", Distance_Miles: "12.0 mi", Avg_Pace: "9:18 /mi", Workout_Type: "Long Run", Notes: "Steady negative split along the water." },
-          { Date: "Nov 26", Workout_Title: "Prospect Park Tempo Loops", Distance_Miles: "7.5 mi", Avg_Pace: "8:42 /mi", Workout_Type: "Speedwork", Notes: "2x2 mi at half-marathon effort." },
-          { Date: "Nov 24", Workout_Title: "Hudson River Easy Shakeout", Distance_Miles: "6.0 mi", Avg_Pace: "9:35 /mi", Workout_Type: "Easy Run", Notes: "Conversational aerobic miles." },
-          { Date: "Nov 21", Workout_Title: "Central Park Loop", Distance_Miles: "10.0 mi", Avg_Pace: "9:22 /mi", Workout_Type: "Long Run", Notes: "Rolled Harlem Hill comfortably." }
+          { _id: 1, Date: "Nov 29", Workout_Title: "Sunday Lakefront Long Run", Distance_Miles: "12.0 mi", Avg_Pace: "9:18 /mi", Workout_Type: "Long Run", Notes: "Steady negative split along the water." },
+          { _id: 2, Date: "Nov 26", Workout_Title: "Prospect Park Tempo Loops", Distance_Miles: "7.5 mi", Avg_Pace: "8:42 /mi", Workout_Type: "Speedwork", Notes: "2x2 mi at half-marathon effort." },
+          { _id: 3, Date: "Nov 24", Workout_Title: "Hudson River Easy Shakeout", Distance_Miles: "6.0 mi", Avg_Pace: "9:35 /mi", Workout_Type: "Easy Run", Notes: "Conversational aerobic miles." },
+          { _id: 4, Date: "Nov 21", Workout_Title: "Central Park Loop", Distance_Miles: "10.0 mi", Avg_Pace: "9:22 /mi", Workout_Type: "Long Run", Notes: "Rolled Harlem Hill comfortably." }
         ],
         races: [
-          { Status: "UPCOMING", Event_Name: "Bank of America Chicago Marathon (Goal Race)", Date: "Oct 10, 2027", Distance: "26.2 mi", Time_Value: "3:59:59 (Goal)", Pace_Value: "9:09 /mi", Race_Status: "Waiting for Lottery" },
-          { Status: "UPCOMING", Event_Name: "United Airlines NYC Half", Date: "Mar 21, 2027", Distance: "13.1 mi", Time_Value: "1:52:00 (Target)", Pace_Value: "8:33 /mi", Race_Status: "Registered" },
+          { Status: "UPCOMING", Event_Name: "Bank of America Chicago Marathon (Goal Race)", Date: "Oct 10, 2027", Distance: "26.2 mi", Time_Value: "3:59:59 (Goal)", Pace_Value: "9:09 /mi", Race_Status: "Waiting for Lottery", Badge: "" },
+          { Status: "UPCOMING", Event_Name: "United Airlines NYC Half", Date: "Mar 21, 2027", Distance: "13.1 mi", Time_Value: "1:52:00 (Target)", Pace_Value: "8:33 /mi", Race_Status: "Registered", Badge: "" },
           { Status: "COMPLETED", Event_Name: "TCS New York City Marathon", Date: "Nov 1, 2026", Distance: "26.2 mi", Time_Value: "4:30:15", Pace_Value: "10:18 /mi", Race_Status: "Completed", Badge: "First Marathon" }
         ]
       },
@@ -793,7 +867,7 @@
         },
         training: [],
         races: [
-          { Status: "UPCOMING", Event_Name: "runDisney Springtime Surprise 10K (First Race)", Date: "Apr 10, 2027", Distance: "6.2 mi", Time_Value: "Finish Strong", Pace_Value: "", Race_Status: "Registered" }
+          { Status: "UPCOMING", Event_Name: "runDisney Springtime Surprise 10K (First Race)", Date: "Apr 10, 2027", Distance: "6.2 mi", Time_Value: "Finish Strong", Pace_Value: "", Race_Status: "Registered", Badge: "" }
         ]
       },
       david: {
@@ -822,10 +896,239 @@
         },
         training: [],
         races: [
-          { Status: "UPCOMING", Event_Name: "RBC Brooklyn Half (Goal Race)", Date: "May 15, 2027", Distance: "13.1 mi", Time_Value: "1:45:00 (Goal)", Pace_Value: "8:01 /mi", Race_Status: "Registered" }
+          { Status: "UPCOMING", Event_Name: "RBC Brooklyn Half (Goal Race)", Date: "May 15, 2027", Distance: "13.1 mi", Time_Value: "1:45:00 (Goal)", Pace_Value: "8:01 /mi", Race_Status: "Registered", Badge: "" }
         ]
       }
     };
+
+    // Demo/local fundraising directory & follow state (ready to wire to Supabase tables next)
+    const RUNNER_FUNDRAISERS = {
+      amanda: [
+        { title: "Bank of America Chicago Marathon — Charity Team", org: "American Cancer Society", url: "https://www.chicagomarathon.com/" },
+        { title: "Team for Kids — NYC Half Fundraiser", org: "New York Road Runners", url: "https://www.nyrr.org/teamforkids" }
+      ],
+      joy: [
+        { title: "runDisney Springtime Surprise Charity Page", org: "Children's Miracle Network", url: "https://www.rundisney.com/" }
+      ],
+      david: []
+    };
+
+    function getFollowStateMap() {
+      try {
+        const raw = localStorage.getItem("ts_follow_state_v1");
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { amanda: "following", joy: "following" };
+    }
+
+    function saveFollowStateMap(map) {
+      try { localStorage.setItem("ts_follow_state_v1", JSON.stringify(map)); } catch (e) {}
+    }
+
+    function getCheerCountsMap() {
+      try {
+        return JSON.parse(localStorage.getItem("ts_cheer_counts_v1") || "{}");
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveCheerCountsMap(map) {
+      try { localStorage.setItem("ts_cheer_counts_v1", JSON.stringify(map)); } catch (e) {}
+    }
+
+    function getDirectoryRunners() {
+      const map = { ...RUNNER_PRESETS };
+      const custom = getCustomRunnersMap();
+      Object.keys(custom).forEach((slug) => {
+        if (!map[slug]) map[slug] = custom[slug];
+      });
+      return Object.keys(map).map((slug) => {
+        const p = (map[slug] && map[slug].profile) || {};
+        return {
+          slug,
+          name: p.Runner_Name || slug,
+          distance: p.Distance_Line || "RUN",
+          race: p.Race_Title || "Base Building",
+          dateLabel: p.Board_Date_Label || "TBD",
+          raceDateISO: p.Race_Date_ISO || "",
+          status: p.Entry_Status || "Building",
+          kudos: Number(p.Kudos_Count) || 0,
+          fundraisers: RUNNER_FUNDRAISERS[slug] || []
+        };
+      });
+    }
+
+    function formatCountdownShort(iso) {
+      if (!iso) return "TBD";
+      const targetMs = Date.parse(iso);
+      if (isNaN(targetMs)) return "TBD";
+      const days = Math.max(0, Math.floor((targetMs - Date.now()) / (1000 * 60 * 60 * 24)));
+      return `T-${String(days).padStart(3, "0")}D`;
+    }
+
+    function renderFollowBoard() {
+      const body = document.getElementById("followBoardBody");
+      if (!body) return;
+
+      const followMap = getFollowStateMap();
+      const cheerMap = getCheerCountsMap();
+      const runners = getDirectoryRunners().filter((r) => followMap[r.slug] === "following" || followMap[r.slug] === "pending");
+
+      if (!runners.length) {
+        body.innerHTML = `<tr><td colspan="5" class="py-5 px-4 text-xs text-[#425466]">You're not following anyone yet. Click <strong>+ Find Runners</strong> to search for friends and family and request updates.</td></tr>`;
+        return;
+      }
+
+      body.innerHTML = runners.map((r) => {
+        const bullet = getDistanceBulletStyle(r.distance);
+        const state = followMap[r.slug];
+        const isPending = state === "pending";
+        const totalCheers = cheerMap[r.slug] ?? r.kudos;
+        const hasFundraisers = r.fundraisers && r.fundraisers.length > 0;
+
+        return `
+          <tr class="hover:bg-[#F7F8F9]/60 transition-colors">
+            <td class="py-3.5 px-4">
+              <div class="flex items-center gap-2.5">
+                <span class="route-bullet-sm text-white" style="background-color:${bullet.bg};">${escapeHTML(bullet.label)}</span>
+                <div>
+                  <div class="font-black text-[#111111]">${escapeHTML(r.name)}</div>
+                  ${isPending ? `<div class="text-[10px] font-extrabold uppercase tracking-wider text-[#F9461C]">Request Pending</div>` : ""}
+                </div>
+              </div>
+            </td>
+            <td class="py-3.5 px-4 text-xs font-semibold text-[#111111]">${escapeHTML(r.race)}</td>
+            <td class="py-3.5 px-4 font-mono-tabular font-extrabold text-[#111111] whitespace-nowrap">
+              ${isPending ? "—" : escapeHTML(formatCountdownShort(r.raceDateISO))}
+              <span class="block text-[10px] font-medium text-[#425466]">${escapeHTML(r.dateLabel)}</span>
+            </td>
+            <td class="py-3.5 px-4">${isPending ? getRaceStatusPill("Pending") : getRaceStatusPill(r.status)}</td>
+            <td class="py-3.5 px-4 text-right whitespace-nowrap">
+              <div class="inline-flex items-center gap-1.5">
+                <button type="button" onclick="sendFollowCheer('${escapeHTML(r.slug)}', '${escapeHTML(r.name)}')"
+                  ${isPending ? "disabled" : ""}
+                  class="bg-[#111111] hover:bg-[#EE352E] disabled:opacity-40 text-white text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1.5 rounded-xs transition-colors cursor-pointer">
+                  Cheer · ${totalCheers}
+                </button>
+                ${hasFundraisers && !isPending ? `
+                  <button type="button" onclick="openFundraiserModal('${escapeHTML(r.slug)}')"
+                    class="bg-[#FCCC0A] hover:bg-[#ffe047] text-[#111111] border border-[#111111] text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1.5 rounded-xs transition-colors cursor-pointer">
+                    Support (${r.fundraisers.length})
+                  </button>
+                ` : ""}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function sendFollowCheer(slug, name) {
+      const cheerMap = getCheerCountsMap();
+      const runners = getDirectoryRunners();
+      const target = runners.find((r) => r.slug === slug);
+      const current = cheerMap[slug] ?? (target ? target.kudos : 0);
+      cheerMap[slug] = current + 1;
+      saveCheerCountsMap(cheerMap);
+      renderFollowBoard();
+      showToast(`Cheer sent to ${name}!`);
+    }
+
+    function openFindRunnersModal() {
+      const modal = document.getElementById("findRunnersModal");
+      if (modal) modal.classList.remove("hidden");
+      const input = document.getElementById("runnerSearchInput");
+      if (input) input.value = "";
+      renderRunnerSearchResults();
+    }
+
+    function closeFindRunnersModal() {
+      const modal = document.getElementById("findRunnersModal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    function renderRunnerSearchResults() {
+      const container = document.getElementById("runnerSearchResults");
+      if (!container) return;
+      const q = String((document.getElementById("runnerSearchInput") || {}).value || "").trim().toLowerCase();
+      const followMap = getFollowStateMap();
+      const matches = getDirectoryRunners().filter((r) => {
+        if (!q) return true;
+        return r.name.toLowerCase().includes(q) || r.race.toLowerCase().includes(q) || r.distance.toLowerCase().includes(q);
+      });
+
+      if (!matches.length) {
+        container.innerHTML = `<div class="p-4 text-xs text-[#425466]">No runners matched "${escapeHTML(q)}".</div>`;
+        return;
+      }
+
+      container.innerHTML = matches.map((r) => {
+        const bullet = getDistanceBulletStyle(r.distance);
+        const state = followMap[r.slug] || "";
+        let actionHtml = `<button type="button" onclick="toggleFollowRequest('${escapeHTML(r.slug)}', '${escapeHTML(r.name)}')" class="bg-[#111111] hover:bg-[#0039A6] text-white text-[10px] font-extrabold uppercase tracking-wider px-3 py-1.5 rounded-xs cursor-pointer">Request Follow ›</button>`;
+        if (state === "following") {
+          actionHtml = `<span class="text-[10px] font-extrabold uppercase tracking-wider text-[#00933C] px-2">Following</span>`;
+        } else if (state === "pending") {
+          actionHtml = `<button type="button" onclick="toggleFollowRequest('${escapeHTML(r.slug)}', '${escapeHTML(r.name)}')" class="bg-[#FCCC0A]/30 border border-[#111111] text-[#111111] text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1.5 rounded-xs cursor-pointer">Pending ✕</button>`;
+        }
+
+        return `
+          <div class="p-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="route-bullet-sm text-white shrink-0" style="background-color:${bullet.bg};">${escapeHTML(bullet.label)}</span>
+              <div class="min-w-0">
+                <div class="text-sm font-black text-[#111111] truncate">${escapeHTML(r.name)}</div>
+                <div class="text-[11px] text-[#425466] truncate">${escapeHTML(r.race)}</div>
+              </div>
+            </div>
+            <div class="shrink-0">${actionHtml}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function toggleFollowRequest(slug, name) {
+      const followMap = getFollowStateMap();
+      if (followMap[slug] === "pending") {
+        delete followMap[slug];
+        showToast(`Canceled request to ${name}`);
+      } else {
+        followMap[slug] = "pending";
+        showToast(`Follow request sent to ${name}`);
+      }
+      saveFollowStateMap(followMap);
+      renderRunnerSearchResults();
+      renderFollowBoard();
+    }
+
+    function openFundraiserModal(slug) {
+      const target = getDirectoryRunners().find((r) => r.slug === slug);
+      if (!target) return;
+      document.getElementById("fundraiserRunnerTag").textContent = `${target.name} · ${target.race}`;
+      const listEl = document.getElementById("fundraiserLinksList");
+      if (!target.fundraisers.length) {
+        listEl.innerHTML = `<div class="text-xs text-[#425466]">No fundraising links added yet.</div>`;
+      } else {
+        listEl.innerHTML = target.fundraisers.map((f) => `
+          <div class="bg-[#F7F8F9] border-[1.5px] border-[#111111]/15 rounded-md p-3.5 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-xs font-black text-[#111111] leading-snug">${escapeHTML(f.title)}</div>
+              ${f.org ? `<div class="text-[11px] font-semibold text-[#425466] mt-0.5">${escapeHTML(f.org)}</div>` : ""}
+            </div>
+            <a href="${escapeHTML(f.url)}" target="_blank" rel="noopener noreferrer"
+              class="shrink-0 bg-[#00933C] hover:bg-[#007A31] text-white text-[10px] font-extrabold uppercase tracking-wider px-3 py-2 rounded-xs no-underline transition-colors">
+              Donate ›
+            </a>
+          </div>
+        `).join("");
+      }
+      document.getElementById("fundraiserModal").classList.remove("hidden");
+    }
+
+    function closeFundraiserModal() {
+      document.getElementById("fundraiserModal").classList.add("hidden");
+    }
 
     function escapeHTML(str) {
       return String(str || "")
@@ -1059,6 +1362,7 @@
       activeRunnerSlug = requestedSlug;
       populateRunnerSwitcherOptions();
       initVestaboard();
+      renderFollowBoard();
       loadRunnerStation(activeRunnerSlug);
       if (countdownInterval) clearInterval(countdownInterval);
       countdownInterval = setInterval(() => updateCountdownBoard(true), 15000);
@@ -1243,10 +1547,14 @@
       });
 
       if (!runs.length) {
-        trainingContainer.innerHTML = `<div class="p-5 text-xs text-[#425466]">No workouts logged yet for ${escapeHTML(p.Runner_Name || "this runner")}. Click <strong>+ Log Workout</strong> to add the first run.</div>`;
+        trainingContainer.innerHTML = `<div class="p-5 text-xs text-[#425466]">No runs logged yet for ${escapeHTML(p.Runner_Name || "this runner")}. Click <strong>+ Log Run</strong> to add the first run.</div>`;
       } else {
         trainingContainer.innerHTML = runs.map((r) => {
           const type = String(r.Workout_Type || "Easy Run");
+          const rawDist = String(r.Distance_Miles || "").trim();
+          const distDisplay = rawDist ? (/(mi|km)/i.test(rawDist) ? rawDist : `${rawDist} mi`) : "";
+          const rawPace = String(r.Avg_Pace || "").trim();
+          const paceDisplay = rawPace ? (/(\/mi|\/km|mi|km)/i.test(rawPace) ? rawPace : `${rawPace} /mi`) : "";
           let badgeCode = "EZ";
           let badgeColor = "#009B3A";
           if (type.toLowerCase().includes("long")) { badgeCode = "LR"; badgeColor = "#F9461C"; }
@@ -1258,8 +1566,8 @@
                 <div>
                   <div class="text-sm font-black text-[#111111]">${escapeHTML(r.Workout_Title)}</div>
                   <div class="text-xs text-[#425466] mt-0.5">
-                    <span class="font-bold text-[#111111]">${escapeHTML(r.Date)}</span> · ${escapeHTML(r.Distance_Miles)}
-                    ${r.Avg_Pace ? ` · <span class="font-bold text-[#00933C]">${escapeHTML(r.Avg_Pace)}</span>` : ""}
+                    <span class="font-bold text-[#111111]">${escapeHTML(r.Date)}</span> · ${escapeHTML(distDisplay)}
+                    ${paceDisplay ? ` · <span class="font-bold text-[#00933C]">${escapeHTML(paceDisplay)}</span>` : ""}
                   </div>
                   ${r.Notes ? `<div class="text-xs text-[#697386] mt-1">${escapeHTML(r.Notes)}</div>` : ""}
                 </div>
