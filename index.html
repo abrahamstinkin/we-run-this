@@ -279,7 +279,7 @@
       </div>
     </header>
 
-    <main class="flex-1 max-w-[1040px] w-full mx-auto px-4 sm:px-6 py-7 space-y-6">
+    <main id="hubMain" class="flex-1 max-w-[1040px] w-full mx-auto px-4 sm:px-6 py-7 flex flex-col gap-6">
 
       <!-- SETUP ACCOUNT BANNER (visible until user sets a goal/race OR logs their first run) -->
       <section id="setupAccountBanner" class="hidden bg-[#111111] text-white border-[1.5px] border-[#111111] rounded-[10px] shadow-[0_14px_30px_-16px_rgba(17,17,17,0.3)] overflow-hidden">
@@ -642,7 +642,7 @@
       <form onsubmit="submitNewRunnerStation(event)" class="p-5 space-y-3.5">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label for="obRunnerName" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Runner Name</label>
+            <label for="obRunnerName" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Name</label>
             <input type="text" id="obRunnerName" required placeholder="e.g. Marcus"
               class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2 text-sm font-medium focus:outline-none focus:border-[#111111]" />
           </div>
@@ -654,57 +654,59 @@
               <option value="first_race">First-Time Finisher</option>
               <option value="base_build">Base Builder / Just Logging</option>
               <option value="frequent_flyer">Frequent Flyer (Multi-Race)</option>
-              <option value="spectator" disabled>Supporter / Spectator (Coming Soon)</option>
+              <option value="spectator">Supporter / Spectator</option>
             </select>
           </div>
         </div>
 
-        <div>
-          <label for="obRaceName" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">
-            Target Goal Name <span class="text-[#697386] font-normal lowercase">(optional)</span>
-          </label>
-          <input type="text" id="obRaceName" oninput="toggleRaceVenueVisibility()" placeholder="e.g. 2027 Berlin Marathon or Run 500 miles"
-            class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2 text-sm font-medium focus:outline-none focus:border-[#111111]" />
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div id="obRunnerFieldsWrap" class="space-y-3.5">
           <div>
-            <label for="obDistanceLine" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Line / Distance</label>
-            <select id="obDistanceLine"
-              class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2 text-sm font-bold focus:outline-none focus:border-[#111111]">
-              <option value="26.2">26.2 · Marathon</option>
-              <option value="13.1">13.1 · Half Marathon</option>
-              <option value="10K">10K · 6.2 mi</option>
-              <option value="5K">5K · 3.1 mi</option>
-              <option value="Other">Other · Base / Custom</option>
-            </select>
-          </div>
-          <div>
-            <label for="obRaceDate" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">
-              Race Date <span class="text-[#697386] font-normal lowercase">(optional)</span>
+            <label for="obRaceName" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">
+              Target Goal Name <span class="text-[#697386] font-normal lowercase">(optional)</span>
             </label>
-            <input type="date" id="obRaceDate"
+            <input type="text" id="obRaceName" oninput="toggleRaceVenueVisibility()" placeholder="e.g. 2027 Berlin Marathon or Run 500 miles"
               class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2 text-sm font-medium focus:outline-none focus:border-[#111111]" />
           </div>
-        </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div id="obLocationWrap" class="hidden">
-            <label for="obLocation" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">City / Venue</label>
-            <input type="text" id="obLocation" placeholder="e.g. Berlin · Brandenburg Gate"
-              class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2 text-sm font-medium focus:outline-none focus:border-[#111111]" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="obDistanceLine" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Line / Distance</label>
+              <select id="obDistanceLine"
+                class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2 text-sm font-bold focus:outline-none focus:border-[#111111]">
+                <option value="26.2">26.2 · Marathon</option>
+                <option value="13.1">13.1 · Half Marathon</option>
+                <option value="10K">10K · 6.2 mi</option>
+                <option value="5K">5K · 3.1 mi</option>
+                <option value="Other">Other · Base / Custom</option>
+              </select>
+            </div>
+            <div>
+              <label for="obRaceDate" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">
+                Race Date <span class="text-[#697386] font-normal lowercase">(optional)</span>
+              </label>
+              <input type="date" id="obRaceDate"
+                class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2 text-sm font-medium focus:outline-none focus:border-[#111111]" />
+            </div>
           </div>
-          <div id="obGoalTimeWrap" class="sm:col-span-2">
-            <label for="obGoalTime" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Goal Time</label>
-            <input type="text" id="obGoalTime" placeholder="e.g. 3:45:00"
-              class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2 text-sm font-medium focus:outline-none focus:border-[#111111]" />
-          </div>
-        </div>
 
-        <div>
-          <label for="obTargetMiles" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Build Mileage Target</label>
-          <input type="number" id="obTargetMiles" value="400"
-            class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2 text-sm font-bold tabular-nums focus:outline-none focus:border-[#111111]" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div id="obLocationWrap" class="hidden">
+              <label for="obLocation" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">City / Venue</label>
+              <input type="text" id="obLocation" placeholder="e.g. Berlin · Brandenburg Gate"
+                class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2 text-sm font-medium focus:outline-none focus:border-[#111111]" />
+            </div>
+            <div id="obGoalTimeWrap" class="sm:col-span-2">
+              <label for="obGoalTime" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Goal Time</label>
+              <input type="text" id="obGoalTime" placeholder="e.g. 3:45:00"
+                class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2 text-sm font-medium focus:outline-none focus:border-[#111111]" />
+            </div>
+          </div>
+
+          <div>
+            <label for="obTargetMiles" class="block text-xs font-bold uppercase tracking-wider text-[#111111] mb-1">Build Mileage Target</label>
+            <input type="number" id="obTargetMiles" value="400"
+              class="w-full bg-[#F7F8F9] border-[1.5px] border-[#111111]/20 rounded-md px-3 py-2 text-sm font-bold tabular-nums focus:outline-none focus:border-[#111111]" />
+          </div>
         </div>
 
         <button type="submit"
@@ -1053,6 +1055,13 @@
         setupBanner.classList.toggle("hidden", isAdminOperatorEmail(emailLabel) || hasGoalOrRace || hasRuns);
       }
 
+      // Put Arrival / Departure Follow Board at the top for Supporters
+      const isSupporter = String(p.Entry_Status || "").toLowerCase().includes("supporter");
+      const followingSection = document.getElementById("following");
+      if (followingSection) {
+        followingSection.classList.toggle("order-first", isSupporter);
+      }
+
       const routeTag = document.getElementById("heroRouteTag");
       if (routeTag) routeTag.style.display = hasGoalOrRace ? "" : "none";
       const raceTitleTag = document.getElementById("heroRaceTitleTag");
@@ -1237,7 +1246,7 @@
       } else {
         list.innerHTML = items.map((f) => `
           <div class="p-3 bg-[#F7F8F9] border border-[#111111]/15 rounded-md flex items-center justify-between gap-3">
-            <div>
+            <div class="min-w-0">
               <div class="text-xs font-black text-[#111111]">${escapeHTML(f.title)}</div>
               <div class="text-[11px] text-[#425466]">${escapeHTML(f.org)}</div>
             </div>
@@ -1753,13 +1762,19 @@
     function toggleRaceVenueVisibility() {
       const raceNameEl = document.getElementById("obRaceName");
       const modeEl = document.getElementById("obExperienceMode");
+      const runnerFieldsWrap = document.getElementById("obRunnerFieldsWrap");
       const locationWrap = document.getElementById("obLocationWrap");
       const goalTimeWrap = document.getElementById("obGoalTimeWrap");
+
+      const isSpectator = Boolean(modeEl && modeEl.value === "spectator");
+      if (runnerFieldsWrap) {
+        runnerFieldsWrap.classList.toggle("hidden", isSpectator);
+      }
       if (!locationWrap || !goalTimeWrap) return;
 
       const hasRaceName = Boolean((raceNameEl && raceNameEl.value || "").trim());
-      const isBaseBuild = modeEl && modeEl.value === "base_build";
-      const showLocation = hasRaceName && !isBaseBuild;
+      const isNoRaceMode = modeEl && (modeEl.value === "base_build" || isSpectator);
+      const showLocation = hasRaceName && !isNoRaceMode;
 
       locationWrap.classList.toggle("hidden", !showLocation);
       goalTimeWrap.classList.toggle("sm:col-span-2", !showLocation);
@@ -1888,16 +1903,19 @@
         ? activeRunnerSlug
         : (!isAdmin && ownerUserId ? `${baseSlug}-${ownerUserId.slice(0, 6)}` : baseSlug);
 
-      const hasRace = Boolean(raceName);
+      const hasRace = Boolean(raceName) && mode !== "spectator";
       const isFirstRace = mode === "first_race";
       const isFrequentFlyer = mode === "frequent_flyer";
+      const isSpectator = mode === "spectator";
       const modeLabel = isFirstRace
         ? "First Race Build"
         : isFrequentFlyer
           ? "Multi-Race Season"
-          : mode === "base_build"
-            ? "Base Building"
-            : "PR Chase";
+          : isSpectator
+            ? "Supporter / Spectator"
+            : mode === "base_build"
+              ? "Base Building"
+              : "PR Chase";
       const dateObj = rawDate ? new Date(`${rawDate}T07:00:00`) : null;
       const prettyDate = dateObj
         ? dateObj.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
@@ -1997,12 +2015,18 @@
       showToast(`${name} station saved`);
     }
 
-    function openStoryCardModal() {
+    function openStoryCardModal(fundraiser = null, runnerMeta = null) {
       const modal = document.getElementById("storyCardModal");
       modal.classList.remove("hidden");
       const canvas = document.getElementById("storyCanvas");
       const ctx = canvas.getContext("2d");
       const p = (currentBundle && currentBundle.profile) || RUNNER_PRESETS.amanda.profile;
+
+      const displayName = (runnerMeta && runnerMeta.name) || p.Runner_Name || "Runner";
+      const displayRace = (runnerMeta && runnerMeta.race) || p.Race_Title || "";
+      const displayGoal = p.Goal_Time || "3:59:59";
+      const displayVolume = `${p.Logged_Miles || 0} / ${p.Target_Miles || 680} MI`;
+      const displayLongest = p.Longest_Run || "0.0 mi";
 
       ctx.fillStyle = "#F7F8F9";
       ctx.fillRect(0, 0, 1080, 1920);
@@ -2015,7 +2039,7 @@
       ctx.fillText("Train Station", 108, 240);
       ctx.font = "700 28px Inter, sans-serif";
       ctx.fillStyle = "#FCCC0A";
-      ctx.fillText("Schedule & Run Tracker", 108, 294);
+      ctx.fillText(fundraiser ? "Fundraiser & Goal Card" : "Schedule & Run Tracker", 108, 294);
 
       ctx.fillStyle = "#FFFFFF";
       ctx.fillRect(72, 370, 936, 1380);
@@ -2025,32 +2049,55 @@
 
       ctx.fillStyle = "#111111";
       ctx.font = "900 72px Inter, sans-serif";
-      ctx.fillText(p.Runner_Name || "Runner", 128, 500);
+      ctx.fillText(displayName, 128, 500);
       ctx.font = "700 38px Inter, sans-serif";
       ctx.fillStyle = "#0039A6";
-      ctx.fillText(p.Route_Badge || "", 128, 565);
+      ctx.fillText(p.Route_Badge || displayRace, 128, 565);
 
       ctx.fillStyle = "#111111";
       ctx.font = "800 30px Inter, sans-serif";
-      ctx.fillText("GOAL TIME", 128, 720);
+      ctx.fillText("GOAL TIME", 128, 700);
       ctx.font = "900 96px Inter, sans-serif";
-      ctx.fillText(p.Goal_Time || "3:59:59", 128, 825);
+      ctx.fillText(displayGoal, 128, 805);
 
       ctx.font = "800 30px Inter, sans-serif";
-      ctx.fillText("LOGGED BUILD VOLUME", 128, 980);
+      ctx.fillText("LOGGED BUILD VOLUME", 128, 950);
       ctx.font = "900 84px Inter, sans-serif";
       ctx.fillStyle = "#00933C";
-      ctx.fillText(`${p.Logged_Miles || 0} / ${p.Target_Miles || 680} MI`, 128, 1080);
+      ctx.fillText(displayVolume, 128, 1050);
 
-      ctx.fillStyle = "#111111";
-      ctx.font = "800 30px Inter, sans-serif";
-      ctx.fillText("LONGEST SINGLE RUN", 128, 1240);
-      ctx.font = "900 84px Inter, sans-serif";
-      ctx.fillText(p.Longest_Run || "0.0 mi", 128, 1340);
+      if (fundraiser) {
+        ctx.fillStyle = "#FCCC0A";
+        ctx.fillRect(128, 1140, 824, 340);
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = "#111111";
+        ctx.strokeRect(128, 1140, 824, 340);
+
+        ctx.fillStyle = "#111111";
+        ctx.font = "900 26px Inter, sans-serif";
+        ctx.fillText("SUPPORT THIS FUNDRAISER", 164, 1205);
+
+        ctx.font = "900 40px Inter, sans-serif";
+        ctx.fillText(String(fundraiser.title || "").slice(0, 34), 164, 1270);
+
+        ctx.fillStyle = "#425466";
+        ctx.font = "700 32px Inter, sans-serif";
+        ctx.fillText(String(fundraiser.org || "").slice(0, 40), 164, 1330);
+
+        ctx.fillStyle = "#0039A6";
+        ctx.font = "700 28px Inter, sans-serif";
+        ctx.fillText(String(fundraiser.url || "").replace(/^https?:\/\//i, "").slice(0, 44), 164, 1410);
+      } else {
+        ctx.fillStyle = "#111111";
+        ctx.font = "800 30px Inter, sans-serif";
+        ctx.fillText("LONGEST SINGLE RUN", 128, 1240);
+        ctx.font = "900 84px Inter, sans-serif";
+        ctx.fillText(displayLongest, 128, 1340);
+      }
 
       ctx.fillStyle = "#425466";
       ctx.font = "700 32px Inter, sans-serif";
-      ctx.fillText(p.Race_Title || "", 128, 1640);
+      ctx.fillText(displayRace, 128, 1640);
     }
 
     function closeStoryCardModal() {
