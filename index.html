@@ -1050,13 +1050,13 @@
       const hasRuns = training.length > 0 || (Number(p.Logged_Miles) || 0) > 0;
 
       const emailLabel = sessionStorage.getItem("train_station_user_email") || "";
+      const isSupporter = String(p.Entry_Status || "").toLowerCase().includes("supporter");
       const setupBanner = document.getElementById("setupAccountBanner");
       if (setupBanner) {
-        setupBanner.classList.toggle("hidden", isAdminOperatorEmail(emailLabel) || hasGoalOrRace || hasRuns);
+        setupBanner.classList.toggle("hidden", isAdminOperatorEmail(emailLabel) || isSupporter || hasGoalOrRace || hasRuns);
       }
 
       // Put Arrival / Departure Follow Board at the top for Supporters
-      const isSupporter = String(p.Entry_Status || "").toLowerCase().includes("supporter");
       const followingSection = document.getElementById("following");
       if (followingSection) {
         followingSection.classList.toggle("order-first", isSupporter);
