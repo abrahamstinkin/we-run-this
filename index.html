@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Train Station — Race &amp; Training Hub</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%230039A6'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Inter,Helvetica,Arial,sans-serif' font-weight='900' font-size='26' letter-spacing='-1' fill='%23FFFFFF'%3ETS%3C/text%3E%3C/svg%3E" />
-  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -28,8 +28,8 @@
       --mta-cyan: #00A1DE;
     }
 
-    * {
-      box-sizing: border-box;
+    html {
+      scroll-behavior: smooth;
     }
 
     body {
@@ -266,10 +266,9 @@
 
           <nav class="flex items-center gap-4 sm:gap-6">
             <a href="#telemetry" class="hidden md:inline text-[11px] font-extrabold uppercase tracking-[0.1em] text-white/80 hover:text-white no-underline">Dashboard</a>
-            <a href="#following" class="hidden md:inline text-[11px] font-extrabold uppercase tracking-[0.1em] text-white/80 hover:text-white no-underline">Following</a>
+            <a href="#checkpoints" class="hidden md:inline text-[11px] font-extrabold uppercase tracking-[0.1em] text-white/80 hover:text-white no-underline">Log</a>
             <a href="#schedule" class="hidden md:inline text-[11px] font-extrabold uppercase tracking-[0.1em] text-white/80 hover:text-white no-underline">Schedule</a>
-            <a href="#checkpoints" class="hidden md:inline text-[11px] font-extrabold uppercase tracking-[0.1em] text-white/80 hover:text-white no-underline">Checkpoints</a>
-            <a href="#crew" class="hidden md:inline text-[11px] font-extrabold uppercase tracking-[0.1em] text-white/80 hover:text-white no-underline">Crew</a>
+            <a href="#following" class="hidden md:inline text-[11px] font-extrabold uppercase tracking-[0.1em] text-white/80 hover:text-white no-underline">Following</a>
             <a id="headerLogRunLink" href="trackrun.html"
               class="station-arrow-btn bg-[#FCCC0A] hover:bg-[#ffe047] text-[#111111] text-[11px] font-black uppercase tracking-wider px-3.5 py-2 rounded-md transition-colors inline-flex items-center gap-1 no-underline">
               <span>+ Log Run</span>
@@ -313,7 +312,7 @@
       </section>
 
       <!-- 1. UNIFIED HERO + ARRIVAL BOARD + 4-CARD BENTO DASHBOARD -->
-      <section id="telemetry" class="station-card">
+      <section id="telemetry" class="station-card scroll-mt-24">
         <div class="h-2.5 flex w-full" aria-hidden="true">
           <div class="w-2/3 bg-[#FCCC0A]"></div>
           <div class="w-1/3 bg-[#0039A6]"></div>
@@ -415,41 +414,11 @@
               <div id="metricProjectedSub" class="text-xs font-semibold text-[#425466]">&nbsp;</div>
             </div>
           </div>
-
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 pt-2">
-            <div class="bg-[#F7F8F9] border border-[#111111]/12 rounded-lg p-4 space-y-1">
-              <div class="text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#425466]">Goal Time</div>
-              <div id="metricGoalTime" class="text-xl sm:text-2xl font-black text-[#111111] font-mono-tabular">3:59:59</div>
-              <div id="metricGoalPace" class="text-xs font-semibold text-[#425466]">9:09 /mi</div>
-            </div>
-
-            <div class="bg-[#F7F8F9] border border-[#111111]/12 rounded-lg p-4 space-y-1.5">
-              <div class="text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#425466]">Build Volume</div>
-              <div id="metricMileage" class="text-xl sm:text-2xl font-black text-[#111111] font-mono-tabular">
-                35.5 <span class="text-xs font-semibold text-[#425466]">/ 680 mi</span>
-              </div>
-              <div class="w-full h-2 bg-[#111111]/12 rounded-full overflow-hidden">
-                <div id="metricMileageBar" class="h-full bg-[#00933C] transition-all duration-300" style="width: 5%"></div>
-              </div>
-            </div>
-
-            <div class="bg-[#F7F8F9] border border-[#111111]/12 rounded-lg p-4 space-y-1">
-              <div class="text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#425466]">Longest Run</div>
-              <div id="metricLongestRun" class="text-xl sm:text-2xl font-black text-[#111111] font-mono-tabular">12.0 mi</div>
-              <div id="metricLongestSub" class="text-xs font-semibold text-[#425466]">Peak single effort</div>
-            </div>
-
-            <div class="bg-[#F7F8F9] border border-[#111111]/12 rounded-lg p-4 space-y-1">
-              <div id="metricBento4Label" class="text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#425466]">Projected Finish</div>
-              <div id="metricProjectedTime" class="text-xl sm:text-2xl font-black text-[#00933C] font-mono-tabular">3:58:40</div>
-              <div id="metricProjectedSub" class="text-xs font-semibold text-[#425466]">-1:19 under Sub-4</div>
-            </div>
-          </div>
         </div>
       </section>
 
       <!-- 2. RECENT TRAINING LOG -->
-      <section id="checkpoints" class="station-card">
+      <section id="checkpoints" class="station-card scroll-mt-24">
         <div class="station-card-band"></div>
         <div class="px-5 py-4 border-b border-[#111111]/12 flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -465,8 +434,37 @@
         <div id="trainingLogContainer" class="divide-y divide-[#111111]/10"></div>
       </section>
 
-      <!-- 2.5. ARRIVAL / DEPARTURE FOLLOW BOARD (Friends, Family & Fundraising) -->
-      <section id="following" class="station-card">
+      <!-- 3. 2026–2027 RACE TIMETABLE & BENCHMARKS -->
+      <section id="schedule" class="station-card scroll-mt-24">
+        <div class="station-card-band"></div>
+        <div class="px-5 py-4 border-b border-[#111111]/12 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#0039A6]">Official Schedule</div>
+            <h2 class="text-base sm:text-lg font-black text-[#111111]">2026–2027 Race Timetable &amp; Benchmarks</h2>
+          </div>
+          <a id="tableUpdateStatusLink" href="trackrun.html"
+            class="station-arrow-btn bg-white hover:bg-[#111111] text-[#111111] hover:text-white border-[1.5px] border-[#111111] text-[11px] font-bold uppercase tracking-wider px-3.5 py-2 rounded-xs transition-colors inline-flex items-center gap-1.5 no-underline">
+            <span>Edit Races</span>
+            <span class="arrow-icon">›</span>
+          </a>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-[#F7F8F9] border-b border-[#111111]/15 text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#425466]">
+                <th class="py-3 px-4">Line / Event</th>
+                <th class="py-3 px-4">Date</th>
+                <th class="py-3 px-4">Goal / Official</th>
+                <th class="py-3 px-4">Service Status</th>
+              </tr>
+            </thead>
+            <tbody id="racesTableBody" class="divide-y divide-[#111111]/10 text-xs sm:text-sm"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 4. ARRIVAL / DEPARTURE FOLLOW BOARD (Friends, Family & Fundraising) -->
+      <section id="following" class="station-card scroll-mt-24">
         <div class="bg-[#111111] text-white px-5 py-4 border-b border-white/10">
           <div class="h-[2px] bg-white w-full mb-3"></div>
           <div class="flex flex-wrap items-center justify-between gap-3">
@@ -498,37 +496,8 @@
         </div>
       </section>
 
-      <!-- 3. 2026–2027 RACE TIMETABLE & BENCHMARKS -->
-      <section id="schedule" class="station-card">
-        <div class="station-card-band"></div>
-        <div class="px-5 py-4 border-b border-[#111111]/12 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <div class="text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#0039A6]">Official Schedule</div>
-            <h2 class="text-base sm:text-lg font-black text-[#111111]">2026–2027 Race Timetable & Benchmarks</h2>
-          </div>
-          <a id="tableUpdateStatusLink" href="trackrun.html"
-            class="station-arrow-btn bg-white hover:bg-[#111111] text-[#111111] hover:text-white border-[1.5px] border-[#111111] text-[11px] font-bold uppercase tracking-wider px-3.5 py-2 rounded-xs transition-colors inline-flex items-center gap-1.5 no-underline">
-            <span>Edit Races</span>
-            <span class="arrow-icon">›</span>
-          </a>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="bg-[#F7F8F9] border-b border-[#111111]/15 text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#425466]">
-                <th class="py-3 px-4">Line / Event</th>
-                <th class="py-3 px-4">Date</th>
-                <th class="py-3 px-4">Goal / Official</th>
-                <th class="py-3 px-4">Service Status</th>
-              </tr>
-            </thead>
-            <tbody id="racesTableBody" class="divide-y divide-[#111111]/10 text-xs sm:text-sm"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- 4. STATION DIRECTORY / CREW (Admin Only) -->
-      <section id="crew" class="station-card">
+      <!-- 5. STATION DIRECTORY / CREW (Admin Only) -->
+      <section id="crew" class="station-card scroll-mt-24">
         <div class="station-card-band"></div>
         <div class="px-5 py-4 border-b border-[#111111]/12 flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -836,6 +805,22 @@
     let countdownInterval = null;
     let _latestHubReqId = 0;
     let activeNotifySource = "Direct";
+    let _liveFundraisersMap = {};
+
+    const CHEERED_BADGE_SVG = `<svg class="w-3.5 h-3.5 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>`;
+
+    function renderFollowCheerButton(slug, name, count, isPending, isCheered, fullWidth = false) {
+      const safeSlug = escapeHTML(slug);
+      const safeName = escapeHTML(name);
+      const widthCls = fullWidth ? "flex-1 py-2.5 px-3 text-[11px]" : "px-2.5 py-1.5 text-[10px]";
+      const label = isCheered
+        ? `${CHEERED_BADGE_SVG}<span class="tabular-nums">${count}</span>`
+        : `<span>Cheer ·</span> <span class="tabular-nums">${count}</span>`;
+      const toneCls = isCheered
+        ? "bg-[#00933C] text-white"
+        : "bg-[#111111] hover:bg-[#EE352E] text-white";
+      return `<button type="button" onclick="sendFollowCheer('${safeSlug}', '${safeName}')" ${isPending || isCheered ? "disabled" : ""} aria-label="${isCheered ? "Cheered today" : "Send a cheer"}" class="inline-flex items-center justify-center gap-1.5 ${widthCls} ${toneCls} disabled:opacity-75 disabled:cursor-not-allowed font-extrabold uppercase tracking-wider rounded-xs transition-colors cursor-pointer">${label}</button>`;
+    }
 
     function escapeHTML(str) {
       return String(str || "")
@@ -876,6 +861,14 @@
       const map = getCustomRunnersMap();
       map[slug] = bundle;
       try { localStorage.setItem("ts_custom_runners_v1", JSON.stringify(map)); } catch (e) {}
+    }
+
+    function getCustomFundraisersMap() {
+      try {
+        return JSON.parse(localStorage.getItem("ts_fundraisers_v1") || "{}");
+      } catch (e) {
+        return {};
+      }
     }
 
     function getDistanceBulletStyle(dist) {
@@ -972,6 +965,7 @@
 
       initVestaboard();
       renderFollowBoard();
+      fetchLiveFundraisers();
 
       if (isAdmin) {
         const urlParams = new URLSearchParams(window.location.search);
@@ -1369,7 +1363,6 @@
       }
     };
 
-    // Demo/local fundraising directory & follow state (ready to wire to Supabase tables next)
     const RUNNER_FUNDRAISERS = {
       amanda: [
         { title: "Bank of America Chicago Marathon — Charity Team", org: "American Cancer Society", url: "https://www.chicagomarathon.com/" },
@@ -1449,11 +1442,17 @@
     function getDirectoryRunners() {
       const map = { ...RUNNER_PRESETS };
       const custom = getCustomRunnersMap();
+      const customFundraisers = getCustomFundraisersMap();
       Object.keys(custom).forEach((slug) => {
         if (!map[slug]) map[slug] = custom[slug];
       });
       return Object.keys(map).map((slug) => {
         const p = (map[slug] && map[slug].profile) || {};
+        const mergedFundraisers = [
+          ...(RUNNER_FUNDRAISERS[slug] || []),
+          ...(customFundraisers[slug] || []),
+          ...(_liveFundraisersMap[slug] || [])
+        ];
         return {
           slug,
           name: p.Runner_Name || slug,
@@ -1463,9 +1462,27 @@
           raceDateISO: p.Race_Date_ISO || "",
           status: p.Entry_Status || "Building",
           kudos: Number(p.Kudos_Count) || 0,
-          fundraisers: RUNNER_FUNDRAISERS[slug] || []
+          fundraisers: mergedFundraisers
         };
       });
+    }
+
+    async function fetchLiveFundraisers() {
+      if (!sb) return;
+      try {
+        const { data, error } = await sb.from("fundraisers").select("*").order("id", { ascending: true });
+        if (error || !data) return;
+        const grouped = {};
+        data.forEach((row) => {
+          const slug = row.runner_slug;
+          if (!grouped[slug]) grouped[slug] = [];
+          grouped[slug].push({ id: row.id, title: row.title, org: row.org, url: row.url });
+        });
+        _liveFundraisersMap = grouped;
+        renderFollowBoard();
+      } catch (err) {
+        console.warn("Fundraisers sync fallback active:", err);
+      }
     }
 
     function formatCountdownShort(iso) {
@@ -1523,11 +1540,7 @@
               <td class="py-3.5 px-4">${isPending ? getRaceStatusPill("Pending") : getRaceStatusPill(r.status)}</td>
               <td class="py-3.5 px-4 text-right whitespace-nowrap">
                 <div class="inline-flex items-center gap-1.5">
-                  <button type="button" onclick="sendFollowCheer('${escapeHTML(r.slug)}', '${escapeHTML(r.name)}')"
-                    ${isPending || cheeredToday ? "disabled" : ""}
-                    class="${cheeredToday ? "bg-[#00933C] text-white" : "bg-[#111111] hover:bg-[#EE352E] text-white"} disabled:opacity-75 disabled:cursor-not-allowed text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1.5 rounded-xs transition-colors cursor-pointer">
-                    ${cheeredToday ? `✓ Cheered · ${totalCheers}` : `Cheer · ${totalCheers}`}
-                  </button>
+                  ${renderFollowCheerButton(r.slug, r.name, totalCheers, isPending, cheeredToday, false)}
                   ${hasFundraisers && !isPending ? `
                     <button type="button" onclick="openFundraiserModal('${escapeHTML(r.slug)}')"
                       class="bg-[#FCCC0A] hover:bg-[#ffe047] text-[#111111] border border-[#111111] text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1.5 rounded-xs transition-colors cursor-pointer">
@@ -1570,11 +1583,7 @@
                 </span>
               </div>
               <div class="flex items-center gap-2">
-                <button type="button" onclick="sendFollowCheer('${escapeHTML(r.slug)}', '${escapeHTML(r.name)}')"
-                  ${isPending || cheeredToday ? "disabled" : ""}
-                  class="flex-1 ${cheeredToday ? "bg-[#00933C] text-white" : "bg-[#111111] hover:bg-[#EE352E] text-white"} disabled:opacity-75 disabled:cursor-not-allowed text-[11px] font-extrabold uppercase tracking-wider py-2.5 px-3 rounded-xs transition-colors cursor-pointer">
-                  ${cheeredToday ? `✓ Cheered Today · ${totalCheers}` : `Cheer · ${totalCheers}`}
-                </button>
+                ${renderFollowCheerButton(r.slug, r.name, totalCheers, isPending, cheeredToday, true)}
                 ${hasFundraisers && !isPending ? `
                   <button type="button" onclick="openFundraiserModal('${escapeHTML(r.slug)}')"
                     class="flex-1 bg-[#FCCC0A] hover:bg-[#ffe047] text-[#111111] border border-[#111111] text-[11px] font-extrabold uppercase tracking-wider py-2.5 px-3 rounded-xs transition-colors cursor-pointer">
@@ -1708,7 +1717,8 @@
       if (!currentBundle || !currentBundle.profile) return;
       const nextCount = (Number(currentBundle.profile.Kudos_Count) || 0) + 1;
       currentBundle.profile.Kudos_Count = nextCount;
-      document.getElementById("kudosCountBadge").textContent = nextCount;
+      const badge = document.getElementById("kudosCountBadge");
+      if (badge) badge.textContent = nextCount;
       showToast(`Cheer sent to ${currentBundle.profile.Runner_Name}`);
 
       if (sb) {
