@@ -937,6 +937,47 @@
       try { localStorage.setItem("ts_cheer_counts_v1", JSON.stringify(map)); } catch (e) {}
     }
 
+    function getTodayDateKey() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    }
+
+    function getCheerCooldownMap() {
+      try {
+        return JSON.parse(localStorage.getItem("ts_cheer_cooldown_v1") || "{}");
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveCheerCooldownMap(map) {
+      try { localStorage.setItem("ts_cheer_cooldown_v1", JSON.stringify(map)); } catch (e) {}
+    }
+
+    function hasCheeredToday(slug) {
+      const map = getCheerCooldownMap();
+      return map[slug] === getTodayDateKey();
+    }
+
+    function sendFollowCheer(slug, name) {
+      if (hasCheeredToday(slug)) {
+        showToast(`Already cheered ${name} today!`);
+        return;
+      }
+      const counts = getCheerCountsMap();
+      const dir = getDirectoryRunners().find((r) => r.slug === slug);
+      const current = counts[slug] ?? (dir ? dir.kudos : 0);
+      counts[slug] = current + 1;
+      saveCheerCountsMap(counts);
+
+      const cooldowns = getCheerCooldownMap();
+      cooldowns[slug] = getTodayDateKey();
+      saveCheerCooldownMap(cooldowns);
+
+      renderFollowBoard();
+      showToast(`Cheer sent to ${name}!`);
+    }
+
     function getDirectoryRunners() {
       const map = { ...RUNNER_PRESETS };
       const custom = getCustomRunnersMap();
@@ -992,6 +1033,7 @@
           const state = followMap[r.slug];
           const isPending = state === "pending";
           const totalCheers = cheerMap[r.slug] ?? r.kudos;
+          const cheeredToday = hasCheeredToday(r.slug);
           const hasFundraisers = r.fundraisers && r.fundraisers.length > 0;
 
           return `
@@ -1014,9 +1056,9 @@
               <td class="py-3.5 px-4 text-right whitespace-nowrap">
                 <div class="inline-flex items-center gap-1.5">
                   <button type="button" onclick="sendFollowCheer('${escapeHTML(r.slug)}', '${escapeHTML(r.name)}')"
-                    ${isPending ? "disabled" : ""}
-                    class="bg-[#111111] hover:bg-[#EE352E] disabled:opacity-40 text-white text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1.5 rounded-xs transition-colors cursor-pointer">
-                    Cheer · ${totalCheers}
+                    ${isPending || cheeredToday ? "disabled" : ""}
+                    class="${cheeredToday ? "bg-[#00933C] text-white" : "bg-[#111111] hover:bg-[#EE352E] text-white"} disabled:opacity-75 disabled:cursor-not-allowed text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1.5 rounded-xs transition-colors cursor-pointer">
+                    ${cheeredToday ? `✓ Cheered · ${totalCheers}` : `Cheer · ${totalCheers}`}
                   </button>
                   ${hasFundraisers && !isPending ? `
                     <button type="button" onclick="openFundraiserModal('${escapeHTML(r.slug)}')"
@@ -1037,6 +1079,7 @@
           const state = followMap[r.slug];
           const isPending = state === "pending";
           const totalCheers = cheerMap[r.slug] ?? r.kudos;
+          const cheeredToday = hasCheeredToday(r.slug);
           const hasFundraisers = r.fundraisers && r.fundraisers.length > 0;
 
           return `
@@ -1060,9 +1103,9 @@
               </div>
               <div class="flex items-center gap-2">
                 <button type="button" onclick="sendFollowCheer('${escapeHTML(r.slug)}', '${escapeHTML(r.name)}')"
-                  ${isPending ? "disabled" : ""}
-                  class="flex-1 bg-[#111111] hover:bg-[#EE352E] disabled:opacity-40 text-white text-[11px] font-extrabold uppercase tracking-wider py-2.5 px-3 rounded-xs transition-colors cursor-pointer">
-                  Cheer · ${totalCheers}
+                  ${isPending || cheeredToday ? "disabled" : ""}
+                  class="flex-1 ${cheeredToday ? "bg-[#00933C] text-white" : "bg-[#111111] hover:bg-[#EE352E] text-white"} disabled:opacity-75 disabled:cursor-not-allowed text-[11px] font-extrabold uppercase tracking-wider py-2.5 px-3 rounded-xs transition-colors cursor-pointer">
+                  ${cheeredToday ? `✓ Cheered Today · ${totalCheers}` : `Cheer · ${totalCheers}`}
                 </button>
                 ${hasFundraisers && !isPending ? `
                   <button type="button" onclick="openFundraiserModal('${escapeHTML(r.slug)}')"
